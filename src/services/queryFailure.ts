@@ -19,6 +19,6 @@ export function failureText(queryOutput: unknown): string | null {
   return typeof reference === "string" && REFERENCE.test(reference) ? `${message} Reference: ${reference}` : message;
 }
 
-/** What a chunk with a failure shows: its content when that ends with the notice (a partial answer, then the notice), else the notice. */
+/** What a chunk with a failure shows: its content when that contains the notice (a partial answer before it, or a management Status block after it), else the notice. */
 export const shownFailure = (content: string | null, notice: string): string =>
-  content !== null && content.endsWith(notice) ? content : notice;
+  content !== null && content.includes(notice) ? content : notice;
