@@ -1,5 +1,6 @@
 import { CONNECT_TO_CLUSTER } from "../api";
 import type { ConnectResponse } from "../types/api";
+import { failureText, shownFailure } from "./queryFailure";
 
 // Cached token state
 let cachedClusterID: string | null = null;
@@ -100,7 +101,7 @@ function extractTextFromQueryOutput(parsed: Record<string, unknown>): string | n
  * POSTs to `https://<endpoint>/dais.CoreSystem/Handle` with a Bearer JWT,
  * then parses the SSE stream and calls `onChunk` for each data payload.
  *
- * @returns The decoded final text, or throws on error.
+ * @returns The decoded final text, or the plain notice of the last `failure` the stream carried; throws on any other error.
  */
 export async function queryCluster(
   endpoint: string,
@@ -144,6 +145,11 @@ export async function queryCluster(
   const decoder = new TextDecoder();
   let buffer = "";
   let latestText = "";
+  let failure: string | null = null;
+  const show = (text: string) => {
+    latestText = text;
+    onChunk?.(latestText);
+  };
 
   while (true) {
     const { done, value } = await reader.read();
@@ -170,6 +176,7 @@ export async function queryCluster(
 
         // The final done event can carry the error, so check it first.
         if (parsed.error) {
+          if (failure !== null) return failure;
           throw new Error(parsed.error);
         }
 
@@ -192,19 +199,19 @@ export async function queryCluster(
             // Only update display text from the final aggregated response to avoid
             // flickering between different nodes' intermediate outputs.
             const status = queryOutput.status as string | undefined;
+            const notice = failureText(queryOutput);
 
-            if (status === "completed" || status === undefined) {
+            if (notice !== null) {
+              failure = shownFailure(extractTextFromQueryOutput(queryOutput), notice);
+              show(failure);
+            } else if (failure === null && (status === "completed" || status === undefined)) {
               const extracted = extractTextFromQueryOutput(queryOutput);
-              if (extracted !== null) {
-                latestText = extracted;
-                onChunk?.(latestText);
-              }
+              if (extracted !== null) show(extracted);
             }
           } catch {
             // If payload isn't valid JSON, treat as raw text
-            if (decoded) {
-              latestText = decoded;
-              onChunk?.(latestText);
+            if (decoded && failure === null) {
+              show(decoded);
             }
           }
         }
@@ -218,5 +225,6 @@ export async function queryCluster(
     }
   }
 
+  if (failure !== null) return failure;
   throw new Error(STREAM_CLOSED_EARLY);
 }

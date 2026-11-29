@@ -1,6 +1,7 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CREATE_CONVERSATION, GET_CONVERSATIONS, GET_MESSAGES, QUERY_NODE } from "../../../api";
 import { STREAM_CLOSED_EARLY } from "../../../services/clusterClient";
+import { failureText, shownFailure } from "../../../services/queryFailure";
 import { Messages } from "../../Dashboard/Chat/Messages";
 import { type Message } from "../../Dashboard/Chat/Chat";
 import { SummaryCards } from "@common";
@@ -150,6 +151,7 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     setIsThinking(true);
 
+    let failure: string | null = null;
     try {
       const convId = await ensureConversation();
       if (!convId) throw new Error("Failed to create conversation");
@@ -220,13 +222,17 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
               }
 
               for (const queryOutput of outputs) {
+                if (failure !== null) break;
                 const extracted = extractTextFromQueryOutput(queryOutput);
-                if (extracted !== null) {
-                  latestText = extracted;
+                const notice = failureText(queryOutput);
+                if (notice !== null) failure = shownFailure(extracted, notice);
+                const text = failure ?? extracted;
+                if (text !== null) {
+                  latestText = text;
                   setMessages((prev) => {
                     if (aiMessageIndex < 0 || aiMessageIndex >= prev.length) return prev;
                     const updated = [...prev];
-                    updated[aiMessageIndex] = { sender: "ai", text: latestText };
+                    updated[aiMessageIndex] = { sender: "ai", text };
                     return updated;
                   });
                 }
@@ -254,15 +260,17 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
       console.error("Error querying node:", error);
       setIsThinking(false);
       // If we haven't added an AI message yet, add one with the error
-      setMessages((prev) => {
-        const lastMsg = prev[prev.length - 1];
-        if (lastMsg?.sender === "ai" && lastMsg.text === "") {
-          const updated = [...prev];
-          updated[updated.length - 1] = { sender: "ai", text: ERROR_MESSAGE };
-          return updated;
-        }
-        return [...prev, { sender: "ai", text: ERROR_MESSAGE }];
-      });
+      if (failure === null) {
+        setMessages((prev) => {
+          const lastMsg = prev[prev.length - 1];
+          if (lastMsg?.sender === "ai" && lastMsg.text === "") {
+            const updated = [...prev];
+            updated[updated.length - 1] = { sender: "ai", text: ERROR_MESSAGE };
+            return updated;
+          }
+          return [...prev, { sender: "ai", text: ERROR_MESSAGE }];
+        });
+      }
     }
 
     setIsSending(false);
