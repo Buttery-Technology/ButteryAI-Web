@@ -43,6 +43,12 @@ const output = (status, text, extra = {}) => ({
 });
 const frame = (object) => `data: ${JSON.stringify(object)}\n\n`;
 const chunk = (...args) => frame({ payload: Buffer.from(JSON.stringify(output(...args)), "utf8").toString("base64"), timestamp: 1 });
+// DAIS's LocalManagementEngine.buildNodeMetadata
+const MANAGEMENT = { nodes: [{ accessLevel: "private", id: "local-management", name: "ManagementEngine" }] };
+const managed = (status, text, extra = {}) => chunk(status, text, { ...MANAGEMENT, ...extra });
+const message = (text) => ({ content: [{ text, type: "output_text", logprobs: [], annotations: [] }], entity: "remoteModel", status: "inProgress" });
+const reasoning = (text) => ({ id: "rs_1", summary: [], type: "reasoning", content: [{ text, type: "reasoning_text" }], status: "inProgress" });
+const toolCall = { callId: "call_1", input: '{"node":"node-9"}', name: "drain_node", type: "custom_tool_call", id: "ct_1" };
 const done = (extra = {}) => frame({ done: true, ...extra });
 
 const body = (sse, pieceSize, drop) => {
@@ -74,16 +80,46 @@ const ask = async (sse, { drop = false } = {}) => {
   return outcomes[0];
 };
 
-test("queryCluster returns and shows the management reply that a completed chunk without text closes", async () => {
+test("queryCluster returns and shows the management reply that a completed chunk without text closes, as a string or an object", async () => {
   const reply = 'Created node "node-9".\n\nStatus:\n- Create node "node-9" — succeeded (verified).';
+  for (const shape of [(text) => text, message]) {
+    const sse =
+      managed("inProgress", shape("I'll create node-9.")) +
+      managed("inProgress", null) +
+      managed("inProgress", shape('Created node "node-9".')) +
+      managed("inProgress", shape(reply)) +
+      managed("completed", null, { toolActionSummary: "create_node|node-9" }) +
+      done();
+    assert.deepEqual(await ask(sse), { result: reply, shown: reply });
+  }
+});
+
+test("the management engine's cumulative Anthropic text, ending in a completed chunk without text, is the reply", async () => {
+  const sse = managed("inProgress", "The") + managed("inProgress", "The key") + managed("inProgress", "The key insight") + managed("completed", null) + done();
+  assert.deepEqual(await ask(sse), { result: "The key insight", shown: "The key insight" });
+});
+
+test("a pass-through turn ending in a completed chunk without text shows none of its in-progress text", async () => {
+  const deltas = chunk("inProgress", "The") + chunk("inProgress", " key") + chunk("inProgress", " insight");
+  const cumulative = chunk("inProgress", "The") + chunk("inProgress", "The key") + chunk("inProgress", "The key insight");
+  for (const sse of [deltas, cumulative]) {
+    assert.deepEqual(await ask(sse + chunk("completed", null) + done()), { result: "", shown: null });
+  }
+});
+
+test("a think-then-tool turn shows no reasoning", async () => {
+  const thought = "The user wants node-9 drained, so I should call";
   const sse =
-    chunk("inProgress", "I'll create node-9.") +
-    chunk("inProgress", null) +
-    chunk("inProgress", 'Created node "node-9".') +
-    chunk("inProgress", reply) +
-    chunk("completed", null, { toolActionSummary: "create_node|node-9" }) +
+    chunk("inProgress", null, { content: [reasoning("The user wants")] }) +
+    chunk("inProgress", null, { content: [reasoning(thought)] }) +
+    chunk("inProgress", null, { content: [reasoning(thought), toolCall] }) +
+    chunk("completed", null) +
     done();
-  assert.deepEqual(await ask(sse), { result: reply, shown: reply });
+  assert.deepEqual(await ask(sse), { result: "", shown: null });
+  assert.deepEqual(await ask(chunk("completed", null, { content: [reasoning(thought), message("Drained node-9.")] }) + done()), {
+    result: "Drained node-9.",
+    shown: "Drained node-9.",
+  });
 });
 
 test("after a failure, done.error, an error frame, an early close or a dropped connection return what the turn shows", async () => {
