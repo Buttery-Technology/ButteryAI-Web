@@ -14,7 +14,7 @@ export interface Turn {
   reply: string | null;
   /** The latest text of any status. */
   latest: string | null;
-  /** From chunks without a failure: "unfinished" once one is neither in progress nor completed, else "completed" once one is completed. */
+  /** From chunks without a failure: "unfinished" once one has a status other than completed or one DAIS doesn't treat as an end (in progress, queued, unknown), else "completed" once one is completed. */
   ended: "completed" | "unfinished" | null;
 }
 
@@ -61,7 +61,7 @@ function withOutput(turn: Turn, status: unknown, text: string | null, failure: s
     ...turn,
     pending: status === "inProgress" && management ? (text ?? turn.pending) : null,
     latest: text ?? turn.latest,
-    ended: status === "inProgress" ? turn.ended : "unfinished",
+    ended: status === "inProgress" || status === "queued" || status === "unknown" ? turn.ended : "unfinished",
   };
 }
 

@@ -154,6 +154,16 @@ test("a chunk without a status counts as completed", async () => {
   assert.deepEqual(await ask(chunk("inProgress", null) + chunk(undefined, null) + done()), { result: "", shown: null });
 });
 
+test("queued and unknown chunks don't end the turn, as in DAIS; incomplete, cancelled and failed ones do", async () => {
+  const toolOnly = chunk("inProgress", null, { content: [toolCall] }) + chunk("completed", null);
+  for (const status of ["queued", "unknown"]) {
+    assert.deepEqual(await ask(chunk(status, null) + toolOnly + done()), { result: "", shown: null }, status);
+  }
+  for (const status of ["incomplete", "cancelled", "failed"]) {
+    assert.deepEqual(await ask(chunk(status, null) + toolOnly + done()), { result: null, shown: null }, status);
+  }
+});
+
 test("queryCluster shows a plan's completed summary after a failed step, and keeps it when the connection drops", async () => {
   const summary = 'Plan failed at step 1: Delete node "node-7" failed\n\nCompleted steps: 1/2';
   const sse = chunk("completed", UNFINISHED, { failure }) + chunk("inProgress", "Draining node-8") + chunk("completed", null) + chunk("completed", summary);
