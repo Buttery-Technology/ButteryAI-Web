@@ -17,8 +17,7 @@ const transpile = async (path, imports = {}) => {
 const { queryCluster, STREAM_CLOSED_EARLY } = await import(
   await transpile("../src/services/clusterClient.ts", {
     "../api": moduleURL("export const CONNECT_TO_CLUSTER = () => ({});"),
-    "./queryFailure": await transpile("../src/services/queryFailure.ts"),
-    "./queryStream": await transpile("../src/services/queryStream.ts"),
+    "./queryStream": await transpile("../src/services/queryStream.ts", { "./queryFailure": await transpile("../src/services/queryFailure.ts") }),
   })
 );
 

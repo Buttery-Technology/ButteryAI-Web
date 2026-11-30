@@ -3,15 +3,20 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
-const load = async (path) => {
-  const source = await readFile(new URL(path, import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(source, {
+const moduleURL = (source) => `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
+const transpile = async (path, imports = {}) => {
+  let { outputText } = ts.transpileModule(await readFile(new URL(path, import.meta.url), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
   });
-  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+  for (const [specifier, url] of Object.entries(imports)) {
+    assert.ok(outputText.includes(`"${specifier}"`), `${path} imports ${specifier}`);
+    outputText = outputText.replaceAll(`"${specifier}"`, `"${url}"`);
+  }
+  return moduleURL(outputText);
 };
-const { queryFailure, shownFailure } = await load("../src/services/queryFailure.ts");
-const { chatResult, chatText, extractText, newTurn, overviewText, withOutput, withRaw } = await load("../src/services/queryStream.ts");
+const { chatResult, chatText, extractText, foldOutput, newTurn, overviewText, withRaw } = await import(
+  await transpile("../src/services/queryStream.ts", { "./queryFailure": await transpile("../src/services/queryFailure.ts") })
+);
 
 const REF = "E-7K3Q-9XDM";
 const PROVIDER = "The AI provider had an error. Try again.";
@@ -39,13 +44,7 @@ const chunk = (status, text, extra = {}) => ({
 });
 const raw = (text) => ({ raw: text });
 
-// The same steps clusterClient.ts and Overview.tsx take for each decoded payload.
-const fold = (turn, item) => {
-  if ("raw" in item) return withRaw(turn, item.raw);
-  const text = extractText(item);
-  const typed = queryFailure(item);
-  return withOutput(turn, item.status, text, typed === null ? null : shownFailure(text, typed));
-};
+const fold = (turn, item) => ("raw" in item ? withRaw(turn, item.raw) : foldOutput(turn, item));
 const play = (items) => items.reduce(fold, newTurn());
 const shows = (items) => {
   const chat = [];

@@ -1,8 +1,7 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CREATE_CONVERSATION, GET_CONVERSATIONS, GET_MESSAGES, QUERY_NODE } from "../../../api";
 import { STREAM_CLOSED_EARLY } from "../../../services/clusterClient";
-import { queryFailure, shownFailure } from "../../../services/queryFailure";
-import { extractText, newTurn, overviewText, withOutput } from "../../../services/queryStream";
+import { foldOutput, newTurn, overviewText } from "../../../services/queryStream";
 import { Messages } from "../../Dashboard/Chat/Messages";
 import { type Message } from "../../Dashboard/Chat/Chat";
 import { SummaryCards } from "@common";
@@ -192,9 +191,7 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
               }
 
               for (const queryOutput of outputs) {
-                const extracted = extractText(queryOutput);
-                const typed = queryFailure(queryOutput);
-                turn = withOutput(turn, queryOutput.status, extracted, typed === null ? null : shownFailure(extracted, typed));
+                turn = foldOutput(turn, queryOutput);
                 const text = overviewText(turn);
                 if (text !== null) {
                   latestText = text;

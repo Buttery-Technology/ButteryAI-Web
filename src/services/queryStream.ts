@@ -1,3 +1,5 @@
+import { queryFailure, shownFailure } from "./queryFailure";
+
 /** One turn's stream, folded chunk by chunk with `withOutput` and `withRaw`. */
 export interface Turn {
   /** A chunk carried a `failure`, so an error frame, a dropped connection or a close before `done` keeps the turn's text. */
@@ -42,12 +44,19 @@ export function extractText(queryOutput: Record<string, unknown>): string | null
 }
 
 /** Folds in one chunk, given its text and what its `failure` shows (null without one). Only a later completed chunk with text replaces a failure. */
-export function withOutput(turn: Turn, status: unknown, text: string | null, failure: string | null): Turn {
+function withOutput(turn: Turn, status: unknown, text: string | null, failure: string | null): Turn {
   if (failure !== null) return { ...turn, failed: true, failure };
   if (status === "completed" || status === undefined) {
     return text ? { ...turn, failure: null, answer: text, latest: text } : { ...turn, reply: turn.pending };
   }
   return { ...turn, pending: status === "inProgress" ? (text ?? turn.pending) : null, latest: text ?? turn.latest };
+}
+
+/** Folds in one decoded QueryOutput: its text and, when it carries a valid `failure`, what that failure shows. */
+export function foldOutput(turn: Turn, queryOutput: Record<string, unknown>): Turn {
+  const text = extractText(queryOutput);
+  const typed = queryFailure(queryOutput);
+  return withOutput(turn, queryOutput.status, text, typed === null ? null : shownFailure(text, typed));
 }
 
 /** Folds in a payload that isn't JSON. It never replaces a failure. */

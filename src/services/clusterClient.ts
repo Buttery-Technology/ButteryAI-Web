@@ -1,7 +1,6 @@
 import { CONNECT_TO_CLUSTER } from "../api";
 import type { ConnectResponse } from "../types/api";
-import { queryFailure, shownFailure } from "./queryFailure";
-import { chatResult, chatText, extractText, newTurn, withOutput, withRaw } from "./queryStream";
+import { chatResult, chatText, foldOutput, newTurn, withRaw } from "./queryStream";
 
 // Cached token state
 let cachedClusterID: string | null = null;
@@ -167,10 +166,7 @@ export async function queryCluster(
           // Decode base64 payload → JSON QueryOutput
           const decoded = new TextDecoder().decode(Uint8Array.from(atob(parsed.payload), (c) => c.charCodeAt(0)));
           try {
-            const queryOutput = JSON.parse(decoded);
-            const text = extractText(queryOutput);
-            const typed = queryFailure(queryOutput);
-            turn = withOutput(turn, queryOutput.status, text, typed === null ? null : shownFailure(text, typed));
+            turn = foldOutput(turn, JSON.parse(decoded));
           } catch {
             // If payload isn't valid JSON, treat as raw text
             turn = withRaw(turn, decoded);
