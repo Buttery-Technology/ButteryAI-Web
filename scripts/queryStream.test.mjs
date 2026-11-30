@@ -163,7 +163,7 @@ test("a malformed failure is no failure", () => {
 
 test("the management reply: in-progress text, then a completed chunk without text, is Chat's result", () => {
   const reply = 'Created node "node-9".\n\nStatus:\n- Create node "node-9" — succeeded (verified).';
-  const { turn, chat, overview } = shows([
+  const { turn, chat } = shows([
     chunk("inProgress", "I'll create node-9."),
     chunk("inProgress", null),
     chunk("inProgress", 'Created node "node-9".'),
