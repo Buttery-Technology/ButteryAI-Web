@@ -1,5 +1,7 @@
 import { CONNECT_TO_CLUSTER } from "../api";
 import type { ConnectResponse } from "../types/api";
+import { queryFailure, shownFailure } from "./queryFailure";
+import { chatResult, chatText, extractText, newTurn, withOutput, withRaw } from "./queryStream";
 
 // Cached token state
 let cachedClusterID: string | null = null;
@@ -59,48 +61,12 @@ export interface StreamChunk {
 }
 
 /**
- * Extract the display text from a decoded QueryOutput JSON payload.
- *
- * Each streamed chunk is a full QueryOutput object (not a delta).
- * The message text lives inside `content[]` which can be either a plain
- * string or an object with nested `content[].text` fields.
- *
- * This mirrors the Swift `QueryOutputWrapper.append()` logic in the
- * native client.
- */
-function extractTextFromQueryOutput(parsed: Record<string, unknown>): string | null {
-  const content = parsed.content as Array<Record<string, unknown>> | undefined;
-  if (!content) return null;
-
-  for (const item of content) {
-    // Object message: { content: [{ text, type }], entity, status }
-    if (Array.isArray(item.content)) {
-      const parts = item.content as Array<Record<string, unknown>>;
-      const texts: string[] = [];
-      for (const part of parts) {
-        if (typeof part.text === "string" && part.text) {
-          texts.push(part.text);
-        } else if (typeof part.refusal === "string" && part.refusal) {
-          texts.push(part.refusal);
-        }
-      }
-      if (texts.length > 0) return texts.join("");
-    }
-    // String message: the item itself is a string (encoded via singleValueContainer)
-    if (typeof item === "string" && item) {
-      return item;
-    }
-  }
-  return null;
-}
-
-/**
  * Send a query directly to the DAIS cluster via ConnectRPC.
  *
  * POSTs to `https://<endpoint>/dais.CoreSystem/Handle` with a Bearer JWT,
  * then parses the SSE stream and calls `onChunk` for each data payload.
  *
- * @returns The decoded final text, or throws on error.
+ * @returns What Chat shows when the stream ends (`chatResult`). Throws on an error frame, a dropped connection or a close before `done`, unless a chunk carried a `failure`.
  */
 export async function queryCluster(
   endpoint: string,
@@ -143,10 +109,29 @@ export async function queryCluster(
 
   const decoder = new TextDecoder();
   let buffer = "";
-  let latestText = "";
+  let turn = newTurn();
+  let shown: string | null = null;
+  const show = (text: string | null) => {
+    if (text && text !== shown) {
+      shown = text;
+      onChunk?.(text);
+    }
+  };
+  const finish = () => {
+    const result = chatResult(turn);
+    show(result);
+    return result;
+  };
 
   while (true) {
-    const { done, value } = await reader.read();
+    let read: ReadableStreamReadResult<Uint8Array>;
+    try {
+      read = await reader.read();
+    } catch (error) {
+      if (turn.failed) return finish();
+      throw error;
+    }
+    const { done, value } = read;
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
@@ -170,12 +155,12 @@ export async function queryCluster(
 
         // The final done event can carry the error, so check it first.
         if (parsed.error) {
+          if (turn.failed) return finish();
           throw new Error(parsed.error);
         }
 
         if (parsed.done) {
-          // Stream complete
-          return latestText;
+          return finish();
         }
 
         if (parsed.payload) {
@@ -183,30 +168,14 @@ export async function queryCluster(
           const decoded = new TextDecoder().decode(Uint8Array.from(atob(parsed.payload), (c) => c.charCodeAt(0)));
           try {
             const queryOutput = JSON.parse(decoded);
-
-            // In intelligent (multi-node) mode, the stream contains:
-            // 1. Progress updates (status: "inProgress", no content) — skip
-            // 2. Intermediate per-node results (content from individual nodes) — skip
-            // 3. Final aggregated response (status: "completed") — display this
-            //
-            // Only update display text from the final aggregated response to avoid
-            // flickering between different nodes' intermediate outputs.
-            const status = queryOutput.status as string | undefined;
-
-            if (status === "completed" || status === undefined) {
-              const extracted = extractTextFromQueryOutput(queryOutput);
-              if (extracted !== null) {
-                latestText = extracted;
-                onChunk?.(latestText);
-              }
-            }
+            const text = extractText(queryOutput);
+            const typed = queryFailure(queryOutput);
+            turn = withOutput(turn, queryOutput.status, text, typed === null ? null : shownFailure(text, typed));
           } catch {
             // If payload isn't valid JSON, treat as raw text
-            if (decoded) {
-              latestText = decoded;
-              onChunk?.(latestText);
-            }
+            turn = withRaw(turn, decoded);
           }
+          show(chatText(turn));
         }
       } catch (e) {
         if (e instanceof SyntaxError) {
@@ -218,5 +187,6 @@ export async function queryCluster(
     }
   }
 
+  if (turn.failed) return finish();
   throw new Error(STREAM_CLOSED_EARLY);
 }
