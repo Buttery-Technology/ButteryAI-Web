@@ -1,6 +1,6 @@
 import { CONNECT_TO_CLUSTER } from "../api";
 import type { ConnectResponse } from "../types/api";
-import { failureText, shownFailure } from "./queryFailure";
+import { queryFailure, shownFailure } from "./queryFailure";
 
 // Cached token state
 let cachedClusterID: string | null = null;
@@ -199,10 +199,10 @@ export async function queryCluster(
             // Only update display text from the final aggregated response to avoid
             // flickering between different nodes' intermediate outputs.
             const status = queryOutput.status as string | undefined;
-            const notice = failureText(queryOutput);
+            const typed = queryFailure(queryOutput);
 
-            if (notice !== null) {
-              failure = shownFailure(extractTextFromQueryOutput(queryOutput), notice);
+            if (typed !== null) {
+              failure = shownFailure(extractTextFromQueryOutput(queryOutput), typed);
               show(failure);
             } else if (failure === null && (status === "completed" || status === undefined)) {
               const extracted = extractTextFromQueryOutput(queryOutput);

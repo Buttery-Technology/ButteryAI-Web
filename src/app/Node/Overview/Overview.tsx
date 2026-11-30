@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CREATE_CONVERSATION, GET_CONVERSATIONS, GET_MESSAGES, QUERY_NODE } from "../../../api";
 import { STREAM_CLOSED_EARLY } from "../../../services/clusterClient";
-import { failureText, shownFailure } from "../../../services/queryFailure";
+import { queryFailure, shownFailure } from "../../../services/queryFailure";
 import { Messages } from "../../Dashboard/Chat/Messages";
 import { type Message } from "../../Dashboard/Chat/Chat";
 import { SummaryCards } from "@common";
@@ -224,8 +224,8 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
               for (const queryOutput of outputs) {
                 if (failure !== null) break;
                 const extracted = extractTextFromQueryOutput(queryOutput);
-                const notice = failureText(queryOutput);
-                if (notice !== null) failure = shownFailure(extracted, notice);
+                const typed = queryFailure(queryOutput);
+                if (typed !== null) failure = shownFailure(extracted, typed);
                 const text = failure ?? extracted;
                 if (text !== null) {
                   latestText = text;

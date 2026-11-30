@@ -7,7 +7,7 @@ const source = await readFile(new URL("../src/services/queryFailure.ts", import.
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
 });
-const { failureText, shownFailure } = await import(
+const { queryFailure, shownFailure } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
@@ -19,6 +19,11 @@ const STATUS = 'Status:\n- Delete node "node-7" — succeeded (verified).\n- Del
 const RAW = 'Anthropic API error 400: {"error":{"message":"sk-ant-api03-RAWMARKER"}}';
 const base = { code: "internal_error", message: MESSAGE, retryable: true };
 const withFailure = (failure) => ({ status: "incomplete", content: [NOTICE], failure });
+const noticeOf = (output) => queryFailure(output)?.notice ?? null;
+const FAILURE = { notice: NOTICE, reference: REF };
+const NO_LOCAL_MODEL =
+  "Can't process this query: the management engine is set to local mode, but no on-device model is loaded (model file missing). " +
+  `Reference: ${REF}\n\nPick one:\n•   Configure a local GGUF model in cluster settings (Models → Pick local model) and let it finish loading.`;
 
 // DaCom 1.19.0 Tests/DaComTests/Fixtures/error-detail-v1/query-output.failure.json
 const DACOM_FIXTURE = {
@@ -50,18 +55,18 @@ const DACOM_FIXTURE = {
 };
 
 test("decodes DaCom's failure fixture", () => {
-  assert.equal(failureText(DACOM_FIXTURE), NOTICE);
+  assert.deepEqual(queryFailure(DACOM_FIXTURE), FAILURE);
 });
 
 test("accepts what DaCom's decoder accepts", () => {
   const { clusterID, organizationID } = DACOM_FIXTURE.failure;
-  assert.equal(failureText(withFailure(base)), MESSAGE);
-  assert.equal(failureText(withFailure({ ...base, code: "a_future_code", retryable: false })), MESSAGE);
-  assert.equal(
-    failureText(withFailure({ ...base, reference: REF, clusterID: clusterID.toLowerCase(), organizationID: organizationID.toLowerCase() })),
-    NOTICE,
+  assert.deepEqual(queryFailure(withFailure(base)), { notice: MESSAGE, reference: null });
+  assert.equal(noticeOf(withFailure({ ...base, code: "a_future_code", retryable: false })), MESSAGE);
+  assert.deepEqual(
+    queryFailure(withFailure({ ...base, reference: REF, clusterID: clusterID.toLowerCase(), organizationID: organizationID.toLowerCase() })),
+    FAILURE,
   );
-  assert.equal(failureText(withFailure({ ...base, reference: null, clusterID: null, organizationID: null })), MESSAGE);
+  assert.equal(noticeOf(withFailure({ ...base, reference: null, clusterID: null, organizationID: null })), MESSAGE);
 });
 
 test("ignores a malformed failure, as DaCom's decoder does", () => {
@@ -76,33 +81,44 @@ test("ignores a malformed failure, as DaCom's decoder does", () => {
     { ...base, reference: 7 },
     null,
   ]) {
-    assert.equal(failureText(withFailure(failure)), null, JSON.stringify(failure));
+    assert.equal(queryFailure(withFailure(failure)), null, JSON.stringify(failure));
   }
   for (const output of [{ status: "completed", content: ["hi"] }, null, "{\"failure\":{}}", []]) {
-    assert.equal(failureText(output), null, JSON.stringify(output));
+    assert.equal(queryFailure(output), null, JSON.stringify(output));
   }
 });
 
 test("drops a reference that isn't canonical, as DaCom's decoder does", () => {
   for (const reference of ["e-7k3q-9xdm", `${REF}\nINFO forged line`, "E-7K3Q9XDM", "", `Reference: ${REF}`, "E-7K3Q-9XDO", "E-7K3Q-9XDU"]) {
-    assert.equal(failureText(withFailure({ ...base, reference })), MESSAGE, JSON.stringify(reference));
+    assert.deepEqual(queryFailure(withFailure({ ...base, reference })), { notice: MESSAGE, reference: null }, JSON.stringify(reference));
   }
-  assert.equal(failureText(withFailure({ ...base, reference: "E-0123-4567" })), `${MESSAGE} Reference: E-0123-4567`);
+  assert.deepEqual(queryFailure(withFailure({ ...base, reference: "E-0123-4567" })), {
+    notice: `${MESSAGE} Reference: E-0123-4567`,
+    reference: "E-0123-4567",
+  });
 });
 
 test("rejects an empty message, which DaCom's decoder accepts", () => {
-  assert.equal(failureText(withFailure({ ...base, message: "" })), null);
-  assert.equal(failureText(withFailure({ ...base, message: "", reference: REF })), null);
+  assert.equal(queryFailure(withFailure({ ...base, message: "" })), null);
+  assert.equal(queryFailure(withFailure({ ...base, message: "", reference: REF })), null);
 });
 
 test("keeps the content when it contains the notice", () => {
-  assert.equal(shownFailure(NOTICE, NOTICE), NOTICE);
-  assert.equal(shownFailure(`Partial answer\n\n${CUT_SHORT}`, CUT_SHORT), `Partial answer\n\n${CUT_SHORT}`);
-  assert.equal(shownFailure(`${NOTICE}\n\n${STATUS}`, NOTICE), `${NOTICE}\n\n${STATUS}`);
+  assert.equal(shownFailure(NOTICE, FAILURE), NOTICE);
+  const cutShort = { notice: CUT_SHORT, reference: REF };
+  assert.equal(shownFailure(`Partial answer\n\n${CUT_SHORT}`, cutShort), `Partial answer\n\n${CUT_SHORT}`);
+  assert.equal(shownFailure(`${NOTICE}\n\n${STATUS}`, FAILURE), `${NOTICE}\n\n${STATUS}`);
+  const bare = { notice: MESSAGE, reference: null };
+  assert.equal(shownFailure(`${MESSAGE}\n\n${STATUS}`, bare), `${MESSAGE}\n\n${STATUS}`);
+});
+
+test("keeps the content when it carries the failure's own reference", () => {
+  assert.equal(shownFailure(NO_LOCAL_MODEL, FAILURE), NO_LOCAL_MODEL);
 });
 
 test("shows the notice when the content doesn't contain it", () => {
-  for (const content of [null, "", RAW, NOTICE.replace(REF, "E-0000-0000"), MESSAGE]) {
-    assert.equal(shownFailure(content, NOTICE), NOTICE, JSON.stringify(content));
+  for (const content of [null, "", RAW, NOTICE.replace(REF, "E-0000-0000"), MESSAGE, NO_LOCAL_MODEL.replace(REF, "E-0000-0000"), `${RAW} ${REF}`]) {
+    assert.equal(shownFailure(content, FAILURE), NOTICE, JSON.stringify(content));
   }
+  assert.equal(shownFailure(NO_LOCAL_MODEL, { notice: MESSAGE, reference: null }), MESSAGE);
 });
