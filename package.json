@@ -8,7 +8,7 @@
     "build": "tsc && vite build && node scripts/prerender.mjs",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "test": "node --test scripts/release.test.mjs scripts/queryFailure.test.mjs scripts/queryStream.test.mjs"
+    "test": "node --test scripts/release.test.mjs scripts/queryFailure.test.mjs scripts/queryStream.test.mjs scripts/queryCluster.test.mjs"
   },
   "dependencies": {
     "@types/dagre": "^0.7.54",
