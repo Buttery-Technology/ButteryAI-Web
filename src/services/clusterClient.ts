@@ -66,7 +66,7 @@ export interface StreamChunk {
  * POSTs to `https://<endpoint>/dais.CoreSystem/Handle` with a Bearer JWT,
  * then parses the SSE stream and calls `onChunk` for each data payload.
  *
- * @returns What Chat shows when the stream ends (`chatResult`). Throws on an error frame or a close before `done`, unless a chunk carried a `failure`.
+ * @returns What Chat shows when the stream ends (`chatResult`). Throws on an error frame, a dropped connection or a close before `done`, unless a chunk carried a `failure`.
  */
 export async function queryCluster(
   endpoint: string,
@@ -124,7 +124,14 @@ export async function queryCluster(
   };
 
   while (true) {
-    const { done, value } = await reader.read();
+    let read: ReadableStreamReadResult<Uint8Array>;
+    try {
+      read = await reader.read();
+    } catch (error) {
+      if (turn.failed) return finish();
+      throw error;
+    }
+    const { done, value } = read;
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
