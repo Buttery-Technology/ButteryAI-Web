@@ -149,6 +149,11 @@ test("a turn that completes with nothing to show returns an empty result, and on
   assert.deepEqual(await ask(chunk("inProgress", null) + done()), { result: null, shown: null });
 });
 
+test("a chunk without a status counts as completed", async () => {
+  assert.deepEqual(await ask(chunk(undefined, "Hello there") + done()), { result: "Hello there", shown: "Hello there" });
+  assert.deepEqual(await ask(chunk("inProgress", null) + chunk(undefined, null) + done()), { result: "", shown: null });
+});
+
 test("queryCluster shows a plan's completed summary after a failed step, and keeps it when the connection drops", async () => {
   const summary = 'Plan failed at step 1: Delete node "node-7" failed\n\nCompleted steps: 1/2';
   const sse = chunk("completed", UNFINISHED, { failure }) + chunk("inProgress", "Draining node-8") + chunk("completed", null) + chunk("completed", summary);
