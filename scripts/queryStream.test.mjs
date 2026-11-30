@@ -160,3 +160,47 @@ test("a malformed failure is no failure", () => {
   assert.equal(turn.failed, false);
   assert.equal(chatResult(turn), "Hello");
 });
+
+test("the management reply: in-progress text, then a completed chunk without text, is Chat's result", () => {
+  const reply = 'Created node "node-9".\n\nStatus:\n- Create node "node-9" — succeeded (verified).';
+  const { turn, chat, overview } = shows([
+    chunk("inProgress", "I'll create node-9."),
+    chunk("inProgress", null),
+    chunk("inProgress", 'Created node "node-9".'),
+    chunk("inProgress", reply),
+    chunk("inProgress", null),
+    chunk("completed", null),
+  ]);
+  assert.deepEqual(chat, []);
+  assert.equal(chatResult(turn), reply);
+  assert.equal(overviewText(turn), reply);
+  assert.equal(turn.failed, false);
+});
+
+test("in-progress text is the whole text so far, so the reply is the last one, not a concatenation", () => {
+  const turn = play([chunk("inProgress", "I'll drain node-8."), chunk("inProgress", "Drained node-8."), chunk("completed", null)]);
+  assert.equal(chatResult(turn), "Drained node-8.");
+});
+
+test("an unfinished end without a failure isn't Chat's result: today's engines put raw provider text there", () => {
+  const todaysEnd = `Partial\n\n**Something went wrong.** ${RAW}`;
+  for (const items of [
+    [chunk("inProgress", "Partial"), chunk("incomplete", todaysEnd)],
+    [chunk("inProgress", "Partial"), chunk("incomplete", todaysEnd), chunk("completed", null)],
+    [chunk("inProgress", "Working"), chunk("failed", null), chunk("completed", null)],
+  ]) {
+    const turn = play(items);
+    assert.equal(chatResult(turn), "", JSON.stringify(items.map((item) => item.status)));
+    assert.equal(turn.failed, false);
+  }
+});
+
+test("a completed answer outranks the closed in-progress text", () => {
+  assert.equal(chatResult(play([chunk("inProgress", "Hel"), chunk("completed", "Hello there"), chunk("completed", null)])), "Hello there");
+  assert.equal(chatResult(play([chunk("inProgress", "Step reply"), chunk("completed", null), chunk("completed", "Plan finished")])), "Plan finished");
+});
+
+test("a failure outranks the closed in-progress text", () => {
+  const turn = play([chunk("inProgress", "Deleting node-7"), chunk("completed", NOTICE, { failure: failure() }), chunk("completed", null)]);
+  assert.equal(chatResult(turn), NOTICE);
+});
