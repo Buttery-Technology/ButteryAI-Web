@@ -1,6 +1,6 @@
 import { queryFailure, shownFailure } from "./queryFailure";
 
-/** One turn's stream, folded chunk by chunk with `withOutput` and `withRaw`. */
+/** One turn's stream, folded chunk by chunk with `foldOutput` and `withRaw`. */
 export interface Turn {
   /** A chunk carried a `failure`, so an error frame, a dropped connection or a close before `done` keeps the turn's text. */
   failed: boolean;
@@ -14,7 +14,7 @@ export interface Turn {
   reply: string | null;
   /** The latest text of any status. */
   latest: string | null;
-  /** "unfinished" once a chunk that is neither in progress nor completed arrives, else "completed" once a completed chunk does. */
+  /** From chunks without a failure: "unfinished" once one is neither in progress nor completed, else "completed" once one is completed. */
   ended: "completed" | "unfinished" | null;
 }
 
@@ -54,8 +54,8 @@ const fromManagement = (queryOutput: Record<string, unknown>): boolean =>
 function withOutput(turn: Turn, status: unknown, text: string | null, failure: string | null, management: boolean): Turn {
   if (failure !== null) return { ...turn, failed: true, failure };
   if (status === "completed" || status === undefined) {
-    const ended = { ...turn, ended: turn.ended ?? "completed" };
-    return text ? { ...ended, failure: null, answer: text, latest: text } : { ...ended, reply: turn.pending };
+    const next = { ...turn, ended: turn.ended ?? "completed" };
+    return text ? { ...next, failure: null, answer: text, latest: text } : { ...next, reply: turn.pending };
   }
   return {
     ...turn,
