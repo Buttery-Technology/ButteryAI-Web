@@ -2,6 +2,7 @@ import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from
 import { CREATE_CONVERSATION, GET_CONVERSATIONS, GET_MESSAGES, QUERY_NODE } from "../../../api";
 import { STREAM_CLOSED_EARLY } from "../../../services/clusterClient";
 import { queryFailure, shownFailure } from "../../../services/queryFailure";
+import { extractText, newTurn, overviewText, withOutput } from "../../../services/queryStream";
 import { Messages } from "../../Dashboard/Chat/Messages";
 import { type Message } from "../../Dashboard/Chat/Chat";
 import { SummaryCards } from "@common";
@@ -18,37 +19,6 @@ interface Props {
 }
 
 const ERROR_MESSAGE = "Sorry, I'm having trouble reaching this node.";
-
-/**
- * Extract the display text from a decoded QueryOutput JSON payload.
- *
- * Each streamed chunk is a full QueryOutput object (not a delta).
- * The message text lives inside `content[]` which can be either a plain
- * string or an object with nested `content[].text` fields.
- */
-function extractTextFromQueryOutput(parsed: Record<string, unknown>): string | null {
-  const content = parsed.content as Array<Record<string, unknown>> | undefined;
-  if (!content) return null;
-
-  for (const item of content) {
-    if (Array.isArray(item.content)) {
-      const parts = item.content as Array<Record<string, unknown>>;
-      const texts: string[] = [];
-      for (const part of parts) {
-        if (typeof part.text === "string" && part.text) {
-          texts.push(part.text);
-        } else if (typeof part.refusal === "string" && part.refusal) {
-          texts.push(part.refusal);
-        }
-      }
-      if (texts.length > 0) return texts.join("");
-    }
-    if (typeof item === "string" && item) {
-      return item;
-    }
-  }
-  return null;
-}
 
 /**
  * Split a string that may contain multiple concatenated JSON objects (e.g., `}{`)
@@ -151,7 +121,7 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     setIsThinking(true);
 
-    let failure: string | null = null;
+    let turn = newTurn();
     try {
       const convId = await ensureConversation();
       if (!convId) throw new Error("Failed to create conversation");
@@ -222,11 +192,10 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
               }
 
               for (const queryOutput of outputs) {
-                if (failure !== null) break;
-                const extracted = extractTextFromQueryOutput(queryOutput);
+                const extracted = extractText(queryOutput);
                 const typed = queryFailure(queryOutput);
-                if (typed !== null) failure = shownFailure(extracted, typed);
-                const text = failure ?? extracted;
+                turn = withOutput(turn, queryOutput.status, extracted, typed === null ? null : shownFailure(extracted, typed));
+                const text = overviewText(turn);
                 if (text !== null) {
                   latestText = text;
                   setMessages((prev) => {
@@ -260,7 +229,7 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
       console.error("Error querying node:", error);
       setIsThinking(false);
       // If we haven't added an AI message yet, add one with the error
-      if (failure === null) {
+      if (!turn.failed) {
         setMessages((prev) => {
           const lastMsg = prev[prev.length - 1];
           if (lastMsg?.sender === "ai" && lastMsg.text === "") {

@@ -1,0 +1,58 @@
+/** One turn's stream, folded chunk by chunk with `withOutput` and `withRaw`. */
+export interface Turn {
+  /** A chunk carried a `failure`, so an error frame, a dropped connection or a close before `done` keeps the turn's text. */
+  failed: boolean;
+  /** What the latest failure shows, until a later completed chunk with text replaces it. */
+  failure: string | null;
+  /** The latest completed chunk's text, or a raw payload. */
+  answer: string | null;
+  /** The latest text of any status. */
+  latest: string | null;
+}
+
+export const newTurn = (): Turn => ({ failed: false, failure: null, answer: null, latest: null });
+
+/** A QueryOutput's text: its first content item with text, a string or an object message's text and refusal parts. Each chunk carries the whole text so far, not a delta. */
+export function extractText(queryOutput: Record<string, unknown>): string | null {
+  const content = queryOutput.content as Array<Record<string, unknown>> | undefined;
+  if (!content) return null;
+
+  for (const item of content) {
+    if (Array.isArray(item.content)) {
+      const parts = item.content as Array<Record<string, unknown>>;
+      const texts: string[] = [];
+      for (const part of parts) {
+        if (typeof part.text === "string" && part.text) {
+          texts.push(part.text);
+        } else if (typeof part.refusal === "string" && part.refusal) {
+          texts.push(part.refusal);
+        }
+      }
+      if (texts.length > 0) return texts.join("");
+    }
+    if (typeof item === "string" && item) {
+      return item;
+    }
+  }
+  return null;
+}
+
+/** Folds in one chunk, given its text and what its `failure` shows (null without one). Only a later completed chunk with text replaces a failure. */
+export function withOutput(turn: Turn, status: unknown, text: string | null, failure: string | null): Turn {
+  if (failure !== null) return { ...turn, failed: true, failure };
+  if (!text) return turn;
+  if (status === "completed" || status === undefined) return { ...turn, failure: null, answer: text, latest: text };
+  return { ...turn, latest: text };
+}
+
+/** Folds in a payload that isn't JSON. It never replaces a failure. */
+export const withRaw = (turn: Turn, text: string): Turn => (text ? { ...turn, answer: text, latest: text } : turn);
+
+/** What Dashboard Chat shows: the failure while it is the latest word, else the latest completed text. */
+export const chatText = (turn: Turn): string | null => turn.failure ?? turn.answer;
+
+/** What Dashboard Chat returns and saves when the stream ends. */
+export const chatResult = (turn: Turn): string => chatText(turn) ?? "";
+
+/** What node Overview shows: the failure while it is the latest word, else the latest text of any status. */
+export const overviewText = (turn: Turn): string | null => turn.failure ?? turn.latest;
