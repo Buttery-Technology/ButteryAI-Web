@@ -139,6 +139,16 @@ test("without a failure, done.error, an early close or a dropped connection stil
   assert.deepEqual(await ask(answered, { drop: true }), { throws: "connection reset", shown: "Partial answer" });
 });
 
+test("a turn that completes with nothing to show returns an empty result, and one that ends unfinished returns null", async () => {
+  const toolOnly = chunk("inProgress", null) + chunk("inProgress", null, { content: [toolCall] }) + chunk("completed", null, { toolActionSummary: "drain_node|node-9" });
+  assert.deepEqual(await ask(toolOnly + done()), { result: "", shown: null });
+  assert.deepEqual(await ask(toolOnly + chunk("completed", null) + done()), { result: "", shown: null });
+  const blocked = chunk("inProgress", "Partial") + chunk("failed", "This response was blocked by safety policies: unsafe content");
+  assert.deepEqual(await ask(blocked + done()), { result: null, shown: null });
+  assert.deepEqual(await ask(blocked + chunk("completed", null) + done()), { result: null, shown: null });
+  assert.deepEqual(await ask(chunk("inProgress", null) + done()), { result: null, shown: null });
+});
+
 test("queryCluster shows a plan's completed summary after a failed step, and keeps it when the connection drops", async () => {
   const summary = 'Plan failed at step 1: Delete node "node-7" failed\n\nCompleted steps: 1/2';
   const sse = chunk("completed", UNFINISHED, { failure }) + chunk("inProgress", "Draining node-8") + chunk("completed", null) + chunk("completed", summary);

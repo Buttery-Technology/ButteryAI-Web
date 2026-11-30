@@ -14,9 +14,11 @@ export interface Turn {
   reply: string | null;
   /** The latest text of any status. */
   latest: string | null;
+  /** "unfinished" once a chunk that is neither in progress nor completed arrives, else "completed" once a completed chunk does. */
+  ended: "completed" | "unfinished" | null;
 }
 
-export const newTurn = (): Turn => ({ failed: false, failure: null, answer: null, pending: null, reply: null, latest: null });
+export const newTurn = (): Turn => ({ failed: false, failure: null, answer: null, pending: null, reply: null, latest: null, ended: null });
 
 /** A QueryOutput's text: its first content item with text, a string or an object message's text and refusal parts. Reasoning items are never text. */
 export function extractText(queryOutput: Record<string, unknown>): string | null {
@@ -52,9 +54,15 @@ const fromManagement = (queryOutput: Record<string, unknown>): boolean =>
 function withOutput(turn: Turn, status: unknown, text: string | null, failure: string | null, management: boolean): Turn {
   if (failure !== null) return { ...turn, failed: true, failure };
   if (status === "completed" || status === undefined) {
-    return text ? { ...turn, failure: null, answer: text, latest: text } : { ...turn, reply: turn.pending };
+    const ended = { ...turn, ended: turn.ended ?? "completed" };
+    return text ? { ...ended, failure: null, answer: text, latest: text } : { ...ended, reply: turn.pending };
   }
-  return { ...turn, pending: status === "inProgress" && management ? (text ?? turn.pending) : null, latest: text ?? turn.latest };
+  return {
+    ...turn,
+    pending: status === "inProgress" && management ? (text ?? turn.pending) : null,
+    latest: text ?? turn.latest,
+    ended: status === "inProgress" ? turn.ended : "unfinished",
+  };
 }
 
 /** Folds in one decoded QueryOutput: its text and, when it carries a valid `failure`, what that failure shows. */
@@ -70,8 +78,8 @@ export const withRaw = (turn: Turn, text: string): Turn => (text ? { ...turn, an
 /** What Dashboard Chat shows: the failure while it is the latest word, else the latest completed text. */
 export const chatText = (turn: Turn): string | null => turn.failure ?? turn.answer;
 
-/** What Dashboard Chat returns and saves when the stream ends: `chatText`, else the management engine's closed in-progress text, which is how it sends its reply. */
-export const chatResult = (turn: Turn): string => chatText(turn) ?? turn.reply ?? "";
+/** What Dashboard Chat returns and saves when the stream ends: `chatText`, else the management engine's closed in-progress text, which is how it sends its reply; with neither, "" when the turn completed and null when it didn't. */
+export const chatResult = (turn: Turn): string | null => chatText(turn) ?? turn.reply ?? (turn.ended === "completed" ? "" : null);
 
 /** What node Overview shows: the failure while it is the latest word, else the latest text of any status. */
 export const overviewText = (turn: Turn): string | null => turn.failure ?? turn.latest;

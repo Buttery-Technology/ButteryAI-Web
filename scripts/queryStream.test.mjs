@@ -220,12 +220,18 @@ test("an unfinished end without a failure isn't Chat's result: today's engines p
   for (const items of [
     [chunk("inProgress", "Partial"), chunk("incomplete", todaysEnd)],
     [chunk("inProgress", "Partial"), chunk("incomplete", todaysEnd), chunk("completed", null)],
-    [chunk("inProgress", "Working"), chunk("failed", null), chunk("completed", null)],
+    [managed("inProgress", "Working"), managed("failed", null), managed("completed", null)],
+    [chunk("inProgress", "Partial")],
   ]) {
     const turn = play(items);
-    assert.equal(chatResult(turn), "", JSON.stringify(items.map((item) => item.status)));
+    assert.equal(chatResult(turn), null, JSON.stringify(items.map((item) => item.status)));
     assert.equal(turn.failed, false);
   }
+});
+
+test("a turn that completes with nothing to show has an empty result, not a missing one", () => {
+  assert.equal(chatResult(play([chunk("inProgress", null), chunk("completed", null), chunk("completed", null)])), "");
+  assert.equal(chatResult(play([managed("inProgress", null), managed("completed", null)])), "");
 });
 
 test("a completed answer outranks the closed in-progress text", () => {

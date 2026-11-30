@@ -146,12 +146,12 @@ const Chat = ({ clusterID }: Props) => {
           });
         });
 
-        if (result) {
-          // Persist both messages to the conversation API in the background
+        if (result !== null) {
+          // Persist the messages to the conversation API in the background
           const convId = await ensureConversation();
           if (convId) {
             saveMessage(convId, userText, "user");
-            saveMessage(convId, result, "cluster");
+            if (result) saveMessage(convId, result, "cluster");
           }
 
           setIsSending(false);
