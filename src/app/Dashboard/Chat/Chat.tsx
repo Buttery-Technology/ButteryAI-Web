@@ -5,7 +5,7 @@ import { History } from "./History";
 import { ResetButton } from "./ResetButton";
 import { Messages } from "./Messages";
 import { Form } from "./Form";
-import { typewriterEffect, withoutEmptyAIMessage } from "./utils";
+import { savedMessages, typewriterEffect, withoutEmptyAIMessage } from "./utils";
 import styles from "./Chat.module.scss";
 
 const quitCommands = ["exit", "q", "quit"];
@@ -146,12 +146,12 @@ const Chat = ({ clusterID }: Props) => {
           });
         });
 
-        if (result) {
-          // Persist both messages to the conversation API in the background
+        const saved = savedMessages(userText, result);
+        if (saved) {
+          // Persist the messages to the conversation API in the background
           const convId = await ensureConversation();
           if (convId) {
-            saveMessage(convId, userText, "user");
-            saveMessage(convId, result, "cluster");
+            for (const { content, authorType } of saved) saveMessage(convId, content, authorType);
           }
 
           setIsSending(false);

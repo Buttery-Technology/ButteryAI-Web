@@ -116,6 +116,18 @@ test("keeps the content when it carries the failure's own reference", () => {
   assert.equal(shownFailure(NO_LOCAL_MODEL, FAILURE), NO_LOCAL_MODEL);
 });
 
+test("keeps DAIS's no-local-model guidance when the failure's message is its first line, with or without a reference", () => {
+  const line = "Can't process this query: the management engine is set to local mode, but no on-device model is loaded.";
+  const steps =
+    "\n\nPick one:\n•   Configure a local GGUF model in cluster settings (Models → Pick local model) and let it finish loading.\n" +
+    "•   Set `ANTHROPIC_API_KEY` (or other supported provider key) in your environment AND switch the management engine to remote mode in cluster settings.\n";
+  for (const reference of [REF, null]) {
+    const guidance = reference === null ? `${line}${steps}` : `${line} Reference: ${reference}${steps}`;
+    const output = { status: "completed", content: [guidance], failure: { ...base, message: line, reference } };
+    assert.equal(shownFailure(guidance, queryFailure(output)), guidance, String(reference));
+  }
+});
+
 test("shows the notice when the content doesn't contain it", () => {
   for (const content of [null, "", RAW, NOTICE.replace(REF, "E-0000-0000"), MESSAGE, NO_LOCAL_MODEL.replace(REF, "E-0000-0000"), `${RAW} ${REF}`]) {
     assert.equal(shownFailure(content, FAILURE), NOTICE, JSON.stringify(content));

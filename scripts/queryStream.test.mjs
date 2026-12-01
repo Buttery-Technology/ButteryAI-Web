@@ -3,15 +3,20 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
-const load = async (path) => {
-  const source = await readFile(new URL(path, import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(source, {
+const moduleURL = (source) => `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
+const transpile = async (path, imports = {}) => {
+  let { outputText } = ts.transpileModule(await readFile(new URL(path, import.meta.url), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
   });
-  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+  for (const [specifier, url] of Object.entries(imports)) {
+    assert.ok(outputText.includes(`"${specifier}"`), `${path} imports ${specifier}`);
+    outputText = outputText.replaceAll(`"${specifier}"`, `"${url}"`);
+  }
+  return moduleURL(outputText);
 };
-const { queryFailure, shownFailure } = await load("../src/services/queryFailure.ts");
-const { chatResult, chatText, extractText, newTurn, overviewText, withOutput, withRaw } = await load("../src/services/queryStream.ts");
+const { chatResult, chatText, extractText, foldOutput, newTurn, overviewText, withRaw } = await import(
+  await transpile("../src/services/queryStream.ts", { "./queryFailure": await transpile("../src/services/queryFailure.ts") })
+);
 
 const REF = "E-7K3Q-9XDM";
 const PROVIDER = "The AI provider had an error. Try again.";
@@ -38,14 +43,11 @@ const chunk = (status, text, extra = {}) => ({
   ...extra,
 });
 const raw = (text) => ({ raw: text });
+const MANAGEMENT = { nodes: [{ accessLevel: "private", id: "local-management", name: "ManagementEngine" }] };
+const managed = (status, text, extra = {}) => chunk(status, text, { ...MANAGEMENT, ...extra });
+const reasoning = (text) => ({ id: "rs_1", summary: [{ text, type: "summary_text" }], type: "reasoning", content: [{ text, type: "reasoning_text" }], status: "inProgress" });
 
-// The same steps clusterClient.ts and Overview.tsx take for each decoded payload.
-const fold = (turn, item) => {
-  if ("raw" in item) return withRaw(turn, item.raw);
-  const text = extractText(item);
-  const typed = queryFailure(item);
-  return withOutput(turn, item.status, text, typed === null ? null : shownFailure(text, typed));
-};
+const fold = (turn, item) => ("raw" in item ? withRaw(turn, item.raw) : foldOutput(turn, item));
 const play = (items) => items.reduce(fold, newTurn());
 const shows = (items) => {
   const chat = [];
@@ -65,6 +67,20 @@ test("reads string and object messages", () => {
   assert.equal(extractText(chunk("completed", { content: [{ type: "refusal", refusal: "No." }] })), "No.");
   assert.equal(extractText(chunk("completed", "")), null);
   assert.equal(extractText(chunk("completed", null)), null);
+});
+
+test("reasoning is never text, on either screen", () => {
+  const thought = "The user wants node-9 drained, so I should call";
+  assert.equal(extractText(chunk("completed", null, { content: [reasoning(thought)] })), null);
+  assert.equal(extractText(chunk("completed", null, { content: [reasoning(thought), "Drained node-9."] })), "Drained node-9.");
+  const { turn, chat, overview } = shows([
+    chunk("inProgress", null, { content: [reasoning(thought)] }),
+    chunk("inProgress", "Drained"),
+    chunk("completed", null, { content: [reasoning(thought), "Drained node-9."] }),
+  ]);
+  assert.deepEqual(chat, ["Drained node-9."]);
+  assert.deepEqual(overview, ["Drained", "Drained node-9."]);
+  assert.equal(chatResult(turn), "Drained node-9.");
 });
 
 test("no failure: Chat shows completed text, Overview every text", () => {
@@ -164,12 +180,12 @@ test("a malformed failure is no failure", () => {
 test("the management reply: in-progress text, then a completed chunk without text, is Chat's result", () => {
   const reply = 'Created node "node-9".\n\nStatus:\n- Create node "node-9" — succeeded (verified).';
   const { turn, chat } = shows([
-    chunk("inProgress", "I'll create node-9."),
-    chunk("inProgress", null),
-    chunk("inProgress", 'Created node "node-9".'),
-    chunk("inProgress", reply),
-    chunk("inProgress", null),
-    chunk("completed", null),
+    managed("inProgress", "I'll create node-9."),
+    managed("inProgress", null),
+    managed("inProgress", 'Created node "node-9".'),
+    managed("inProgress", reply),
+    managed("inProgress", null),
+    managed("completed", null),
   ]);
   assert.deepEqual(chat, []);
   assert.equal(chatResult(turn), reply);
@@ -177,8 +193,25 @@ test("the management reply: in-progress text, then a completed chunk without tex
   assert.equal(turn.failed, false);
 });
 
+test("DAIS's own management messages count as management", () => {
+  const butteryAI = { nodes: [{ accessLevel: "private", id: "local-management", name: "ButteryAI" }] };
+  assert.equal(chatResult(play([chunk("inProgress", "Step 1 of 2: drain node-8", butteryAI), chunk("completed", null, butteryAI)])), "Step 1 of 2: drain node-8");
+});
+
+test("only the management engine's in-progress text is ever the reply", () => {
+  const node = { nodes: [{ accessLevel: "private", id: "9A1B2C3D-4E5F-4061-8728-394A5B6C7D01", name: "Writer" }] };
+  for (const items of [
+    [chunk("inProgress", "The", node), chunk("inProgress", " key", node), chunk("inProgress", " insight", node), chunk("completed", null, node)],
+    [chunk("inProgress", "The key insight"), chunk("completed", null, MANAGEMENT)],
+  ]) {
+    const turn = play(items);
+    assert.equal(chatResult(turn), "", JSON.stringify(items));
+    assert.equal(chatText(turn), null);
+  }
+});
+
 test("in-progress text is the whole text so far, so the reply is the last one, not a concatenation", () => {
-  const turn = play([chunk("inProgress", "I'll drain node-8."), chunk("inProgress", "Drained node-8."), chunk("completed", null)]);
+  const turn = play([managed("inProgress", "I'll drain node-8."), managed("inProgress", "Drained node-8."), managed("completed", null)]);
   assert.equal(chatResult(turn), "Drained node-8.");
 });
 
@@ -187,20 +220,26 @@ test("an unfinished end without a failure isn't Chat's result: today's engines p
   for (const items of [
     [chunk("inProgress", "Partial"), chunk("incomplete", todaysEnd)],
     [chunk("inProgress", "Partial"), chunk("incomplete", todaysEnd), chunk("completed", null)],
-    [chunk("inProgress", "Working"), chunk("failed", null), chunk("completed", null)],
+    [managed("inProgress", "Working"), managed("failed", null), managed("completed", null)],
+    [chunk("inProgress", "Partial")],
   ]) {
     const turn = play(items);
-    assert.equal(chatResult(turn), "", JSON.stringify(items.map((item) => item.status)));
+    assert.equal(chatResult(turn), null, JSON.stringify(items.map((item) => item.status)));
     assert.equal(turn.failed, false);
   }
 });
 
+test("a turn that completes with nothing to show has an empty result, not a missing one", () => {
+  assert.equal(chatResult(play([chunk("inProgress", null), chunk("completed", null), chunk("completed", null)])), "");
+  assert.equal(chatResult(play([managed("inProgress", null), managed("completed", null)])), "");
+});
+
 test("a completed answer outranks the closed in-progress text", () => {
-  assert.equal(chatResult(play([chunk("inProgress", "Hel"), chunk("completed", "Hello there"), chunk("completed", null)])), "Hello there");
-  assert.equal(chatResult(play([chunk("inProgress", "Step reply"), chunk("completed", null), chunk("completed", "Plan finished")])), "Plan finished");
+  assert.equal(chatResult(play([managed("inProgress", "Hel"), managed("completed", "Hello there"), managed("completed", null)])), "Hello there");
+  assert.equal(chatResult(play([managed("inProgress", "Step reply"), managed("completed", null), managed("completed", "Plan finished")])), "Plan finished");
 });
 
 test("a failure outranks the closed in-progress text", () => {
-  const turn = play([chunk("inProgress", "Deleting node-7"), chunk("completed", NOTICE, { failure: failure() }), chunk("completed", null)]);
+  const turn = play([managed("inProgress", "Deleting node-7"), managed("completed", NOTICE, { failure: failure() }), managed("completed", null)]);
   assert.equal(chatResult(turn), NOTICE);
 });

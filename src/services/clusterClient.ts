@@ -1,7 +1,6 @@
 import { CONNECT_TO_CLUSTER } from "../api";
 import type { ConnectResponse } from "../types/api";
-import { queryFailure, shownFailure } from "./queryFailure";
-import { chatResult, chatText, extractText, newTurn, withOutput, withRaw } from "./queryStream";
+import { chatResult, chatText, foldOutput, newTurn, withRaw } from "./queryStream";
 
 // Cached token state
 let cachedClusterID: string | null = null;
@@ -66,7 +65,7 @@ export interface StreamChunk {
  * POSTs to `https://<endpoint>/dais.CoreSystem/Handle` with a Bearer JWT,
  * then parses the SSE stream and calls `onChunk` for each data payload.
  *
- * @returns What Chat shows when the stream ends (`chatResult`). Throws on an error frame, a dropped connection or a close before `done`, unless a chunk carried a `failure`.
+ * @returns What Chat shows when the stream ends (`chatResult`): "" when the turn completed with nothing to show, null when it ended unfinished with nothing to show. Throws on an error frame, a dropped connection or a close before `done`, unless a chunk carried a `failure`.
  */
 export async function queryCluster(
   endpoint: string,
@@ -74,7 +73,7 @@ export async function queryCluster(
   query: string,
   nodeId?: string,
   onChunk?: (decodedText: string) => void,
-): Promise<string> {
+): Promise<string | null> {
   const protocol = endpoint.startsWith("localhost") || endpoint.startsWith("127.0.0.1")
     ? "http"
     : "https";
@@ -167,10 +166,7 @@ export async function queryCluster(
           // Decode base64 payload → JSON QueryOutput
           const decoded = new TextDecoder().decode(Uint8Array.from(atob(parsed.payload), (c) => c.charCodeAt(0)));
           try {
-            const queryOutput = JSON.parse(decoded);
-            const text = extractText(queryOutput);
-            const typed = queryFailure(queryOutput);
-            turn = withOutput(turn, queryOutput.status, text, typed === null ? null : shownFailure(text, typed));
+            turn = foldOutput(turn, JSON.parse(decoded));
           } catch {
             // If payload isn't valid JSON, treat as raw text
             turn = withRaw(turn, decoded);
