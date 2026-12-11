@@ -105,7 +105,7 @@ const Download = () => {
             </p>
           </noscript>
 
-          <p className={styles.requirements}>Requires a Mac with Apple silicon and macOS 15 or later.</p>
+          <p className={styles.requirements}>Requires a Mac with Apple silicon and macOS 26 or later.</p>
         </header>
 
         <div className={styles.details}>
