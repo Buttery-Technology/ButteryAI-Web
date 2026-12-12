@@ -13,7 +13,7 @@ const PAGES = [
     title: "Download for Mac – ButteryAI",
     ogTitle: "Download ButteryAI for Mac",
     description:
-      "Download ButteryAI for Mac and build AI specialists on your Mac. Requires a Mac with Apple silicon and macOS 15 or later.",
+      "Download ButteryAI for Mac and build AI specialists on your Mac. Requires a Mac with Apple silicon and macOS 26 or later.",
   },
   {
     path: "/pricing",
