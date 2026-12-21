@@ -19,7 +19,7 @@ const TILES: Tile[] = [
   { name: "Support", publisher: "Your team", job: "Answers customers from your help center", own: true, anim: "publish" },
   { name: "Research", publisher: "Partner", job: "Finds sources and summarizes them", own: false, anim: "use" },
   { name: "Finance", publisher: "Public", job: "Matches invoices to purchase orders", own: false },
-  { name: "Sales", publisher: "Partner", job: "Drafts follow-ups after every call", own: false },
+  { name: "Sales", publisher: "Partner", job: "Drafts follow-ups after each call", own: false },
 ];
 
 const STEPS = [1300, 380, 1300, 380] as const;
@@ -51,13 +51,13 @@ const PLUS_GRID = ["M3.5 3.5h5v5h-5zM11.5 3.5h5v5h-5zM3.5 11.5h5v5h-5z", "M14 11
 const SHIELD = ["M10 2.4l6 2.3v4.7c0 3.9-2.6 6.7-6 8.2-3.4-1.5-6-4.3-6-8.2V4.7z", "M7.4 10l1.8 1.8 3.4-3.6"];
 
 const POINTS = [
-  { title: "Publish", text: "Share a specialist with your team, your partners or everyone.", icon: UPLOAD },
-  { title: "Use", text: "Find the specialist for the job and put it to work right away.", icon: PLUS_GRID },
-  { title: "Stay secure", text: "Specialists run under your rules, and your data stays yours.", icon: SHIELD },
+  { title: "Publish", text: "Share a whole AI system or one part with your team, your partners or everyone.", icon: UPLOAD },
+  { title: "Use", text: "See how others built theirs, talk it through, and put it to work right away.", icon: PLUS_GRID },
+  { title: "Stay secure", text: "Each one runs under your rules, and your data stays yours.", icon: SHIELD },
 ];
 
 const SUMMARY =
-  "Example specialist library: your team's Contracts Specialist is published, your Support Specialist goes from draft to published, and a partner's Research Specialist is added with one click. Finance and Sales specialists from partners and the public are ready to use.";
+  "Example marketplace: your team's Contracts AI is published, your Support AI goes from draft to published, and a partner's Research AI is added with one click. Finance and Sales AI from partners and the public are ready to use.";
 
 const Status = ({ tile, stage }: { tile: Tile; stage: number }) => {
   if (tile.anim === "publish") {
@@ -112,7 +112,7 @@ const Status = ({ tile, stage }: { tile: Tile; stage: number }) => {
 const Library = ({ stage }: { stage: number }) => (
   <div className={styles.window}>
     <div className={styles.head}>
-      <span className={styles.headTitle}>Specialist library</span>
+      <span className={styles.headTitle}>Marketplace</span>
       <span className={styles.tabs}>
         <span className={styles.tab} data-on="1">
           All
@@ -122,7 +122,7 @@ const Library = ({ stage }: { stage: number }) => (
       </span>
       <span className={styles.search}>
         <Icon d={SEARCH} viewBox="0 0 16 16" />
-        Find a specialist
+        Search
       </span>
     </div>
 
@@ -154,8 +154,8 @@ const Library = ({ stage }: { stage: number }) => (
             <path d="M33 12.6v10.8M27.6 18h10.8" />
           </svg>
         </div>
-        <span className={styles.tileName}>New specialist</span>
-        <span className={styles.publisher}>Build your own</span>
+        <span className={styles.tileName}>Build your own</span>
+        <span className={styles.publisher}>A system or one part</span>
         <span className={styles.job}>Publish it to your team or beyond</span>
       </div>
     </div>
@@ -176,11 +176,12 @@ const HomeShared = () => {
           <span id="shared-soon" className={styles.soon}>Coming soon</span>
         </div>
         <h2 className={styles.title} aria-describedby="shared-soon">
-          Publish your specialists. <span>Use everyone else&apos;s.</span>
+          Publish your AI. <span>Use everyone else&apos;s.</span>
         </h2>
         <p className={styles.subtitle}>
-          Companies publish the specialists they build and put each other&apos;s specialists to work. Every specialist runs
-          inside ButteryAI, so your data stays protected and every answer is still scored.
+          Companies publish the AI they build, whole systems or single parts. Others can see how each one works,
+          discuss it, use it and pay for it. Each one runs inside ButteryAI, so your data stays protected and each
+          answer is still scored.
         </p>
       </header>
 

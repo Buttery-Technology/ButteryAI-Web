@@ -7,7 +7,7 @@ const HomeHero = () => (
   <section className={styles.root} data-section="hero">
     <div className={styles.inner}>
       <h1 className={styles.title}>
-        <span>Untangle</span> your AI
+        Build AI you can <span>control and trust</span>
       </h1>
 
       <div className={styles.visual}>
@@ -15,11 +15,11 @@ const HomeHero = () => (
           outro={
             <>
               <h2 className={styles.outroTitle}>
-                Envision a future where <span>your AI is special</span>
+                Easy to build and <span>yours to control</span>
               </h2>
               <p className={styles.outroText}>
-                ButteryAI helps you build enterprise-grade AI systems that focus specialization where you have full
-                control and can trust your AI.
+                Build AI from parts you can see: your rules, data, tools, models and approvals. It’s easy enough for
+                anyone on your team to build with.
               </p>
               <div className={styles.actions}>
                 <Link to="/download" className={styles.btnPrimary}>

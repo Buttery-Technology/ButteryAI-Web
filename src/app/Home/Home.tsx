@@ -18,7 +18,7 @@ import { HomeFooter } from "./HomeFooter";
 import { ScrollCue } from "./ScrollCue";
 
 const Home = () => {
-  useDocumentTitle("ButteryAI — Build your own AI tech stack with AI specialists");
+  useDocumentTitle("ButteryAI — Build AI you can control and trust");
   const { hash } = useLocation();
 
   useEffect(() => {

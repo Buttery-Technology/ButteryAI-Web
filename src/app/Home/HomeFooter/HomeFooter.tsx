@@ -94,7 +94,7 @@ const HomeFooter = () => {
         <div className={styles.header}>
           <span className={styles.eyebrow}>The future of AI is specialized</span>
           <h2 className={styles.title}>
-            Start with one AI specialist. <span>Grow your own AI tech stack.</span>
+            Start small. <span>Grow your own AI tech stack.</span>
           </h2>
           <p className={styles.subtitle}>It’s super easy, almost fun. Bring your team when you’re ready.</p>
         </div>

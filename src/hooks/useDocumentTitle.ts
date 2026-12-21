@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const DEFAULT_TITLE = "ButteryAI — Build your own AI tech stack with AI specialists";
+const DEFAULT_TITLE = "ButteryAI — Build AI you can control and trust";
 
 /**
  * Sets `document.title` while the component is mounted and restores the
