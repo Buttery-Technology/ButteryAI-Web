@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useDocumentTitle } from "@hooks";
 import { NavBar } from "../NavBar";
 import { HomeHero } from "./HomeHero";
+import { HomeFeatures } from "./HomeFeatures";
 import { HomeSpecialists } from "./HomeSpecialists";
 import { HomeStakes } from "./HomeStakes";
 import { HomeSteps } from "./HomeSteps";
@@ -37,6 +38,7 @@ const Home = () => {
       <NavBar />
       <HomeHero />
       <ScrollCue />
+      <HomeFeatures />
       <HomeSpecialists />
       <HomeStakes />
       <HomeScoring />

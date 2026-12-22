@@ -255,7 +255,7 @@ const HomeSteps = () => {
   const ui = [<Describe key="d" s={stage[0]} typed={typed} />, <Knowledge key="k" s={stage[1]} />, <Publish key="p" s={stage[2]} />];
 
   return (
-    <section className={styles.root} data-section="how">
+    <section className={styles.root} data-section="how" id="how">
       <header className={styles.header}>
         <span className={styles.eyebrow}>How it works</span>
         <h2 className={styles.title}>

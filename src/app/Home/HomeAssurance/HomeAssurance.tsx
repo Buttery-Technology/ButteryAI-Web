@@ -139,7 +139,7 @@ const HomeAssurance = () => {
   const [ref, inView] = useInView<HTMLDivElement>();
 
   return (
-    <section className={styles.root} data-section="assurance">
+    <section className={styles.root} data-section="assurance" id="assurance">
       <div className={styles.header}>
         <span className={styles.eyebrow}>Control and trust</span>
         <h2 className={styles.title}>

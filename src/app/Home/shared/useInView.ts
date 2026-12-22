@@ -11,7 +11,8 @@ export const useInView = <T extends Element>(rootMargin = "0px 0px -20% 0px", on
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         if (entry.isIntersecting) {
           setInView(true);
           if (once) io.disconnect();
