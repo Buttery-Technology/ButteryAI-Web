@@ -355,19 +355,23 @@ const jumpTo = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
   if (!target) return;
   e.preventDefault();
   target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
 };
 
 const HomeFeatures = () => {
   const [reduced] = useState(prefersReducedMotion);
   const [active, setActive] = useState(0);
   const [stages, setStages] = useState<number[]>(() => (reduced ? FINAL : FINAL.map(() => 0)));
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [pageVisible, setPageVisible] = useState(isVisible);
   const [enterRef, entered] = useInView<HTMLDivElement>();
   const [windowRef, windowInView] = useInView<HTMLDivElement>("0px", false);
   const stage = stages[active];
   const running = !reduced && pageVisible && windowInView;
+  const paused = hovered || focused;
 
   useEffect(() => {
     const onChange = () => setPageVisible(isVisible());
@@ -401,12 +405,12 @@ const HomeFeatures = () => {
 
   const hover = (i: number) => (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
-    setPaused(true);
+    setHovered(true);
     setActive(i);
   };
 
   const leaveList = (e: FocusEvent<HTMLOListElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
   };
 
   const pick = (i: number) => {
@@ -471,7 +475,7 @@ const HomeFeatures = () => {
           <p className={styles.srOnly}>{ALT}</p>
         </div>
 
-        <ol className={styles.list} onPointerLeave={() => setPaused(false)} onBlur={leaveList}>
+        <ol className={styles.list} onPointerLeave={() => setHovered(false)} onBlur={leaveList}>
           {FEATURES.map((f, i) => (
             <li
               key={f.tag}
@@ -480,12 +484,12 @@ const HomeFeatures = () => {
               style={vars({ "--i": i })}
               onPointerEnter={hover(i)}
               onFocus={() => {
-                setPaused(true);
+                setFocused(true);
                 setActive(i);
               }}
             >
               <h3 className={styles.itemHead}>
-                <button type="button" className={styles.pick} aria-pressed={i === active} onClick={() => pick(i)}>
+                <button type="button" className={styles.pick} onClick={() => pick(i)}>
                   <span className={styles.itemMeta}>
                     <span className={styles.badge}>{i + 1}</span>
                     <span className={styles.tag}>{f.tag}</span>

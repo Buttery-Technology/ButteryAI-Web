@@ -191,10 +191,16 @@ $blue-glow: rgba(40, 142, 210, 0.16);
 }
 
 .systemKind {
+  flex: none;
   margin-left: auto;
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
+
+  @include mq(385) {
+    display: none;
+  }
 }
 
 .scenes {
@@ -492,7 +498,7 @@ $blue-glow: rgba(40, 142, 210, 0.16);
 
   @include mq(420) {
     grid-column: 3;
-    grid-row: 1 / span 2;
+    grid-row: 1;
   }
 }
 
@@ -556,7 +562,7 @@ $blue-glow: rgba(40, 142, 210, 0.16);
   }
 
   @include mq(420) {
-    grid-column: 2;
+    grid-column: 2 / -1;
     grid-row: 2;
     justify-self: start;
     margin-left: 0;
@@ -1158,4 +1164,8 @@ $blue-glow: rgba(40, 142, 210, 0.16);
     opacity: 1;
     transform: none;
   }
+}
+
+:global(section[tabindex="-1"]:focus) {
+  outline: none;
 }
