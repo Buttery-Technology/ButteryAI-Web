@@ -296,7 +296,7 @@ const HomeEngines = () => {
   const packetOn = phase >= 1 && phase <= 10;
 
   return (
-    <section className={styles.root} data-section="engines">
+    <section className={styles.root} data-section="engines" id="engines">
       <div className={styles.header}>
         <span className={styles.eyebrow}>What ButteryAI handles</span>
         <h2 className={styles.title}>
