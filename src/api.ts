@@ -1,3 +1,5 @@
+import { memberUpdateBody } from "./lib/teamAccess";
+
 export const BUTTERY_API_URL = import.meta.env.VITE_API_URL || "/api";
 
 const cookieOptions = {
@@ -510,4 +512,158 @@ export const SAVE_USER_EXTENSION_CONFIG = (data: {
     body: JSON.stringify(data),
     ...cookieOptions,
   },
+});
+
+// Organizations (team). Never send X-Buttery-Org; every non-GET carries Content-Type.
+const jsonHeaders = { "Content-Type": "application/json" };
+
+const orgPath = (orgID: string) => `${BUTTERY_API_URL}/organizations/${encodeURIComponent(orgID)}`;
+
+const queryString = (params: Record<string, string | number | undefined | null>) => {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+};
+
+export const LIST_ORGANIZATIONS = () => ({
+  url: BUTTERY_API_URL + "/organizations?personal=exclude&limit=200",
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const GET_ORG_PERMISSIONS_ME = (orgID: string) => ({
+  url: `${orgPath(orgID)}/permissions/me`,
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const LIST_ORG_MEMBERS = (orgID: string, offset = 0, limit = 200) => ({
+  url: `${orgPath(orgID)}/members${queryString({ limit, offset })}`,
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const ADD_ORG_MEMBER = (orgID: string, userID: string, role: string) => ({
+  url: `${orgPath(orgID)}/members`,
+  options: {
+    method: "POST" as const,
+    headers: jsonHeaders,
+    body: JSON.stringify({ userID, role }),
+    ...cookieOptions,
+  },
+});
+
+export const UPDATE_ORG_MEMBER = (orgID: string, userID: string, role: string, customRoleID?: string | null) => ({
+  url: `${orgPath(orgID)}/members/${encodeURIComponent(userID)}`,
+  options: {
+    method: "PUT" as const,
+    headers: jsonHeaders,
+    body: JSON.stringify(memberUpdateBody(role, customRoleID)),
+    ...cookieOptions,
+  },
+});
+
+export const REMOVE_ORG_MEMBER = (orgID: string, userID: string) => ({
+  url: `${orgPath(orgID)}/members/${encodeURIComponent(userID)}`,
+  options: { method: "DELETE" as const, headers: jsonHeaders, ...cookieOptions },
+});
+
+export const LIST_ORG_ROLES = (orgID: string) => ({
+  url: `${orgPath(orgID)}/roles`,
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const CREATE_ORG_ROLE = (orgID: string, name: string, permissions: string[]) => ({
+  url: `${orgPath(orgID)}/roles`,
+  options: {
+    method: "POST" as const,
+    headers: jsonHeaders,
+    body: JSON.stringify({ name, permissions }),
+    ...cookieOptions,
+  },
+});
+
+export const UPDATE_ORG_ROLE = (orgID: string, roleID: string, changes: { name?: string; permissions?: string[] }) => ({
+  url: `${orgPath(orgID)}/roles/${encodeURIComponent(roleID)}`,
+  options: {
+    method: "PUT" as const,
+    headers: jsonHeaders,
+    body: JSON.stringify(changes),
+    ...cookieOptions,
+  },
+});
+
+export const DELETE_ORG_ROLE = (orgID: string, roleID: string) => ({
+  url: `${orgPath(orgID)}/roles/${encodeURIComponent(roleID)}`,
+  options: { method: "DELETE" as const, headers: jsonHeaders, ...cookieOptions },
+});
+
+const resourcePath = (orgID: string, type: string, resourceID: string) =>
+  `${orgPath(orgID)}/resources/${encodeURIComponent(type)}/${encodeURIComponent(resourceID)}/grants`;
+
+export const LIST_RESOURCE_GRANTS = (orgID: string, type: string, resourceID: string) => ({
+  url: resourcePath(orgID, type, resourceID),
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const CREATE_RESOURCE_GRANT = (orgID: string, type: string, resourceID: string, userID: string, permission: string) => ({
+  url: resourcePath(orgID, type, resourceID),
+  options: {
+    method: "POST" as const,
+    headers: jsonHeaders,
+    body: JSON.stringify({ userID, permission }),
+    ...cookieOptions,
+  },
+});
+
+export const DELETE_RESOURCE_GRANT = (orgID: string, type: string, resourceID: string, grantID: string) => ({
+  url: `${resourcePath(orgID, type, resourceID)}/${encodeURIComponent(grantID)}`,
+  options: { method: "DELETE" as const, headers: jsonHeaders, ...cookieOptions },
+});
+
+export const LIST_ORG_GRANTS = (
+  orgID: string,
+  filter: { userID?: string; resourceType?: string; limit?: number; offset?: number } = {},
+) => ({
+  url: `${orgPath(orgID)}/grants${queryString({ limit: 50, ...filter })}`,
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const LIST_GRANTABLE_RESOURCES = (
+  orgID: string,
+  type: string,
+  query: { search?: string; limit?: number; offset?: number } = {},
+) => ({
+  url: `${orgPath(orgID)}/resources/${encodeURIComponent(type)}${queryString({ limit: 25, ...query })}`,
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const GET_ORG_SEATS = (orgID: string) => ({
+  url: `${orgPath(orgID)}/seats`,
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const LIST_ORG_INVITATIONS = (orgID: string) => ({
+  url: `${orgPath(orgID)}/invitations`,
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const CREATE_ORG_INVITATION = (orgID: string, email: string, role: string) => ({
+  url: `${orgPath(orgID)}/invitations`,
+  options: {
+    method: "POST" as const,
+    headers: jsonHeaders,
+    body: JSON.stringify({ email, role }),
+    ...cookieOptions,
+  },
+});
+
+export const REVOKE_ORG_INVITATION = (orgID: string, invitationID: string) => ({
+  url: `${orgPath(orgID)}/invitations/${encodeURIComponent(invitationID)}`,
+  options: { method: "DELETE" as const, headers: jsonHeaders, ...cookieOptions },
+});
+
+export const LOOKUP_USER_BY_EMAIL = (email: string) => ({
+  url: `${BUTTERY_API_URL}/users/lookup${queryString({ email })}`,
+  options: { method: "GET" as const, ...cookieOptions },
 });
