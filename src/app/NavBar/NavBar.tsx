@@ -26,6 +26,14 @@ const InfoIcon = () => (
   </svg>
 );
 
+const BookIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v13H5.5A1.5 1.5 0 0 0 4 18.5z" />
+    <path d="M4 18.5A1.5 1.5 0 0 0 5.5 20H19v-3" />
+    <path d="M8.5 8h6" />
+  </svg>
+);
+
 const PersonIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="7.9" r="3.9" />
@@ -44,6 +52,7 @@ const ITEMS = [
   { to: "/", label: "Home", Icon: HouseIcon },
   { to: "/pricing", label: "Pricing", Icon: DollarIcon },
   { to: "/about", label: "About", Icon: InfoIcon },
+  { to: "/guides", label: "Guides", Icon: BookIcon },
 ];
 
 let hintPlayed = false;
@@ -160,7 +169,7 @@ const NavBar = () => {
 
       <div className={styles.menu} onPointerEnter={onEnter} onFocus={show}>
         {ITEMS.map((item) => {
-          const active = pathname === item.to;
+          const active = item.to === "/" ? pathname === "/" : pathname === item.to || pathname.startsWith(`${item.to}/`);
           return (
             <Link
               key={item.to}
