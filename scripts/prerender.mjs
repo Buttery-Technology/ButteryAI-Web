@@ -1,5 +1,5 @@
-import { readFile, rm, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
 
@@ -21,7 +21,7 @@ const PAGES = [
     title: "Pricing – ButteryAI",
     ogTitle: "ButteryAI pricing",
     description:
-      "Compare ButteryAI plans for individuals, teams and enterprises. Local-first inference is free and unlimited on every plan.",
+      "Compare ButteryAI plans for individuals, teams and enterprises. Local models and your own keys are free on every plan.",
   },
   {
     path: "/waiting-list",
@@ -77,16 +77,27 @@ await build({
 });
 
 try {
-  const { render } = await import(pathToFileURL(resolve(SSR_DIR, "prerender.js")).href);
+  const { render, guidePages } = await import(pathToFileURL(resolve(SSR_DIR, "prerender.js")).href);
   const shell = await readFile("dist/index.html", "utf8");
 
-  for (const page of PAGES) {
+  const guidePaths = guidePages.map((page) => page.path);
+  if (new Set(guidePaths).size !== guidePaths.length) {
+    throw new Error("prerender: duplicate guide slug");
+  }
+  for (const page of guidePages) {
+    if (!page.description?.trim()) {
+      throw new Error(`prerender: empty description for ${page.path}`);
+    }
+  }
+
+  for (const page of [...PAGES, ...guidePages]) {
     let html = replaceOnce(shell, /<div id="root"><\/div>/, `<div id="root">${render(page.path)}</div>`);
     html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${escapeAttr(page.title)}</title>`);
     html = setMeta(html, "name", "description", page.description);
     html = setMeta(html, "property", "og:title", page.ogTitle);
     html = setMeta(html, "property", "og:description", page.description);
     html = setMeta(html, "property", "og:url", `${SITE}${page.path}`);
+    await mkdir(dirname(`dist/${page.file}`), { recursive: true });
     await writeFile(`dist/${page.file}`, html);
     console.log(`prerender: wrote dist/${page.file}`);
   }

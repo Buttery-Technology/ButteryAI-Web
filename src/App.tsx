@@ -14,6 +14,7 @@ import { Node } from "./app/Node";
 import { Setup } from "./app/Setup";
 import { Workflow } from "./app/Workflow";
 import { EvaluationMetrics } from "./app/EvaluationMetrics";
+import { GuidePage, Guides } from "./app/Guides";
 
 import "./App.scss";
 
@@ -72,6 +73,8 @@ const App = () => {
               }
             />
             <Route path="/evaluation-metrics" element={<EvaluationMetrics />} />
+            <Route path="/guides" element={<Guides />} />
+            <Route path="/guides/:slug" element={<GuidePage />} />
             <Route path="*" element={<p>404</p>} />
           </Routes>
         </Wrapper>

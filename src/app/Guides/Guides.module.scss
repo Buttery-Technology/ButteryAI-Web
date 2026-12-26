@@ -1,0 +1,272 @@
+@use "@mixins" as *;
+
+.root {
+  padding-block: 120px 80px;
+  padding-inline: 20px;
+
+  @include mq(768) {
+    padding-block: 96px 56px;
+  }
+}
+
+.content {
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.crumbs {
+  margin-bottom: 20px;
+  font-size: 14px;
+
+  a {
+    color: var(--text-secondary);
+
+    &:hover {
+      color: var(--buttery-blue);
+    }
+  }
+}
+
+.header {
+  margin-bottom: 48px;
+
+  @include mq(768) {
+    margin-bottom: 36px;
+  }
+}
+
+.eyebrow {
+  font-family: var(--sf-pro-rounded-bold);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--buttery-blue);
+  margin-bottom: 12px;
+}
+
+.title {
+  font-family: var(--sf-pro-rounded-bold);
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  color: var(--buttery-black);
+  margin-bottom: 18px;
+  text-wrap: balance;
+
+  @include mq(768) {
+    font-size: 28px;
+  }
+}
+
+.subtitle {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+
+  a {
+    color: var(--buttery-blue);
+  }
+
+  @include mq(768) {
+    font-size: 16px;
+  }
+}
+
+.applies {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--card-bg);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+
+  strong {
+    color: var(--buttery-black);
+    margin-right: 4px;
+  }
+}
+
+.cards {
+  display: grid;
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: var(--card-bg);
+  border: 1px solid transparent;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    border-color: var(--surface-line);
+    transform: translateY(-1px);
+  }
+
+  @include mq(768) {
+    padding: 18px 18px;
+  }
+}
+
+.cardEyebrow {
+  font-family: var(--sf-pro-rounded-bold);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--buttery-blue);
+}
+
+.cardTitle {
+  font-family: var(--sf-pro-rounded-bold);
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--buttery-black);
+}
+
+.cardText {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.section {
+  margin-bottom: 44px;
+
+  h2 {
+    font-family: var(--sf-pro-rounded-bold);
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--buttery-black);
+    margin-bottom: 14px;
+  }
+
+  p,
+  li {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  p {
+    margin-bottom: 14px;
+  }
+
+  strong {
+    color: var(--buttery-black);
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--buttery-blue);
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  code {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--buttery-gray-3);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+    color: var(--buttery-black);
+  }
+}
+
+.steps,
+.list {
+  margin: 0 0 14px;
+  padding-left: 24px;
+
+  li {
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+}
+
+.steps {
+  list-style: decimal;
+}
+
+.list {
+  list-style: disc;
+}
+
+.callout {
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--buttery-blue);
+  border-radius: 0 12px 12px 0;
+  background: var(--card-bg);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+
+  strong {
+    color: var(--buttery-black);
+  }
+
+  a {
+    color: var(--buttery-blue);
+  }
+}
+
+.tableWrap {
+  margin-bottom: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--surface-line);
+  border-radius: 14px;
+}
+
+.table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th,
+  td {
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--surface-line);
+    line-height: 1.5;
+  }
+
+  th {
+    font-family: var(--sf-pro-rounded-bold);
+    font-weight: 600;
+    color: var(--buttery-black);
+    background: var(--card-bg);
+    white-space: nowrap;
+  }
+
+  td {
+    color: var(--text-secondary);
+  }
+
+  td:first-child {
+    color: var(--buttery-black);
+  }
+
+  @include mq(768) {
+    min-width: 460px;
+    font-size: 13px;
+
+    th,
+    td {
+      padding: 8px 10px;
+    }
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
