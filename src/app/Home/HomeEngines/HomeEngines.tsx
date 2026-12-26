@@ -164,7 +164,7 @@ const STATIONS: Station[] = [
 
 const RUNNERS = ["Contracts", "Support", "Sales"].map((name) => SPECIALISTS.find((s) => s.name === name)!);
 
-const PRODUCT_CHIPS = ["Specialists", "Chat", "Workflows", "SDK"];
+const PRODUCT_CHIPS = ["Specialists", "Chat", "Workflows"];
 
 const RetryLabel = () => (
   <span>
@@ -461,7 +461,7 @@ const HomeEngines = () => {
               <LockIcon />
             </span>
             <p>
-              <b>Encrypted and logged at every step,</b> so you can always see what happened.
+              <b>Logged at every step,</b> so you can always see what happened.
             </p>
           </div>
           <div className={styles.band}>

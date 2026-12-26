@@ -21,9 +21,9 @@ const CHIP_ICON: Record<Tone, string[]> = {
 
 const STEPS = [
   { label: "Routed", caption: "Sent to the specialist that fits" },
-  { label: "Checked", caption: "Scored against your sources" },
+  { label: "Checked", caption: "Scored, and compared with your files if the check is on" },
   { label: "Retried", caption: "Sent back with new guidance" },
-  { label: "Trusted", caption: "Only then does anyone see it" },
+  { label: "Shown", caption: "Then it reaches your team" },
 ];
 
 const PROOF = [
@@ -35,7 +35,7 @@ const PROOF = [
   },
   {
     tone: "caught",
-    lead: "Hallucinations caught.",
+    lead: "Unsupported claims flagged.",
     text: "Claims your sources don’t back up get flagged.",
     icon: ["M5 17.4V3.4", "M5 4h9.4l-2.3 3.7 2.3 3.7H5"],
   },
@@ -129,8 +129,9 @@ const HomeStakes = () => {
           General AI sounds sure, <span>even when it’s wrong</span>.
         </h2>
         <p className={styles.subtitle}>
-          A confident wrong answer in a contract, a quote or a support reply costs real money. ButteryAI checks every
-          answer against your sources before anyone sees it, and fixes the ones that don’t hold up.
+          A confident wrong answer in a contract, a quote or a support reply costs real money. ButteryAI scores every
+          answer, and the source check compares a specialist’s answers with your files and flags the claims they don’t
+          back up.
         </p>
       </header>
 

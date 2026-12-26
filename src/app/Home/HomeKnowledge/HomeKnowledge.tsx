@@ -143,7 +143,7 @@ const POINTS = [
   },
   {
     title: "Yours to keep",
-    text: "Encrypted, and stored where ButteryAI runs. Copy it, back it up or delete it.",
+    text: "Stored where ButteryAI runs. Copy it, back it up or delete it.",
     icon: LOCK,
   },
 ];

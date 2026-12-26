@@ -31,7 +31,7 @@ const STEPS = [
   },
   {
     title: "Publish and share",
-    text: "Put it to work for your team, or share it beyond. You decide who uses it and what it can touch.",
+    text: "Put it to work for your team. You decide who can use each specialist, knowledge set, skill or workflow.",
     summary: "Example: the Contracts Specialist is published. Legal and Sales can use it, and Partners ask first.",
   },
 ];
