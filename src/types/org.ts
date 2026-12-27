@@ -113,7 +113,3 @@ export interface OrgInvitationListResponse {
   invitations: OrgInvitation[];
 }
 
-export interface UserLookupResponse {
-  id: string;
-  name: string;
-}

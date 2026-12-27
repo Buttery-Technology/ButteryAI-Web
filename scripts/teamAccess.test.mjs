@@ -174,7 +174,6 @@ test("member update body sends customRoleID only for member and viewer", () => {
 });
 
 const methodsWithBodies = () => [
-  api.ADD_ORG_MEMBER(ORG, USER, "member"),
   api.UPDATE_ORG_MEMBER(ORG, USER, "member", "r1"),
   api.REMOVE_ORG_MEMBER(ORG, USER),
   api.CREATE_ORG_ROLE(ORG, "Reviewer", ["node.view"]),
@@ -206,7 +205,6 @@ test("org helpers never send X-Buttery-Org", () => {
     api.LIST_GRANTABLE_RESOURCES(ORG, "node"),
     api.GET_ORG_SEATS(ORG),
     api.LIST_ORG_INVITATIONS(ORG),
-    api.LOOKUP_USER_BY_EMAIL("a@b.co"),
   ];
   for (const { url, options } of all) {
     assert.ok(!JSON.stringify(options.headers ?? {}).toLowerCase().includes("x-buttery-org"), url);
@@ -244,10 +242,19 @@ test("org helpers build the pinned paths and queries", () => {
   assert.equal(api.LIST_ORG_INVITATIONS(ORG).url, `/api/organizations/${ORG}/invitations`);
   assert.equal(api.REVOKE_ORG_INVITATION(ORG, "i1").url, `/api/organizations/${ORG}/invitations/i1`);
   assert.deepEqual(JSON.parse(api.CREATE_ORG_INVITATION(ORG, "a@b.co", "viewer").options.body), { email: "a@b.co", role: "viewer" });
-  assert.deepEqual(JSON.parse(api.ADD_ORG_MEMBER(ORG, USER, "member").options.body), { userID: USER, role: "member" });
-  assert.equal(api.LOOKUP_USER_BY_EMAIL("a+b@c.co").url, "/api/users/lookup?email=a%2Bb%40c.co");
 });
 
 test("path segments are encoded", () => {
   assert.equal(api.REMOVE_ORG_MEMBER("a/b", "c d").url, "/api/organizations/a%2Fb/members/c%20d");
+});
+
+test("no source calls the staff-only users/lookup route", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const root = new URL("../src/", import.meta.url);
+  const files = await readdir(root, { recursive: true });
+  const hits = [];
+  for (const file of files.filter((f) => /\.(ts|tsx)$/.test(f))) {
+    if ((await readFile(new URL(file, root), "utf8")).includes("users/lookup")) hits.push(file);
+  }
+  assert.deepEqual(hits, []);
 });

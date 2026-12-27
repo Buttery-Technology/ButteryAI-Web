@@ -1,7 +1,7 @@
 import { useCallback } from "react";
-import { ADD_ORG_MEMBER, LIST_ORG_MEMBERS, LOOKUP_USER_BY_EMAIL, REMOVE_ORG_MEMBER, UPDATE_ORG_MEMBER } from "../api";
+import { LIST_ORG_MEMBERS, REMOVE_ORG_MEMBER, UPDATE_ORG_MEMBER } from "../api";
 import { requestOrg, type OrgResult } from "../lib/orgRequest";
-import type { OrgMember, OrgMemberListResponse, UserLookupResponse } from "../types/org";
+import type { OrgMember, OrgMemberListResponse } from "../types/org";
 import { useOrgQuery } from "./useOrgQuery";
 
 const MAX_PAGES = 50;
@@ -43,19 +43,6 @@ export function useOrgMembers(orgID: string | undefined, enabled = true) {
     [id, afterWrite],
   );
 
-  const addMemberByEmail = useCallback(
-    async (email: string, role: string) => {
-      const lookup = await requestOrg<UserLookupResponse>(LOOKUP_USER_BY_EMAIL(email), {
-        fallback: "No ButteryAI account uses that email.",
-      });
-      if (!lookup.ok) return lookup;
-      if (!lookup.data?.id) {
-        return { ok: false as const, status: lookup.status, kind: "bad-response" as const, message: "The lookup returned no account." };
-      }
-      return requestOrg(ADD_ORG_MEMBER(id, lookup.data.id, role)).then(afterWrite);
-    },
-    [id, afterWrite],
-  );
 
   const members = result?.ok ? (result.data?.members ?? []) : [];
   return {
@@ -66,6 +53,5 @@ export function useOrgMembers(orgID: string | undefined, enabled = true) {
     refetch,
     updateMember,
     removeMember,
-    addMemberByEmail,
   };
 }

@@ -543,16 +543,6 @@ export const LIST_ORG_MEMBERS = (orgID: string, offset = 0, limit = 200) => ({
   options: { method: "GET" as const, ...cookieOptions },
 });
 
-export const ADD_ORG_MEMBER = (orgID: string, userID: string, role: string) => ({
-  url: `${orgPath(orgID)}/members`,
-  options: {
-    method: "POST" as const,
-    headers: jsonHeaders,
-    body: JSON.stringify({ userID, role }),
-    ...cookieOptions,
-  },
-});
-
 export const UPDATE_ORG_MEMBER = (orgID: string, userID: string, role: string, customRoleID?: string | null) => ({
   url: `${orgPath(orgID)}/members/${encodeURIComponent(userID)}`,
   options: {
@@ -663,7 +653,3 @@ export const REVOKE_ORG_INVITATION = (orgID: string, invitationID: string) => ({
   options: { method: "DELETE" as const, headers: jsonHeaders, ...cookieOptions },
 });
 
-export const LOOKUP_USER_BY_EMAIL = (email: string) => ({
-  url: `${BUTTERY_API_URL}/users/lookup${queryString({ email })}`,
-  options: { method: "GET" as const, ...cookieOptions },
-});

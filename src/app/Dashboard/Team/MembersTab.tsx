@@ -148,7 +148,7 @@ const MemberRow = ({ member, ctx, customRoles, onUpdate, onRemove, onNotice }: R
 };
 
 const MembersTab = ({ ctx, roles, invites }: Props) => {
-  const { members, total, isLoading, error, updateMember, removeMember, addMemberByEmail } = useOrgMembers(ctx.orgID);
+  const { members, total, isLoading, error, updateMember, removeMember } = useOrgMembers(ctx.orgID);
   const { seats } = useOrgSeats(ctx.orgID, ctx.canManageMembers);
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -166,13 +166,13 @@ const MembersTab = ({ ctx, roles, invites }: Props) => {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const target = email.trim();
-    if (!target || adding) return;
+    if (!target || adding || !viaInvitation) return;
     setAdding(true);
-    const result = viaInvitation ? await invites.invite(target, inviteRole) : await addMemberByEmail(target, inviteRole);
+    const result = await invites.invite(target, inviteRole);
     setAdding(false);
     if (result.ok) {
       setEmail("");
-      setNotice({ tone: "ok", text: viaInvitation ? `Invitation created for ${target}.` : `Added ${target}.` });
+      setNotice({ tone: "ok", text: `Invitation created for ${target}.` });
     } else {
       setNotice({ tone: "error", text: result.message });
     }
@@ -197,6 +197,9 @@ const MembersTab = ({ ctx, roles, invites }: Props) => {
             <Link to="/guides/team-members-and-roles/">Learn about members and roles</Link>
           </p>
           {seatLine && <p className={styles.seatLine}>{seatLine}</p>}
+          {ctx.canManageMembers && invites.featureOff && (
+            <p className={styles.hint}>Invitations aren't turned on for this server yet.</p>
+          )}
         </div>
         <input
           type="search"
@@ -215,9 +218,9 @@ const MembersTab = ({ ctx, roles, invites }: Props) => {
       )}
       {error && <p className={styles.error}>{error}</p>}
 
-      {ctx.canManageMembers && (
+      {ctx.canManageMembers && viaInvitation && (
         <form className={styles.panel} onSubmit={submit}>
-          <h4>{viaInvitation ? "Invite a member" : "Add a member"}</h4>
+          <h4>Invite a member</h4>
           <div className={styles.formRow}>
             <div className={styles.formField}>
               <label htmlFor="team-add-email">Email</label>
@@ -239,13 +242,9 @@ const MembersTab = ({ ctx, roles, invites }: Props) => {
               </select>
             </div>
           </div>
-          <p className={styles.hint}>
-            {viaInvitation
-              ? "The person sees the invitation when they sign in with this email."
-              : "The person needs a ButteryAI account that uses this email."}
-          </p>
+          <p className={styles.hint}>The person sees the invitation when they sign in with this email.</p>
           <button type="submit" className={styles.primaryButton} disabled={adding || invites.isLoading || !email.trim()}>
-            {adding ? "Working" : viaInvitation ? "Send invitation" : "Add member"}
+            {adding ? "Working" : "Create invitation"}
           </button>
         </form>
       )}
