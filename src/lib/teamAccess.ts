@@ -212,10 +212,16 @@ export interface GrantChoice {
   key: string;
   label: string;
   included: boolean;
+  blockedReason: string | null;
 }
 
 export function grantChoices(type: ResourceType, baseline: ReadonlySet<string>): GrantChoice[] {
-  return EFFECTIVE_GRANTS[type].map((key) => ({ key, label: permissionLabel(key), included: baseline.has(key) }));
+  return EFFECTIVE_GRANTS[type].map((key) => ({
+    key,
+    label: permissionLabel(key),
+    included: baseline.has(key),
+    blockedReason: key === "node.interact" && !baseline.has("chat") ? `Needs ${permissionLabel("chat")}` : null,
+  }));
 }
 
 type Json = Record<string, unknown>;

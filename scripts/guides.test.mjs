@@ -34,6 +34,8 @@ const BANNED = [
   /world's first/i,
   /\binvit/i,
   /x-buttery-org/i,
+  /enter the person['\u2019]s email/i,
+  /\badd them\b/i,
 ];
 
 const textOf = (guide) => {

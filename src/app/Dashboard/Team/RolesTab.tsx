@@ -31,6 +31,7 @@ interface EditorProps {
 const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>) => a.size === b.size && [...a].every((k) => b.has(k));
 
 const RoleEditor = ({ ctx, role, onSave, onClose }: EditorProps) => {
+  const isOwner = ctx.role === "owner";
   const available = editorPermissionKeys(ctx.permissions);
   const availableSet = new Set(available);
   const original = new Set((role?.permissions ?? []).filter((k) => availableSet.has(k)));
@@ -73,13 +74,13 @@ const RoleEditor = ({ ctx, role, onSave, onClose }: EditorProps) => {
         <input
           id="team-role-name"
           value={name}
-          maxLength={80}
+          maxLength={64}
           placeholder="Support reviewer"
           onChange={(e) => setName(e.target.value)}
           required
         />
       </div>
-      <PermissionPicker available={available} locked={locked} selected={selected} onToggle={toggle} />
+      <PermissionPicker available={available} locked={isOwner ? [] : locked} selected={selected} onToggle={toggle} />
       {droppedLocked && (
         <p className={styles.warning}>
           Saving this change removes {locked.map(permissionLabel).join(", ")} from the role.

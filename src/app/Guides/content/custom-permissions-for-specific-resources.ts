@@ -30,7 +30,7 @@ export const guide: Guide = {
       blocks: [
         {
           type: "p",
-          text: "Anyone whose role includes **Manage members** can add and remove access. Owners and admins have it by default.",
+          text: "Anyone whose role includes **Manage members** can add and remove access. Owners and admins have it by default. You can only give a permission you hold yourself.",
         },
       ],
     },
@@ -41,7 +41,7 @@ export const guide: Guide = {
           type: "table",
           head: ["Item", "Permissions you can grant"],
           rows: [
-            ["Node", "**View nodes**, **Interact with nodes**, **Edit nodes**, **Delete nodes**"],
+            ["Node", "**View nodes**, **Interact with nodes** (the person also needs **Use chat**), **Edit nodes**, **Delete nodes**"],
             ["Skill", "**Edit skills**, **Delete skills**"],
             ["Knowledge", "**View knowledge**"],
             ["Workflow", "**View workflows**"],
@@ -75,14 +75,14 @@ export const guide: Guide = {
           items: [
             "Open the dashboard and choose **Team**.",
             "Open the **Resource Access** tab.",
-            "Choose the type: node, knowledge, skill or workflow.",
-            "Choose the item.",
-            "Choose the teammate and the permission, then choose **Add access**.",
+            "Choose **Add access**. This opens the form.",
+            "Pick the resource type, the item, the member and the permission.",
+            "Choose **Grant access**.",
           ],
         },
         {
           type: "p",
-          text: "The item's list shows everyone who has a grant on it. Remove a grant from that list to take it back.",
+          text: "The list on the tab shows the grants in your organization. Filter it by member or resource type, and choose **Revoke** on a row to take that grant back.",
         },
       ],
     },
@@ -112,7 +112,7 @@ export const guide: Guide = {
       blocks: [
         {
           type: "p",
-          text: "A person's access is their role plus their grants. The **Members** tab shows each person's role. The **Resource Access** tab shows the grants on an item.",
+          text: "A person's access is their role plus their grants. The **Members** tab shows each person's role. The **Resource Access** tab lists the grants.",
         },
       ],
     },

@@ -104,6 +104,24 @@ test("grant choices mark what the member's role already includes", () => {
   assert.ok(access.grantChoices("node", admin).every((c) => c.included));
 });
 
+test("interact with nodes needs Use chat in the member's baseline", () => {
+  const reasons = (baseline) => access.grantChoices("node", baseline).map((c) => [c.key, c.blockedReason]);
+  const viewer = access.memberBaseline({ role: "viewer" }, []);
+  assert.deepEqual(reasons(viewer), [
+    ["node.view", null],
+    ["node.interact", "Needs Use chat"],
+    ["node.edit", null],
+    ["node.delete", null],
+  ]);
+  const member = access.memberBaseline({ role: "member" }, []);
+  assert.ok(access.grantChoices("node", member).every((c) => c.blockedReason === null));
+  const noChat = access.memberBaseline({ role: "member", customRoleID: "r1" }, [{ id: "r1", permissions: ["node.view", "node.interact"] }]);
+  assert.equal(access.grantChoices("node", noChat).find((c) => c.key === "node.interact").blockedReason, "Needs Use chat");
+  const withChat = access.memberBaseline({ role: "viewer", customRoleID: "r2" }, [{ id: "r2", permissions: ["node.view", "chat"] }]);
+  assert.equal(access.grantChoices("node", withChat).find((c) => c.key === "node.interact").blockedReason, null);
+  assert.ok(access.grantChoices("skill", viewer).every((c) => c.blockedReason === null));
+});
+
 test("member baseline prefers server permissions, then the custom role, then the built-in role", () => {
   const roles = [{ id: "r1", permissions: ["node.delete"] }];
   assert.deepEqual([...access.memberBaseline({ role: "member", permissions: ["chat"] }, roles)], ["chat"]);

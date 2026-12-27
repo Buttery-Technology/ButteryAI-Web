@@ -29,12 +29,13 @@ export function useOrgInvitations(orgID: string | undefined, enabled: boolean) {
   );
 
   const featureOff = result !== null && !result.ok && result.kind === "feature-off";
+  const notAllowed = result !== null && !result.ok && result.status === 403;
   return {
     invitations: result?.ok ? (result.data?.invitations ?? []) : [],
     isLoading: enabled && isLoading,
     featureOff,
-    available: result !== null && !featureOff,
-    error: result !== null && !result.ok && !featureOff ? result.message : null,
+    available: result !== null && !featureOff && !notAllowed,
+    error: result !== null && !result.ok && !featureOff && !notAllowed ? result.message : null,
     refetch,
     invite,
     revoke,

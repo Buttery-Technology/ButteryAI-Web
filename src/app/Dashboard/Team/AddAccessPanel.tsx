@@ -42,7 +42,9 @@ const AddAccessPanel = ({ ctx, members, customRoles, fixedTarget, onCreate, onCr
 
   const grantable = useGrantableResources(ctx.orgID, type, debounced, !fixedTarget);
   const manual = !fixedTarget && grantable.unsupported;
-  const resourceID = fixedTarget ? fixedTarget.id : manual ? manualID.trim() : picked;
+  const pickedItem = grantable.items.find((item) => item.id === picked);
+  const resourceID = fixedTarget ? fixedTarget.id : manual ? manualID.trim() : (pickedItem?.id ?? "");
+  const resourceName = pickedItem ? pickedItem.name || pickedItem.id : resourceID;
   const activeType = fixedTarget?.type ?? type;
 
   const member = members.find((m) => m.id === userID);
@@ -50,7 +52,7 @@ const AddAccessPanel = ({ ctx, members, customRoles, fixedTarget, onCreate, onCr
   const isOwner = ctx.role === "owner";
   const choices = grantChoices(activeType, baseline).map((choice) => {
     const lacking = !isOwner && !can(ctx.permissions, choice.key);
-    const reason = choice.included ? "Included in role" : lacking ? "You don't hold this permission" : null;
+    const reason = choice.blockedReason ?? (choice.included ? "Included in role" : lacking ? "You don't hold this permission" : null);
     return { ...choice, reason };
   });
   const chosen = choices.find((c) => c.key === permission && c.reason === null);
@@ -66,7 +68,7 @@ const AddAccessPanel = ({ ctx, members, customRoles, fixedTarget, onCreate, onCr
     if (result.ok) {
       setPermission("");
       setPicked("");
-      onCreated(`Granted ${chosen.label.toLowerCase()} to ${member?.name || member?.email || "the member"}.`);
+      onCreated(`Granted ${chosen.label.toLowerCase()} on ${resourceName} to ${member?.name || member?.email || "the member"}.`);
     } else {
       setMessage(result.message);
     }
@@ -136,7 +138,7 @@ const AddAccessPanel = ({ ctx, members, customRoles, fixedTarget, onCreate, onCr
             </div>
             <div className={styles.formField}>
               <label htmlFor="team-access-resource">{RESOURCE_TYPE_LABELS[type].singular}</label>
-              <select id="team-access-resource" value={picked} onChange={(e) => setPicked(e.target.value)}>
+              <select id="team-access-resource" value={pickedItem?.id ?? ""} onChange={(e) => setPicked(e.target.value)}>
                 <option value="">{grantable.isLoading ? "Loading" : grantable.items.length === 0 ? "No matches" : "Choose one"}</option>
                 {grantable.items.map((item) => (
                   <option key={item.id} value={item.id}>{item.name || item.id}</option>

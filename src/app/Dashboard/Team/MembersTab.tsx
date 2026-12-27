@@ -149,7 +149,7 @@ const MemberRow = ({ member, ctx, customRoles, onUpdate, onRemove, onNotice }: R
 
 const MembersTab = ({ ctx, roles, invites }: Props) => {
   const { members, total, isLoading, error, updateMember, removeMember } = useOrgMembers(ctx.orgID);
-  const { seats } = useOrgSeats(ctx.orgID, ctx.canManageMembers);
+  const { seats, refetch: refetchSeats } = useOrgSeats(ctx.orgID, ctx.canManageMembers);
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
   const [email, setEmail] = useState("");
@@ -171,11 +171,18 @@ const MembersTab = ({ ctx, roles, invites }: Props) => {
     const result = await invites.invite(target, inviteRole);
     setAdding(false);
     if (result.ok) {
+      void refetchSeats();
       setEmail("");
       setNotice({ tone: "ok", text: `Invitation created for ${target}.` });
     } else {
       setNotice({ tone: "error", text: result.message });
     }
+  };
+
+  const remove = async (userID: string) => {
+    const result = await removeMember(userID);
+    if (result.ok) void refetchSeats();
+    return result;
   };
 
   const seatLine = seats
@@ -242,7 +249,7 @@ const MembersTab = ({ ctx, roles, invites }: Props) => {
               </select>
             </div>
           </div>
-          <p className={styles.hint}>The person sees the invitation when they sign in with this email.</p>
+          <p className={styles.hint}>The person accepts it in the ButteryAI app when they sign in with this email.</p>
           <button type="submit" className={styles.primaryButton} disabled={adding || invites.isLoading || !email.trim()}>
             {adding ? "Working" : "Create invitation"}
           </button>
@@ -262,7 +269,7 @@ const MembersTab = ({ ctx, roles, invites }: Props) => {
               ctx={ctx}
               customRoles={roles.roles}
               onUpdate={updateMember}
-              onRemove={removeMember}
+              onRemove={remove}
               onNotice={setNotice}
             />
           ))}

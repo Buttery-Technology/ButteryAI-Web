@@ -4,7 +4,7 @@ export const guide: Guide = {
   slug: "team-members-and-roles",
   title: "Team members and roles",
   description:
-    "See what owners, admins, members and viewers can do in ButteryAI, add people to your organization, change roles and transfer ownership.",
+    "See what owners, admins, members and viewers can do in ButteryAI, change roles, remove people and transfer ownership.",
   eyebrow: "Team",
   order: 2,
   intro:
@@ -64,28 +64,6 @@ export const guide: Guide = {
         {
           type: "p",
           text: "On Enterprise, a custom role can replace the Member or Viewer set. To give one person more on one item, see [custom permissions for specific resources](/guides/custom-permissions-for-specific-resources/).",
-        },
-      ],
-    },
-    {
-      heading: "Add a person",
-      blocks: [
-        {
-          type: "p",
-          text: "The person needs a ButteryAI account. Anyone whose role includes **Manage members** can add people.",
-        },
-        {
-          type: "steps",
-          items: [
-            "Open the dashboard and choose **Team**.",
-            "Open the **Members** tab.",
-            "Enter the person's email address and choose a role.",
-            "Add them. They appear in the member list with that role.",
-          ],
-        },
-        {
-          type: "p",
-          text: "Only an owner can give someone the Admin role.",
         },
       ],
     },
