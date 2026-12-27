@@ -59,8 +59,8 @@ const POINTS = [
     icon: TARGET,
   },
   {
-    title: "Caught before anyone sees it",
-    text: "Anything under your bar is retried or re-routed first.",
+    title: "Caught by your checks",
+    text: "Set a bar for a specialist, and answers that fall under it are reported or revised before they go out.",
     icon: SHIELD,
   },
   {

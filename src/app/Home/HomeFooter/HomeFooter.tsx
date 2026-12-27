@@ -124,6 +124,7 @@ const HomeFooter = () => {
         </span>
         <Link to="/pricing">Pricing</Link>
         <Link to="/about">About</Link>
+        <Link to="/guides">Guides</Link>
         <a href="https://buttery.technology/terms" target="_blank" rel="noreferrer">
           Terms of Service
         </a>

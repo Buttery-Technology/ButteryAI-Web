@@ -42,8 +42,8 @@ const POINTS = [
     icon: LAYERS,
   },
   {
-    title: "Caught, redone and recorded",
-    text: "Our real-time metric system scores every answer, action and route. When it catches a weak answer or a hallucination, the specialist redoes the work before anyone sees it, and the record shows what was caught and why.",
+    title: "Scored, and revised on request",
+    text: "Our real-time metric system scores every answer, action and route. With output checks on, a weak answer is reported or revised, up to three times, and the record shows what was caught and why.",
     icon: RETRY,
   },
   {
@@ -74,8 +74,8 @@ const HomeTransparency = () => {
           Revolutionary transparency, <span>answers you can trust</span>.
         </h2>
         <p className={styles.subtitle}>
-          Every answer from your AI specialists leaves a record your team can open. Instead of trusting a black box,
-          you see how each one came together, and every score feeds back in, so routing and sources keep improving.
+          Every answer from your AI specialists leaves a record your team can open. You see how
+          each one came together, and every score feeds back in, so routing and sources keep improving.
         </p>
       </div>
 

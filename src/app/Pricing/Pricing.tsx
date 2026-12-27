@@ -28,8 +28,9 @@ const PLANS: Plan[] = [
     unit: "/ forever",
     cta: "Start free",
     highlights: [
-      "Local-first inference (unlimited)",
-      "500K platform tokens / month",
+      "Local models and your own keys: always free",
+      "1,000 credits / month",
+      "Local file knowledge base",
       "Community support",
     ],
   },
@@ -38,14 +39,14 @@ const PLANS: Plan[] = [
     name: "Pro",
     tagline: "Personal power user",
     price: "$75",
-    unit: "/ seat / mo",
+    unit: "/ mo",
     cta: "Start building",
     popular: true,
     highlights: [
       "Everything in Free, plus:",
-      "Hybrid + intelligent routing",
-      "Full Knowledge + Trust Intelligence",
-      "5M platform tokens / month",
+      "Knowledge you create, linked to your specialists",
+      "15,000 credits / month",
+      "Top-up packs",
       "Email support (48h)",
     ],
   },
@@ -59,8 +60,9 @@ const PLANS: Plan[] = [
     cta: "Start a team",
     highlights: [
       "Everything in Pro, plus:",
-      "Per-org RBAC",
-      "30M pooled tokens / month",
+      "Shared organization with roles",
+      "25,000 credits / seat / month, shared",
+      "Organization audit history",
       "SOC 2 — coming 2027",
       "Email support (8h business)",
     ],
@@ -69,10 +71,14 @@ const PLANS: Plan[] = [
     tier: "enterprise",
     name: "Enterprise",
     tagline: "For regulated production",
-    price: "Custom",
+    price: "From $3,000",
+    unit: "/ mo",
+    meta: "Contact sales",
     cta: "Talk to sales",
     highlights: [
       "Everything in Team, plus:",
+      "500,000+ credits / month, shared",
+      "Custom roles",
       "Dedicated CSM + SLA",
     ],
   },
@@ -96,8 +102,10 @@ const COMPARISON: Group[] = [
     category: "Security",
     rows: [
       { label: "Encryption — transport", cells: ["TLS to server", "TLS to server", "TLS to server", "TLS to server"] },
-      { label: "Permissions & RBAC", cells: ["Self-only", "Per-cluster", "Per-org roles", "Per-org roles"] },
+      { label: "Permissions & RBAC", cells: ["—", "—", "Owner, admin, member, viewer", "+ custom roles"] },
+      { label: "Access per resource", cells: ["—", "—", "Per specialist, knowledge, skill or workflow", "Per specialist, knowledge, skill or workflow"] },
       { label: "Governance", cells: ["—", "Basic policy gates", "Per-org custom policies", "+ compliance reporting + export"] },
+      { label: "Organization audit history", cells: ["—", "—", "Included", "Included"] },
       { label: "Compliance posture", cells: ["—", "—", "SOC 2 — coming 2027", "SOC 2 — coming 2027"] },
     ],
   },
@@ -106,15 +114,15 @@ const COMPARISON: Group[] = [
     rows: [
       { label: "Sign-in", cells: ["Email + Google", "Email + Google", "Email + Google", "Email + Google"] },
       { label: "Snapshots", cells: ["Manual", "Manual + 7 retained", "Auto-daily + 30 retained", "Custom + cross-region"] },
-      { label: "Support", cells: ["Community", "Email (48h)", "Email (8h) + onboarding", "Slack + SLA + named CSM"] },
+      { label: "Support", cells: ["Community", "Email (48h)", "Email (8h business)", "Dedicated CSM + SLA"] },
     ],
   },
   {
     category: "Usage",
     rows: [
-      { label: "Included platform tokens / mo", cells: ["500K", "5M", "30M pooled / org", "Unlimited / 500M+ committed"] },
-      { label: "Pre-query token estimate", cells: ["—", "Coming soon", "Coming soon", "Coming soon"] },
-      { label: "Overage rate", cells: ["Hard cap", "$0.50 / 1M tokens", "$0.30 / 1M tokens", "Custom committed"] },
+      { label: "Included credits / mo", cells: ["1,000", "15,000", "25,000 / seat, shared", "500,000+, shared"] },
+      { label: "Top-up packs", cells: ["—", "$10 · $25 · $100", "$10 · $25 · $100", "—"] },
+      { label: "Local models and your own keys", cells: ["No credits used", "No credits used", "No credits used", "No credits used"] },
     ],
   },
 ];
@@ -138,7 +146,7 @@ const Pricing = () => {
         <header className={styles.header}>
           <h1 className={styles.title}>Pricing</h1>
           <p className={styles.subtitle}>
-            Own your AI. Pay only for what scales — local-first inference is always free and unlimited.
+            Local models and your own API keys are always free. Credits cover the models Buttery runs for you.
           </p>
         </header>
 
@@ -225,7 +233,9 @@ const Pricing = () => {
 
         <p className={styles.footnote}>
           Every plan includes local-first inference and a step-by-step record of every answer. Prices in USD.
-          Team requires a 3-seat minimum; Enterprise is custom-quoted on top of the published floor.
+          Team requires a 3-seat minimum and shares its credits across the organization. Top-up packs of 4,000, 10,000
+          or 40,000 credits are $10, $25 and $100 on Pro and Team. There are no overage charges: when credits run
+          out, ButteryAI stops using them until you top up, upgrade or add your own keys.
         </p>
       </main>
 

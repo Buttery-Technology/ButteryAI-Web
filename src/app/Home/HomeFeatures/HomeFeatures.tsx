@@ -12,8 +12,8 @@ const FEATURES = [
     points: [
       ["Built from your parts.", "Your rules, knowledge, tools and approvals go into one system you can see."],
       [
-        "They work together.",
-        "One specialist takes the request, another does the work and another checks it, until the task is done.",
+        "Hand work along.",
+        "Connect one specialist to another and it can hand its answer along. You choose whether each hand-off runs on its own or waits for your approval.",
       ],
       ["Easy to start.", "Describe the job and add what it needs to know, and ButteryAI runs the infrastructure."],
     ],
@@ -34,7 +34,7 @@ const FEATURES = [
       ],
       [
         "Costs you steer.",
-        "Local models and your own keys add no usage charge, and neither does deploying into your own cloud.",
+        "Local models and your own keys never use credits. Credits cover the models Buttery runs for you, and a top-up pack adds more when you need it.",
       ],
     ],
     links: [
@@ -48,10 +48,13 @@ const FEATURES = [
     text: "See what your AI is doing and why, so you can stand behind every answer.",
     points: [
       ["Follow the work.", "Trace a task from request to answer, one hand-off at a time."],
-      ["Know why.", "See who took each step, why it went there and how it scored."],
       [
-        "Answers you can stand behind.",
-        "Weak ones are retried or re-routed before anyone sees them, and the record says why.",
+        "Know why.",
+        "See who took each step, why it went there and how it scored. Select a phrase in your request to follow its path through the steps and the answer.",
+      ],
+      [
+        "Checks you set.",
+        "Add output checks to a specialist and choose to be told about a weak answer or let it revise itself, up to three times. Each revision stays in the record.",
       ],
     ],
     links: [{ to: "transparency", label: "Inside every answer" }],
@@ -62,10 +65,13 @@ const FEATURES = [
     text: "Share what you build with your team, and build on it together.",
     points: [
       ["Build side by side.", "Teammates add knowledge, rules and tools to the same AI system."],
-      ["Publish to your team.", "Choose who can use each AI system and what it can touch."],
       [
-        "One shared record.",
-        "Everyone sees the same steps, scores and changes, so nobody rebuilds what a teammate already made.",
+        "Choose who gets in.",
+        "Give each teammate a role, then grant access to a single specialist, knowledge set, skill or workflow. Enterprise adds custom roles.",
+      ],
+      [
+        "A record of changes.",
+        "Owners and admins can open the organization's audit history and export it, so nobody has to guess who changed what.",
       ],
     ],
     links: [{ to: "how", label: "How it works" }],
