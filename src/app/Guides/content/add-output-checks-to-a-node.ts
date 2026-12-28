@@ -27,7 +27,7 @@ export const guide: Guide = {
         },
         {
           type: "p",
-          text: "A node can hold up to eight rules. The section shows how many you have used. The node reviews its draft after any tools run, and reviews and revisions use extra model tokens.",
+          text: "A node can hold up to eight rules. The section shows how many you have used. The node reviews its draft after any tools run, and reviews and revisions may use extra credits.",
         },
         {
           type: "callout",
@@ -97,7 +97,7 @@ export const guide: Guide = {
       blocks: [
         {
           type: "p",
-          text: "The same Settings tab has a **Trust & sources** section. Its **Source check** menu offers **Use cluster setting**, **Check with this node's model** and **Off for this node**. A source check compares factual claims in an answer with the sources used for that answer, and it can use additional model tokens. Choose **Save trust settings** to keep your choice.",
+          text: "The same Settings tab has a **Trust & sources** section. Its **Source check** menu offers **Use cluster setting**, **Check with this node's model** and **Off for this node**. A source check compares factual claims in an answer with the sources used for that answer, and it may use additional credits. Choose **Save trust settings** to keep your choice.",
         },
       ],
     },

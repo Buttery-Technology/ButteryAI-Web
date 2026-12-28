@@ -36,7 +36,7 @@ export const guide: Guide = {
         },
         {
           type: "p",
-          text: "When a handoff is waiting, ButteryAI shows \"Waiting for approval…\" and explains that a handoff shares a message with other nodes and may use additional tokens.",
+          text: "When a handoff is waiting, ButteryAI shows \"Waiting for approval…\" and explains that a handoff shares a message with other nodes and may use additional credits.",
         },
         {
           type: "callout",
@@ -62,7 +62,7 @@ export const guide: Guide = {
         {
           type: "list",
           items: [
-            "A chain can run up to 8 nodes, subject to your collaboration limits. Each step may use additional tokens.",
+            "A chain can run up to 8 nodes, subject to your collaboration limits. Each step may use additional credits.",
             "A connection that would make a loop is rejected.",
             "A board holds up to 64 connections.",
             "Connecting needs permission to edit nodes, and it works on the local engine.",
