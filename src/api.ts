@@ -1,4 +1,5 @@
 import { memberUpdateBody } from "./lib/teamAccess";
+import type { TopUpPack } from "./types/usage";
 
 export const BUTTERY_API_URL = import.meta.env.VITE_API_URL || "/api";
 
@@ -653,3 +654,18 @@ export const REVOKE_ORG_INVITATION = (orgID: string, invitationID: string) => ({
   options: { method: "DELETE" as const, headers: jsonHeaders, ...cookieOptions },
 });
 
+// Usage and credits
+export const GET_USAGE_SUMMARY = () => ({
+  url: BUTTERY_API_URL + "/usage/tokens/summary",
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+export const CREATE_TOP_UP_CHECKOUT = (pack: TopUpPack, successURL: string, cancelURL: string) => ({
+  url: BUTTERY_API_URL + "/subscriptions/topup",
+  options: {
+    method: "POST" as const,
+    headers: jsonHeaders,
+    body: JSON.stringify({ pack, successURL, cancelURL }),
+    ...cookieOptions,
+  },
+});

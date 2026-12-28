@@ -7,6 +7,7 @@ import Settings from "@assets/icons/settings.svg?react";
 import WorkflowIcon from "@assets/icons/workflow.svg?react";
 import SkillsIcon from "@assets/icons/list-bullet.svg?react";
 import TeamIcon from "@assets/icons/team.svg?react";
+import UsageIcon from "@assets/icons/metrics.svg?react";
 import type { DashboardTab } from "../../../types/api";
 import styles from "./Menu.module.scss";
 
@@ -17,6 +18,7 @@ const iconMap: Record<string, React.FC<React.SVGProps<SVGSVGElement>>> = {
   workflow: WorkflowIcon,
   skills: SkillsIcon,
   team: TeamIcon,
+  usage: UsageIcon,
 };
 
 const defaultTabs: DashboardTab[] = [
@@ -53,15 +55,19 @@ export const Menu = ({ tabs }: Props) => {
   const workflowTab: DashboardTab = { id: "workflows", label: "Workflows", icon: "workflow", route: "/dashboard/workflows", order: 5 };
   const skillsTab: DashboardTab = { id: "skills", label: "Skills", icon: "skills", route: "/dashboard/skills", order: 6 };
   const teamTab: DashboardTab = { id: "team", label: "Team", icon: "team", route: "/dashboard/team", order: 7 };
+  const usageTab: DashboardTab = { id: "usage", label: "Usage", icon: "usage", route: "/dashboard/usage", order: 8 };
   const { orgs } = useOrganizations();
   const serverTabs = (tabs && tabs.length > 0 ? tabs : defaultTabs).filter((t) => iconMap[t.icon]);
   const baseTabs = orgs.length > 0 && !serverTabs.find((t) => t.id === "team") ? [...serverTabs, teamTab] : serverTabs;
   const withWorkflows = baseTabs.find((t) => t.id === "workflows")
     ? baseTabs
     : [...baseTabs, workflowTab];
-  const activeTabs = (withWorkflows.find((t) => t.id === "skills")
+  const withSkills = withWorkflows.find((t) => t.id === "skills")
     ? withWorkflows
-    : [...withWorkflows, skillsTab]).sort((a, b) => a.order - b.order);
+    : [...withWorkflows, skillsTab];
+  const activeTabs = (withSkills.find((t) => t.id === "usage")
+    ? withSkills
+    : [...withSkills, usageTab]).sort((a, b) => a.order - b.order);
   const tabLabel = useActiveTab(activeTabs);
 
   const isOnline = user?.isOnline ?? false;

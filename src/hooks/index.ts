@@ -16,6 +16,7 @@ import { useGrantableResources } from "./useGrantableResources";
 import { useResourceGrants } from "./useResourceGrants";
 import { useOrgSeats } from "./useOrgSeats";
 import { useOrgInvitations } from "./useOrgInvitations";
+import { useUsageSummary } from "./useUsageSummary";
 
 export {
   useForm,
@@ -36,6 +37,7 @@ export {
   useResourceGrants,
   useOrgSeats,
   useOrgInvitations,
+  useUsageSummary,
 };
 
 export type {
