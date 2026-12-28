@@ -1,0 +1,170 @@
+.root {
+  max-width: 900px;
+  margin-inline: auto;
+  padding-block: 48px;
+  padding-inline: 16px;
+  color: #272d31;
+}
+
+.header {
+  margin-bottom: 24px;
+
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #272d31;
+  }
+}
+
+.error,
+.errorInline {
+  background-color: #fce8e8;
+  color: #d12a2a;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.errorInline {
+  margin: 12px 0 0;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 48px 16px;
+  color: #637684;
+  font-size: 14px;
+}
+
+.panel {
+  background-color: #f9f9f9;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.headline {
+  font-size: 28px;
+  font-weight: 700;
+  color: #272d31;
+}
+
+.reset {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #637684;
+}
+
+.meter {
+  height: 8px;
+  margin-top: 20px;
+  border-radius: 99px;
+  background-color: #e2e5e9;
+  overflow: hidden;
+}
+
+.meterFill {
+  height: 100%;
+  border-radius: 99px;
+  background-color: #288ed2;
+}
+
+.meterCaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #576773;
+}
+
+.topUpBalance {
+  margin-top: 16px;
+  font-size: 14px;
+  color: #576773;
+
+  strong {
+    margin-left: 6px;
+    color: #272d31;
+    font-weight: 600;
+  }
+}
+
+.pooled {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2078b5;
+  background-color: #eaf4fb;
+}
+
+.subhead {
+  margin-bottom: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #272d31;
+}
+
+.packs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 160px;
+  padding: 14px 18px;
+  border: 1px solid #e2e5e9;
+  border-radius: 12px;
+  background-color: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s;
+
+  &:hover:not(:disabled) {
+    border-color: #288ed2;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.packCredits {
+  font-size: 15px;
+  font-weight: 600;
+  color: #272d31;
+}
+
+.packPrice {
+  font-size: 13px;
+  color: #637684;
+}
+
+.hint {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #637684;
+}
+
+.explainer {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #576773;
+
+  p + p {
+    margin-top: 4px;
+  }
+}
+
+.tokenDetail {
+  margin-top: 16px;
+  font-size: 12px;
+  color: #8a98a4;
+}
