@@ -90,8 +90,12 @@ test("a missing billing permission becomes an ask-an-owner message", () => {
   assert.equal(usage.topUpErrorMessage(503, "Top-ups are not available."), "Top-ups are not available.");
 });
 
-test("only https checkout urls are followed", () => {
+test("only https stripe checkout urls are followed", () => {
   assert.equal(usage.isCheckoutURL("https://checkout.stripe.com/c/pay/cs_test_1"), true);
+  assert.equal(usage.isCheckoutURL("https://evil.example/c/pay/cs_test_1"), false);
+  assert.equal(usage.isCheckoutURL("https://checkout.stripe.com.evil.example/c/pay"), false);
+  assert.equal(usage.isCheckoutURL("https://user@checkout.stripe.com/c/pay/cs_test_1"), false);
+  assert.equal(usage.isCheckoutURL("https://checkout.stripe.com:8443/c/pay/cs_test_1"), false);
   assert.equal(usage.isCheckoutURL("http://checkout.stripe.com/c/pay/cs_test_1"), false);
   assert.equal(usage.isCheckoutURL("javascript:alert(1)"), false);
   assert.equal(usage.isCheckoutURL("not a url"), false);
