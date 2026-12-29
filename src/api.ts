@@ -117,28 +117,12 @@ export const GET_NODES = () => ({
   },
 });
 
-export const GET_NODE = (nodeId: string) => ({
-  url: BUTTERY_API_URL + `/nodes/${nodeId}`,
-  options: {
-    method: "GET",
-    ...cookieOptions,
-  },
-});
-
 export const CREATE_NODE = (name: string, clusterID: string, access?: string) => ({
   url: BUTTERY_API_URL + "/nodes",
   options: {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, clusterID, access }),
-    ...cookieOptions,
-  },
-});
-
-export const GET_NODE_HISTORY = (nodeId: string) => ({
-  url: BUTTERY_API_URL + `/nodes/${nodeId}/history`,
-  options: {
-    method: "GET",
     ...cookieOptions,
   },
 });
@@ -206,6 +190,14 @@ export const UNLINK_NODE_KNOWLEDGE = (nodeId: string, knowledgeId: string) => ({
   },
 });
 
+export const GET_KNOWLEDGE = (limit = 1) => ({
+  url: BUTTERY_API_URL + `/knowledge?limit=${limit}`,
+  options: {
+    method: "GET" as const,
+    ...cookieOptions,
+  },
+});
+
 // Conversations
 export const GET_CONVERSATIONS = (nodeID?: string) => ({
   url: BUTTERY_API_URL + "/conversations" + (nodeID ? `?nodeID=${nodeID}` : ""),
@@ -248,6 +240,16 @@ export const GET_CLUSTER = () => ({
   url: BUTTERY_API_URL + "/clusters",
   options: {
     method: "GET",
+    ...cookieOptions,
+  },
+});
+
+export const CREATE_CLUSTER = (body: { name: string; access: "open" }) => ({
+  url: BUTTERY_API_URL + "/clusters",
+  options: {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
     ...cookieOptions,
   },
 });
@@ -466,22 +468,6 @@ export const DELETE_WORKFLOW_STEP = (workflowID: string, stepID: string) => ({
   options: { method: "DELETE" as const, ...cookieOptions },
 });
 
-// Workflow Executions
-export const EXECUTE_WORKFLOW = (workflowID: string) => ({
-  url: BUTTERY_API_URL + `/workflows/${workflowID}/execute`,
-  options: { method: "POST" as const, ...cookieOptions },
-});
-
-export const GET_WORKFLOW_EXECUTIONS = (workflowID: string) => ({
-  url: BUTTERY_API_URL + `/workflows/${workflowID}/executions`,
-  options: { method: "GET" as const, ...cookieOptions },
-});
-
-export const GET_WORKFLOW_EXECUTION = (workflowID: string, executionID: string) => ({
-  url: BUTTERY_API_URL + `/workflows/${workflowID}/executions/${executionID}`,
-  options: { method: "GET" as const, ...cookieOptions },
-});
-
 // User Extension Configs
 export const GET_USER_EXTENSION_CONFIGS = () => ({
   url: BUTTERY_API_URL + "/user-extension-configs",
@@ -653,6 +639,20 @@ export const REVOKE_ORG_INVITATION = (orgID: string, invitationID: string) => ({
   url: `${orgPath(orgID)}/invitations/${encodeURIComponent(invitationID)}`,
   options: { method: "DELETE" as const, headers: jsonHeaders, ...cookieOptions },
 });
+
+export const LIST_MY_TEAM_INVITATIONS = () => ({
+  url: BUTTERY_API_URL + "/team/invitations",
+  options: { method: "GET" as const, ...cookieOptions },
+});
+
+const teamInvitationReply = (invitationID: string, action: "accept" | "decline") => ({
+  url: `${BUTTERY_API_URL}/team/invitations/${encodeURIComponent(invitationID)}/${action}`,
+  options: { method: "POST" as const, headers: jsonHeaders, body: "{}", ...cookieOptions },
+});
+
+export const ACCEPT_TEAM_INVITATION = (invitationID: string) => teamInvitationReply(invitationID, "accept");
+
+export const DECLINE_TEAM_INVITATION = (invitationID: string) => teamInvitationReply(invitationID, "decline");
 
 // Usage and credits
 export const GET_USAGE_SUMMARY = () => ({

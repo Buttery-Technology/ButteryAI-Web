@@ -1,0 +1,23 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background-color: #eaf4fb;
+  color: #272d31;
+  font-size: 13px;
+}
+
+.link {
+  color: #288ed2;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

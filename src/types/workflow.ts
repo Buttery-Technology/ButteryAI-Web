@@ -22,15 +22,6 @@ export type WorkflowStepType =
   | "nodeSelection"
   | "extensionAction";
 
-export type WorkflowExecutionStatus =
-  | "pending"
-  | "running"
-  | "completed"
-  | "failed"
-  | "cancelled"
-  | "timedOut"
-  | "partiallyCompleted";
-
 // --- Workflow Responses ---
 
 export interface WorkflowResponse {
@@ -71,39 +62,6 @@ export interface WorkflowStepResponse {
   outputMapping?: Record<string, unknown>;
   timeoutSeconds?: number;
   createdAt?: string;
-}
-
-export interface WorkflowExecutionResponse {
-  id: string;
-  status: WorkflowExecutionStatus;
-  error?: string;
-  startedAt?: string;
-  completedAt?: string;
-  durationMs?: number;
-  createdAt?: string;
-}
-
-export interface WorkflowExecutionListResponse {
-  executions: WorkflowExecutionResponse[];
-  total: number;
-}
-
-export interface WorkflowStepExecutionResponse {
-  id: string;
-  status: WorkflowExecutionStatus;
-  stepName: string;
-  stepOrder: number;
-  error?: string;
-  attemptNumber: number;
-  startedAt?: string;
-  completedAt?: string;
-  durationMs?: number;
-  createdAt?: string;
-}
-
-export interface WorkflowStepExecutionListResponse {
-  stepExecutions: WorkflowStepExecutionResponse[];
-  total: number;
 }
 
 // --- Workflow Requests ---

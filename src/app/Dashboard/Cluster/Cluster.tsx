@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { SummaryCards } from "@common";
+import { nodePath } from "../../../lib/nodeRoute";
 import type { SummaryCard, NodeResponse, NetworkInfo } from "../../../types/api";
 import CreateNodePopup from "./CreateNodePopup";
 import styles from "./Cluster.module.scss";
@@ -14,7 +15,7 @@ interface Props {
 }
 
 const FALLBACK_CARDS: SummaryCard[] = [
-  { type: "health", header: "Cluster Health", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 1 },
+  { type: "health", header: "Workspace Health", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 1 },
   { type: "activity", header: "Activity", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 2 },
   { type: "grade", header: "Value", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 3 },
   { type: "knowledge", header: "Knowledge", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 4 },
@@ -27,7 +28,7 @@ const HEX_PATH =
 function NodeHex({ node, delay, clusterConnectionInfo, clusterID }: { node: NodeResponse; delay: string; clusterConnectionInfo?: NetworkInfo; clusterID?: string }) {
   return (
     <Link
-      to={`/node/${encodeURIComponent(node.name)}/overview`}
+      to={nodePath(node.id)}
       state={{ node, clusterConnectionInfo, clusterID }}
       className={styles.hexCell}
       style={{ "--delay": delay } as React.CSSProperties}
@@ -52,8 +53,6 @@ function NodeHex({ node, delay, clusterConnectionInfo, clusterID }: { node: Node
     </Link>
   );
 }
-
-type SheetTarget = "createNode" | "createCluster" | "joinCluster" | "addKnowledge";
 
 /**
  * Distribute nodes into three honeycomb rows.
@@ -104,7 +103,6 @@ const Cluster = ({ summaryCards, nodes, isLoading, clusterConnectionInfo, cluste
   const cards = summaryCards.length > 0 ? summaryCards : FALLBACK_CARDS;
   const displayNodes = nodes;
   const [showCreatePopup, setShowCreatePopup] = useState(false);
-  const [activeSheet, setActiveSheet] = useState<SheetTarget | null>(null);
   const clusterRef = useRef<HTMLDivElement>(null);
 
   const { topRow, midRow, botRow } = distributeNodes(displayNodes);
@@ -121,7 +119,7 @@ const Cluster = ({ summaryCards, nodes, isLoading, clusterConnectionInfo, cluste
 
   return (
     <section className={styles.root}>
-      <SummaryCards cards={cards} isLoading={isLoading} />
+      <SummaryCards cards={cards} isLoading={isLoading} sheetActions={{ createNode: () => setShowCreatePopup(true) }} />
 
       <div className={styles.cluster} ref={clusterRef}>
         <div className={styles.clusterInner}>
@@ -178,20 +176,7 @@ const Cluster = ({ summaryCards, nodes, isLoading, clusterConnectionInfo, cluste
         </div>
       </div>
 
-      <CreateNodePopup
-        isOpen={showCreatePopup || activeSheet === "createNode"}
-        onClose={() => { setShowCreatePopup(false); setActiveSheet(null); }}
-      />
-
-      {activeSheet === "addKnowledge" && (
-        <div className={styles.sheetOverlay} onClick={() => setActiveSheet(null)}>
-          <div className={styles.sheetPlaceholder} onClick={(e) => e.stopPropagation()}>
-            <h2>Add Knowledge</h2>
-            <p>Knowledge creation coming soon.</p>
-            <button onClick={() => setActiveSheet(null)}>Close</button>
-          </div>
-        </div>
-      )}
+      <CreateNodePopup isOpen={showCreatePopup} onClose={() => setShowCreatePopup(false)} />
     </section>
   );
 };

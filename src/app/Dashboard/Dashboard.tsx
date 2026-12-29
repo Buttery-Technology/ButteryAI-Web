@@ -7,8 +7,9 @@ import { Settings } from "./Settings";
 import { APIKeys } from "./Settings/APIKeys";
 import { Workflows } from "./Workflows";
 import { Skills } from "./Skills";
-import { Team } from "./Team";
+import { Team, TeamInvitationsBanner, TeamInvitationsProvider } from "./Team";
 import { Usage } from "./Usage";
+import { Intelligence } from "./Intelligence";
 // import { Training } from "./Training";
 
 const Dashboard = () => {
@@ -25,11 +26,13 @@ const Dashboard = () => {
       : undefined;
 
   return (
-    <>
+    <TeamInvitationsProvider>
       <Menu tabs={dashboard.tabs} />
+      <TeamInvitationsBanner />
       <Routes>
         <Route path="/" element={<Cluster summaryCards={dashboard.summaryCards} nodes={dashboard.nodes} isLoading={dashboard.isLoading} clusterConnectionInfo={clusterConnectionInfo} clusterID={clusterID} />} />
         <Route path="chat" element={<Chat clusterID={clusterID} />} />
+        <Route path="intelligence" element={<Intelligence summaryCards={dashboard.summaryCards} isLoading={dashboard.isLoading} />} />
         <Route path="workflows" element={<Workflows />} />
         <Route path="skills" element={<Skills />} />
         <Route path="team" element={<Team />} />
@@ -38,7 +41,7 @@ const Dashboard = () => {
         <Route path="settings" element={<Settings valueCards={dashboard.valueCards} trustCards={dashboard.trustCards} extensions={dashboard.extensions} extensionTemplates={dashboard.extensionTemplates} isLoading={dashboard.isLoading} onRefresh={dashboard.refetch} />} />
         <Route path="api-keys" element={<APIKeys clusterID={clusterID} />} />
       </Routes>
-    </>
+    </TeamInvitationsProvider>
   );
 };
 

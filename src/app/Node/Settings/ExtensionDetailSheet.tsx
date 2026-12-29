@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { UPDATE_NODE_EXTENSION } from "../../../api";
+import { readErrorMessage } from "../../../lib/teamAccess";
 import type { NodeExtension } from "../../../types/api";
 import Xmark from "@assets/icons/xmark.svg?react";
 import CheckmarkCircle from "@assets/icons/checkmark-circle.svg?react";
@@ -64,7 +65,7 @@ const ExtensionDetailSheet = ({ extension: ext, nodeId, onClose, onSaved }: Prop
       const res = await fetch(url, options);
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.message ?? "Failed to update extension");
+        throw new Error(readErrorMessage(body, "Failed to update extension"));
       }
       onSaved();
       onClose();

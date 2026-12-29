@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { LIST_ORGANIZATIONS } from "../api";
+import { createBroadcaster } from "../lib/broadcaster";
 import { requestOrg } from "../lib/orgRequest";
 import type { OrganizationListResponse, OrganizationSummary } from "../types/org";
 import useUserContext from "./useUserContext";
@@ -8,6 +9,8 @@ interface OrganizationsState {
   orgs: OrganizationSummary[];
   error: string | null;
 }
+
+const broadcaster = createBroadcaster<OrganizationsState>();
 
 let cache: { userID: string | undefined; promise: Promise<OrganizationsState> } | null = null;
 
@@ -30,6 +33,8 @@ export function useOrganizations() {
   const userID = user?.id;
   const [state, setState] = useState<OrganizationsState & { loaded: boolean }>({ orgs: [], error: null, loaded: false });
 
+  useEffect(() => broadcaster.subscribe((next) => setState({ ...next, loaded: true })), []);
+
   useEffect(() => {
     let cancelled = false;
     void loadOrganizations(userID, false).then((next) => {
@@ -42,7 +47,8 @@ export function useOrganizations() {
 
   const refetch = useCallback(async () => {
     const next = await loadOrganizations(userID, true);
-    setState({ ...next, loaded: true });
+    broadcaster.publish(next);
+    return next;
   }, [userID]);
 
   return { orgs: state.orgs, isLoading: !state.loaded, error: state.error, refetch };

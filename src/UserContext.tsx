@@ -10,7 +10,7 @@ type ButteryUser = {
   email: string;
   systemAccessLevel: string;
   isOnline: boolean;
-  plan?: string;
+  subscription?: { planTier?: string; status?: string } | null;
   needsOnboarding?: boolean;
   profileImageURL?: string;
   hasCluster?: boolean;

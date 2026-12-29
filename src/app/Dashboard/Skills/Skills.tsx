@@ -139,7 +139,7 @@ export const Skills = () => {
                     <span className={styles.rowMeta}>
                       <span className={`${styles.badge} ${styles[status.kind]}`}>{status.text}</span>
                       {s.source === "auto" && <span className={styles.badgeAuto}>DAIS-authored</span>}
-                      <span className={styles.scope}>{s.scope}</span>
+                      <span className={styles.scope}>{s.scope === "cluster" ? "Workspace" : s.scope}</span>
                       <span className={styles.date}>{formatDate(s.updatedAt ?? s.createdAt)}</span>
                     </span>
                   </button>
@@ -185,7 +185,7 @@ export const Skills = () => {
               <label className={styles.label}>Scope
                 <select className={styles.input} value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })}>
                   <option value="device">Device (private)</option>
-                  <option value="cluster">Cluster</option>
+                  <option value="cluster">Workspace</option>
                   <option value="shared">Shared</option>
                 </select>
               </label>

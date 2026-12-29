@@ -5,6 +5,7 @@ import AccessTab from "./AccessTab";
 import InvitationsTab from "./InvitationsTab";
 import MembersTab from "./MembersTab";
 import RolesTab from "./RolesTab";
+import TeamInvitationsSection from "./TeamInvitationsSection";
 import type { TeamContext, TeamTabID } from "./types";
 import styles from "./Team.module.scss";
 
@@ -35,9 +36,14 @@ const Team = () => {
   const tab = visibleTabs.find((t) => t === requested) ?? "members";
 
   const update = (changes: Record<string, string>) => {
-    const next = new URLSearchParams(params);
-    for (const [key, value] of Object.entries(changes)) next.set(key, value);
-    setParams(next, { replace: true });
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(changes)) next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const ctx: TeamContext | null =
@@ -82,6 +88,8 @@ const Team = () => {
       </div>
 
       {orgsError && <p className={styles.error}>{orgsError}</p>}
+
+      <TeamInvitationsSection hasTeam={orgs.length > 0} onJoined={(organizationID) => update({ org: organizationID })} />
 
       {orgsLoading ? (
         <p className={styles.emptyState}>Loading your teams</p>
