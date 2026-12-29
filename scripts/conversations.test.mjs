@@ -9,7 +9,7 @@ const load = async (path) => {
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 };
 
-const { conversationTitle, filterConversations, queryIDOf } = await load("../src/lib/conversations.ts");
+const { conversationTitle, filterConversations } = await load("../src/lib/conversations.ts");
 
 test("sealed and blank titles get placeholders", () => {
   assert.equal(conversationTitle({ title: "", sealed: "unreadable" }), "Private conversation");
@@ -26,12 +26,4 @@ test("search matches title or preview, case-insensitively, and skips sealed rows
   assert.deepEqual(filterConversations(rows, "BUDGET").map((r) => r.id), ["a", "b"]);
   assert.deepEqual(filterConversations(rows, "  ").map((r) => r.id), ["a", "b", "c"]);
   assert.deepEqual(filterConversations(rows, "zzz"), []);
-});
-
-test("reads the query id from message metadata", () => {
-  assert.equal(queryIDOf({ queryId: "q1" }), "q1");
-  assert.equal(queryIDOf({ queryID: "q2" }), "q2");
-  assert.equal(queryIDOf({ queryId: "" }), null);
-  assert.equal(queryIDOf({ queryId: 4 }), null);
-  assert.equal(queryIDOf(undefined), null);
 });

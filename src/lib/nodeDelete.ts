@@ -2,7 +2,7 @@ export function deleteNodeTitle(name: string): string {
   return `Delete \u201C${name}\u201D?`;
 }
 
-export const DELETE_NODE_MESSAGE = "This removes the node from this cluster.";
+export const DELETE_NODE_MESSAGE = "This removes the node from this workspace.";
 
 export function deleteNodeFailure(name: string): string {
   return `Couldn\u2019t delete \u201C${name}\u201D`;

@@ -8,7 +8,7 @@ Static React frontend for **butteryai.com** (the flagship dashboard app). Not Sw
 - `npm run build` — runs `tsc && vite build` (typecheck gates the build; `noUnusedLocals`/`noUnusedParameters` are on, so unused vars fail the build).
 - `npm run lint` — `eslint . --ext ts,tsx --max-warnings 0` (zero-warning policy).
 - `npm run preview` — serve the built `dist/`.
-- **No test runner is configured** (no `test` script). Verification = `tsc`/build + lint only.
+- `npm test` — `node --test` over the files listed in the `test` script; add new `scripts/*.test.mjs` files to that list.
 
 ## Backend wiring
 - API base is `import.meta.env.VITE_API_URL || "/api"` (`src/api.ts` → `BUTTERY_API_URL`). In dev, `/api` is proxied by Vite to **`http://127.0.0.1:8080`** (see `vite.config.ts`), i.e. a locally running **ButteryAI-Server**. Run that server for the app to work locally.

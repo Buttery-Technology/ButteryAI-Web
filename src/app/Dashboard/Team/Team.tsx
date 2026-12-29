@@ -22,7 +22,7 @@ const TAB_LABELS: Record<TeamTabID, string> = {
 
 const Team = () => {
   const { user } = useUserContext();
-  const { orgs, isLoading: orgsLoading, error: orgsError } = useOrganizations();
+  const { orgs, isLoading: orgsLoading, error: orgsError, refetch: refetchOrgs } = useOrganizations();
   const [params, setParams] = useSearchParams();
 
   const orgID = orgs.find((org) => org.id === params.get("org"))?.id ?? orgs[0]?.id;
@@ -92,13 +92,24 @@ const Team = () => {
         </div>
       </div>
 
-      {orgsError && <p className={styles.error}>{orgsError}</p>}
+      {orgsError && (
+        <>
+          <p role="alert" className={styles.error}>
+            {orgsError}
+          </p>
+          <div className={styles.formActions}>
+            <button type="button" className={styles.smallButton} onClick={() => void refetchOrgs()}>
+              Try again
+            </button>
+          </div>
+        </>
+      )}
 
       <TeamInvitationsSection hasTeam={orgs.length > 0} onJoined={(organizationID) => update({ org: organizationID })} />
 
       {orgsLoading ? (
         <p className={styles.emptyState}>Loading your teams</p>
-      ) : !orgID ? (
+      ) : orgsError && !orgID ? null : !orgID ? (
         <>
           <div className={styles.emptyState}>
             <h3>{NO_TEAM_TITLE}</h3>

@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { SEND_ANSWER_FEEDBACK } from "../../../../api";
 import { feedbackWasRecorded, responseKind } from "../../../../lib/answerFeedback";
 import { FEEDBACK_REASONS, feedbackBody, feedbackFailureKind, feedbackOutcomeMessage } from "../../../../lib/feedback";
@@ -33,6 +33,11 @@ const AnswerFeedback = ({ conversationID, queryID }: Props) => {
   const [correction, setCorrection] = useState("");
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (formOpen) formRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [formOpen]);
 
   const send = async (positive: boolean) => {
     setSending(true);
@@ -98,7 +103,7 @@ const AnswerFeedback = ({ conversationID, queryID }: Props) => {
         )}
       </div>
       {formOpen && (
-        <form className={styles.form} onSubmit={submitNegative}>
+        <form ref={formRef} className={styles.form} onSubmit={submitNegative}>
           <label className={styles.field}>
             <span>Reason</span>
             <select value={reason} onChange={(e) => setReason(e.target.value as FeedbackReason | "")} disabled={sending}>

@@ -76,8 +76,8 @@ const ProviderAccounts = ({ reloadKey }: { reloadKey: number }) => {
                   <div className={styles.accountRow}>
                     <ExtensionLogo logoUrl={row.logoUrl} />
                     <div className={team.rowMain}>
-                      <span className={team.rowTitle}>{row.name}</span>
-                      <span className={team.rowSub}>{row.subtitle}</span>
+                      <p className={team.rowTitle}>{row.name}</p>
+                      <p className={team.rowSub}>{row.subtitle}</p>
                     </div>
                   </div>
                   {row.template && (

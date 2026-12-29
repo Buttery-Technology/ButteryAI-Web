@@ -10,7 +10,7 @@ export const ORG_ACCESS_OPTIONS: readonly { value: OrgAccess; label: string }[] 
 
 export const DEFAULT_ORG_ACCESS: OrgAccess = "restricted";
 export const ACCESS_HINT = "Controls discoverability and join behavior. Can be changed later.";
-export const ORGS_HELP = "Workspaces you belong to. Create one to invite teammates or share billing.";
+export const ORGS_HELP = "Organizations you belong to. Create one to invite teammates or share billing.";
 export const NO_TEAM_TITLE = "No Team Yet";
 export const NO_TEAM_BODY = "Create a team to invite people, give them roles, and share individual items with specific members.";
 export const NO_ELIGIBLE_MEMBERS = "No eligible members. Invite someone to the org first.";

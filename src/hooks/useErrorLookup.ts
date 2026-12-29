@@ -35,8 +35,9 @@ export function useErrorLookup() {
     let best: LookupOutcome = clusters.ok ? { kind: "notFound" } : { kind: "unavailable" };
     if (clusters.ok) {
       for (const cluster of clusters.data?.clusters ?? []) {
-        const outcome = interpretAttempt(await attempt(cluster.clusterID, reference), reference);
-        best = betterOutcome(best, outcome);
+        const result = await attempt(cluster.clusterID, reference);
+        if (id !== sequence.current) return;
+        best = betterOutcome(best, interpretAttempt(result, reference));
         if (best.kind === "found") break;
       }
     }

@@ -13,6 +13,7 @@ import styles from "./CreateNodePopup.module.scss";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
+  clusterID?: string;
 }
 
 type WizardStep = "compact" | "details" | "model" | "extension" | "knowledge";
@@ -31,7 +32,7 @@ interface CreatedNode {
 
 const EMPTY_CONFIG: ExtensionConfig = { apiKey: "", organizationID: "", projectID: "", adminKey: "" };
 
-const CreateNodePopup = ({ isOpen, onClose }: Props) => {
+const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => {
   const navigate = useNavigate();
   const { user } = useUserContext();
   const canLinkKnowledge = orgCan(user?.orgPermissions, "knowledge.view");
@@ -134,9 +135,12 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
       return false;
     };
 
-    const cluster = await requestOrg<{ clusterID?: string }>(GET_CLUSTER(), { fallback: "Could not load your Workspace." });
-    if (!cluster.ok) return stop(cluster.message);
-    const clusterID = cluster.data?.clusterID;
+    let clusterID = workspaceID;
+    if (!clusterID) {
+      const cluster = await requestOrg<{ clusterID?: string }>(GET_CLUSTER(), { fallback: "Could not load your Workspace." });
+      if (!cluster.ok) return stop(cluster.message);
+      clusterID = cluster.data?.clusterID;
+    }
     if (!clusterID) return stop("No Workspace found.");
 
     const nodeName = name.trim() || "Unnamed Node";

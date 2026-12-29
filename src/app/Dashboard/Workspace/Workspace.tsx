@@ -73,14 +73,14 @@ const Workspace = ({ clusterID, list }: Props) => {
 
       {loaded && !workspace && (
         <div className={team.emptyState}>
-          <h3>{clusterID ? "Workspace Unavailable" : NO_WORKSPACE_TITLE}</h3>
-          <p>{clusterID ? WORKSPACE_UNAVAILABLE : NO_WORKSPACE_BODY}</p>
+          <h3>{clusterID && workspaces.length > 0 ? "Workspace Unavailable" : NO_WORKSPACE_TITLE}</h3>
+          <p>{clusterID && workspaces.length > 0 ? WORKSPACE_UNAVAILABLE : NO_WORKSPACE_BODY}</p>
         </div>
       )}
 
       {workspace && caps && (
         <>
-          <WorkspaceDetails key={workspace.clusterID} workspace={workspace} caps={caps} onChanged={reload} onDeleted={list.clearSelection} />
+          <WorkspaceDetails key={`details-${workspace.clusterID}`} workspace={workspace} caps={caps} onChanged={reload} onDeleted={list.clearSelection} />
           <WorkspaceMembers
             clusterID={workspace.clusterID}
             userID={userID}
@@ -91,7 +91,7 @@ const Workspace = ({ clusterID, list }: Props) => {
             canManage={caps.canManageMembers}
             onChanged={members.refetch}
           />
-          {caps.canManageMembers && <WorkspaceInvites key={workspace.clusterID} clusterID={workspace.clusterID} />}
+          {caps.canManageMembers && <WorkspaceInvites key={`invites-${workspace.clusterID}`} clusterID={workspace.clusterID} />}
         </>
       )}
 

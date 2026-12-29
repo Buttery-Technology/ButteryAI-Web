@@ -108,7 +108,7 @@ const KnowledgeLinkStep = ({ nodeID, nodeName, onDone }: Props) => {
   return (
     <div className={styles.root}>
       <p className={styles.subtitle}>
-        A setup may be finished at any point after the node exists. Successful links survive a retry.
+        Your node is ready. Pick knowledge to link now, or choose Finish to add it later.
       </p>
       <h3 className={styles.heading}>Knowledge</h3>
       <p className={styles.hint}>Selected items are linked to {nodeName} when you save.</p>

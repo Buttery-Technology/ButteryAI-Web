@@ -25,7 +25,7 @@ export function useWorkspaceMembers(clusterID: string | undefined) {
     members: result?.ok ? (result.data?.members ?? []) : [],
     isLoading,
     error: result && !result.ok ? result.message : null,
-    forbidden: !!result && !result.ok && result.kind === "forbidden",
+    forbidden: !!result && !result.ok && (result.kind === "forbidden" || result.kind === "not-found"),
     loaded: result?.ok === true,
     refetch,
   };

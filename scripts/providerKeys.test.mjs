@@ -31,6 +31,8 @@ test("methods and service state", () => {
   assert.deepEqual(lib.templateMethods(template({ provider: "anthropic" })), ["api", "platform"]);
   assert.deepEqual(lib.templateMethods(template({ isComingSoon: true })), []);
   assert.deepEqual(lib.templateMethods(template({ fields: [field("token")] })), []);
+  assert.deepEqual(lib.templateMethods(template({ provider: "openai" }), "platform"), ["api", "platform"]);
+  assert.deepEqual(lib.templateMethods(template({ provider: "openai" }), "user"), ["api"]);
   assert.deepEqual(lib.serviceState(template()), { state: "connect", label: "Connect" });
   assert.deepEqual(lib.serviceState(template({ isComingSoon: true })), { state: "comingSoon", label: "Coming soon" });
   assert.deepEqual(lib.serviceState(template({ isActive: false })), { state: "unavailable", label: "Unavailable" });

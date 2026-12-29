@@ -32,11 +32,11 @@ export function savedSubtitle(config: Pick<UserExtensionConfig, "mode" | "apiKey
   return connectionMode(config) === "platform" ? "Managed by ButteryAI" : "API credentials saved";
 }
 
-export function templateMethods(template: ExtensionTemplate): ProviderMethod[] {
+export function templateMethods(template: ExtensionTemplate, saved?: ProviderMode | null): ProviderMethod[] {
   if (!template.isActive || template.isComingSoon) return [];
   const methods: ProviderMethod[] = [];
   if (template.fields.some((field) => field.key === "apiKey")) methods.push("api");
-  if (template.provider === "anthropic" || template.id === "anthropic") methods.push("platform");
+  if (template.provider === "anthropic" || template.id === "anthropic" || saved === "platform") methods.push("platform");
   return methods;
 }
 

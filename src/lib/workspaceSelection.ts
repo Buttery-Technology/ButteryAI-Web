@@ -19,12 +19,14 @@ export function pickWorkspace(workspaces: Workspace[], storedID: string | null |
   return { selectedID: fallback?.clusterID ?? defaultID, lost: !!storedID };
 }
 
+const UNRATED = { value: 0, status: "undefined" as const };
+const UNRATED_GRADE = { overallScore: UNRATED, trust: UNRATED, bias: UNRATED, accuracy: UNRATED };
+
 export function workspaceNodes(nodes: WorkspaceNode[]): NodeResponse[] {
-  const unrated = { value: 0, status: "undefined" as const };
   return nodes.map((node) => ({
     id: node.id,
     name: node.name,
     isOnline: node.isOnline ?? false,
-    grade: { overallScore: unrated, trust: unrated, bias: unrated, accuracy: unrated },
+    grade: node.grade ?? UNRATED_GRADE,
   }));
 }

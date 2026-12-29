@@ -12,6 +12,7 @@ import UsageIcon from "@assets/icons/metrics.svg?react";
 import IntelligenceIcon from "@assets/icons/intelligence.svg?react";
 import KnowledgeIcon from "@assets/icons/book.svg?react";
 import ApprovalsIcon from "@assets/icons/padlock.svg?react";
+import { canApprove } from "../../../lib/dashboardAccess";
 import { planLabel } from "../../../lib/plan";
 import type { DashboardTab } from "../../../types/api";
 import type { WorkspacesState } from "../../../hooks/useWorkspaces";
@@ -43,7 +44,6 @@ const SUB_ROUTES: [string, string][] = [
   ["/dashboard/billing", "usage"],
 ];
 
-const APPROVER_PERMISSIONS = ["governance.approve", "knowledge.approve"];
 
 function useActiveTab(tabs: DashboardTab[]): string {
   const { pathname } = useLocation();
@@ -77,7 +77,7 @@ export const Menu = ({ tabs, workspaces }: Props) => {
   const usageTab: DashboardTab = { id: "usage", label: "Usage", icon: "usage", route: "/dashboard/usage", order: 8 };
   const knowledgeTab: DashboardTab = { id: "knowledge", label: "Knowledge", icon: "knowledge", route: "/dashboard/knowledge", order: 4 };
   const approvalsTab: DashboardTab = { id: "governance", label: "Approvals", icon: "approvals", route: "/dashboard/governance", order: 9 };
-  const canApprove = (user?.orgPermissions ?? []).some((permission) => APPROVER_PERMISSIONS.includes(permission));
+  const showApprovals = canApprove(user?.orgPermissions);
   const { orgs } = useOrganizations();
   const { invitations } = useTeamInvitations();
   const requestedPlan = useRef(false);
@@ -95,7 +95,7 @@ export const Menu = ({ tabs, workspaces }: Props) => {
   const withSkills = withWorkflows.find((t) => t.id === "skills")
     ? withWorkflows
     : [...withWorkflows, skillsTab];
-  const extras = [usageTab, knowledgeTab, ...(canApprove ? [approvalsTab] : [])];
+  const extras = [usageTab, knowledgeTab, ...(showApprovals ? [approvalsTab] : [])];
   const activeTabs = [...withSkills, ...extras.filter((extra) => !withSkills.find((t) => t.id === extra.id))].sort((a, b) => a.order - b.order);
   const tabLabel = useActiveTab(activeTabs);
 

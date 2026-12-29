@@ -53,7 +53,7 @@ const WorkspaceMembers = ({ clusterID, userID, members, isLoading, error, forbid
   return (
     <section aria-labelledby="workspace-members-heading">
       <h3 id="workspace-members-heading" className={team.subhead}>
-        Members ({members.length})
+        {forbidden ? "Members" : `Members (${members.length})`}
       </h3>
 
       {notice && (

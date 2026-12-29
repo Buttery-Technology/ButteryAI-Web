@@ -1,3 +1,5 @@
+import type { GradeResponse } from "./api";
+
 export type ClusterAccess = "open" | "public" | "restricted" | "private";
 export type ClusterRole = "none" | "basic" | "editor" | "admin";
 export type OrgAccess = ClusterAccess;
@@ -7,6 +9,7 @@ export interface WorkspaceNode {
   name: string;
   isOnline?: boolean;
   aiModelName?: string;
+  grade?: GradeResponse;
 }
 
 export interface Workspace {

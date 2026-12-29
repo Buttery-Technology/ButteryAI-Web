@@ -38,7 +38,7 @@ const DeleteAccount = () => {
     <div className={styles.danger}>
       <h4>Delete account</h4>
       <p>
-        This removes your account and signs you out everywhere. It can’t be undone. If you pay for a plan, cancel it first with Manage billing on the{" "}
+        This closes your account and signs you out everywhere. If you pay for a plan, cancel it first with Manage billing on the{" "}
         <Link className={team.helpLink} to="/dashboard/billing">
           Plans & Billing
         </Link>{" "}

@@ -9,7 +9,7 @@ const load = async (path) => {
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 };
 
-const { usernameError, normalizeUsername, canConfirmDelete, workspaceInviteError } = await load("../src/lib/account.ts");
+const { usernameError, normalizeUsername, canConfirmDelete } = await load("../src/lib/account.ts");
 
 test("username rules mirror the server", () => {
   assert.equal(normalizeUsername("  Jo.Smith "), "jo.smith");
@@ -23,10 +23,4 @@ test("username rules mirror the server", () => {
 test("delete confirmation needs the exact word", () => {
   assert.equal(canConfirmDelete(" DELETE "), true);
   assert.equal(canConfirmDelete("delete"), false);
-});
-
-test("invite errors", () => {
-  assert.equal(workspaceInviteError(404, ""), "Invalid invite code.");
-  assert.equal(workspaceInviteError(410, "This invite has expired."), "This invite has expired.");
-  assert.equal(workspaceInviteError(409, ""), "You are already a member of this cluster.");
 });

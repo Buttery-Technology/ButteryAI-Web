@@ -12,7 +12,7 @@ test("title uses curly quotes", () => {
 });
 
 test("confirm message", () => {
-  assert.equal(lib.DELETE_NODE_MESSAGE, "This removes the node from this cluster.");
+  assert.equal(lib.DELETE_NODE_MESSAGE, "This removes the node from this workspace.");
 });
 
 test("failure text includes the server message", () => {

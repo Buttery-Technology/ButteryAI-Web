@@ -223,9 +223,19 @@ const Usage = () => {
             </div>
             <p className={styles.hint}>{SUBSCRIPTION_HELP}</p>
             <p>
-              <Link className={styles.linkButton} to="/dashboard/billing">
-                {action}
-              </Link>
+              {action === "Top up" ? (
+                <button
+                  type="button"
+                  className={styles.linkButton}
+                  onClick={() => document.getElementById("usage-add")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                >
+                  {action}
+                </button>
+              ) : (
+                <Link className={styles.linkButton} to="/dashboard/billing">
+                  {action}
+                </Link>
+              )}
             </p>
           </section>
 

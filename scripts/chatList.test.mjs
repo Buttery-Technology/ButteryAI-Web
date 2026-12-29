@@ -56,7 +56,8 @@ test("messages page url appends limit and offset", () => {
 
 test("server messages map to chat entries; only AI turns with a query id get one", () => {
   assert.deepEqual(lib.chatEntryFromMessage({ id: "m1", content: "hi", authorType: "user", authorID: "u", metadata: { queryId: "q" } }), { sender: "user", text: "hi", id: "m1" });
-  assert.deepEqual(lib.chatEntryFromMessage({ id: "m2", content: "yo", authorType: "cluster", authorID: "c", metadata: { queryId: "q9" } }), { sender: "ai", text: "yo", id: "m2", queryID: "q9" });
+  assert.deepEqual(lib.chatEntryFromMessage({ id: "m2", content: "yo", authorType: "cluster", authorID: "c", metadata: { queryId: "6F1C2B9A-3D4E-4F50-8A61-7B82C93DA0E4" } }), { sender: "ai", text: "yo", id: "m2", queryID: "6F1C2B9A-3D4E-4F50-8A61-7B82C93DA0E4" });
+  assert.deepEqual(lib.chatEntryFromMessage({ id: "m4", content: "yo", authorType: "node", authorID: "c", metadata: { queryId: "q9" } }), { sender: "ai", text: "yo", id: "m4" });
   assert.deepEqual(lib.chatEntryFromMessage({ id: "m3", content: "yo", authorType: "node", authorID: "c", metadata: { queryID: " " } }), { sender: "ai", text: "yo", id: "m3" });
   assert.deepEqual(lib.chatEntryFromMessage({ id: "m4", content: "yo", authorType: "cluster", authorID: "c" }), { sender: "ai", text: "yo", id: "m4" });
 });

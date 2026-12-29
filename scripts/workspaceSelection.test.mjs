@@ -51,3 +51,9 @@ test("maps team nodes to tiles with no grade yet", () => {
   assert.equal(tile.grade.overallScore.status, "undefined");
   assert.equal(workspaceNodes([{ id: "n2", name: "On", isOnline: true }])[0].isOnline, true);
 });
+
+test("keeps a team node's real grade", () => {
+  const rated = { value: 0.82, status: "defined" };
+  const grade = { overallScore: rated, trust: rated, bias: rated, accuracy: rated };
+  assert.deepEqual(workspaceNodes([{ id: "n3", name: "Graded", grade }])[0].grade, grade);
+});

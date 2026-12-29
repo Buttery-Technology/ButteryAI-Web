@@ -33,8 +33,8 @@ interface Props {
 }
 
 const ProviderAccountForm = ({ template, config, onSaved, onClose }: Props) => {
-  const methods = templateMethods(template);
   const savedMode = config ? connectionMode(config) : null;
+  const methods = templateMethods(template, savedMode);
   const replacing = savedMode === "user";
   const [method, setMethod] = useState<ProviderMethod>(savedMode === "platform" && methods.includes("platform") ? "platform" : (methods[0] ?? "api"));
   const [values, setValues] = useState<Record<string, string>>({});

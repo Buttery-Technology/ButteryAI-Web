@@ -78,17 +78,27 @@ test("availableCategories and availableStrengths follow the Mac order, extras la
   assert.deepEqual(lib.availableStrengths(models), ["coding", "math", "odd"]);
 });
 
-test("configuredProviders needs a non-empty key and is case-insensitive", () => {
+test("configuredProviders counts saved keys, platform mode and ButteryAI-covered providers", () => {
   const set = lib.configuredProviders([
-    { provider: "Anthropic", apiKey: "sk-...abcde" },
-    { provider: "openai", apiKey: "" },
-    { provider: "google", apiKey: null },
+    { provider: "OpenAI", apiKey: "sk-...abcde" },
+    { provider: "google", apiKey: "" },
+    { provider: "mistral", apiKey: null },
     { provider: "meta" },
+    { provider: "DeepInfra", mode: "platform" },
+    { provider: "xai", mode: "user", apiKey: "" },
   ]);
-  assert.deepEqual([...set], ["anthropic"]);
+  assert.deepEqual([...set].sort(), ["anthropic", "deepinfra", "openai"]);
   assert.equal(lib.isConfigured({ provider: "ANTHROPIC" }, set), true);
-  assert.equal(lib.isConfigured({ provider: "OpenAI" }, set), false);
-  assert.equal(lib.isConfigured({ provider: "OpenAI" }, null), true);
+  assert.equal(lib.isConfigured({ provider: "openai" }, set), true);
+  assert.equal(lib.isConfigured({ provider: "Google" }, set), false);
+  assert.equal(lib.isConfigured({ provider: "xai" }, set), false);
+  assert.equal(lib.isConfigured({ provider: "Google" }, null), true);
+});
+
+test("configuredProviders covers anthropic with no configs at all", () => {
+  const set = lib.configuredProviders([]);
+  assert.equal(lib.isConfigured({ provider: "anthropic" }, set), true);
+  assert.equal(lib.isConfigured({ provider: "openai" }, set), false);
 });
 
 test("nodeKnowledgePath encodes both ids", () => {

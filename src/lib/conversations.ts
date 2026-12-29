@@ -18,8 +18,3 @@ export function filterConversations<T extends Pick<ConversationSummary, "title" 
     return haystack.includes(needle);
   });
 }
-
-export function queryIDOf(metadata: Record<string, unknown> | undefined): string | null {
-  const value = metadata?.queryId ?? metadata?.queryID;
-  return typeof value === "string" && value.trim() ? value : null;
-}

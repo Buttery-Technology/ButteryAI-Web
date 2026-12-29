@@ -51,10 +51,12 @@ export function messagesPageURL(baseURL: string, offset: number, limit: number =
   return `${baseURL}${baseURL.includes("?") ? "&" : "?"}limit=${limit}&offset=${offset}`;
 }
 
+const QUERY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function chatEntryFromMessage(message: MessageSummary): ChatEntry {
   const entry: ChatEntry = { sender: message.authorType === "user" ? "user" : "ai", text: message.content, id: message.id };
   const raw = message.metadata?.queryId ?? message.metadata?.queryID;
-  if (entry.sender === "ai" && typeof raw === "string" && raw.trim()) entry.queryID = raw;
+  if (entry.sender === "ai" && typeof raw === "string" && QUERY_ID.test(raw.trim())) entry.queryID = raw.trim();
   return entry;
 }
 

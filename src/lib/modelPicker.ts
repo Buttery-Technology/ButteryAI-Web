@@ -14,7 +14,10 @@ export interface CatalogModel {
 export interface ProviderConfigSummary {
   provider: string;
   apiKey?: string | null;
+  mode?: string | null;
 }
+
+const PLATFORM_PROVIDERS: readonly string[] = ["anthropic"];
 
 export interface ModelFilter {
   search: string;
@@ -120,9 +123,10 @@ export function availableStrengths(models: CatalogModel[]): string[] {
 export const providerKey = (provider: string): string => provider.trim().toLowerCase();
 
 export function configuredProviders(configs: ProviderConfigSummary[]): Set<string> {
-  const keys = new Set<string>();
+  const keys = new Set<string>(PLATFORM_PROVIDERS);
   for (const config of configs) {
-    if (typeof config.apiKey === "string" && config.apiKey.trim() !== "") keys.add(providerKey(config.provider));
+    const hasKey = typeof config.apiKey === "string" && config.apiKey.trim() !== "";
+    if (hasKey || config.mode === "platform") keys.add(providerKey(config.provider));
   }
   return keys;
 }

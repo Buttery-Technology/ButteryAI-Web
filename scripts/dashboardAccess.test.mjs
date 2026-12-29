@@ -33,4 +33,13 @@ test("governance tabs follow permissions, org kind and role", () => {
   assert.deepEqual(lib.governanceTabs({ permissions: ["knowledge.approve"], role: "member", hasPrimaryOrg: true, isPersonalOrg: false }), ["reviews"]);
   assert.deepEqual(lib.governanceTabs({ permissions: [], role: "viewer", hasPrimaryOrg: true, isPersonalOrg: false }), []);
   assert.deepEqual(lib.governanceTabs({ permissions: admin, role: "owner", hasPrimaryOrg: false, isPersonalOrg: false }), ["approvals", "errors"]);
+  assert.deepEqual(lib.governanceTabs({ permissions: undefined, role: undefined, hasPrimaryOrg: false, isPersonalOrg: undefined }), ["errors"]);
+});
+
+test("canApprove needs an explicit approver permission", () => {
+  assert.equal(lib.canApprove(undefined), false);
+  assert.equal(lib.canApprove([]), false);
+  assert.equal(lib.canApprove(["knowledge.view"]), false);
+  assert.equal(lib.canApprove(["governance.approve"]), true);
+  assert.equal(lib.canApprove(["knowledge.approve"]), true);
 });

@@ -177,7 +177,7 @@ const Cluster = ({ summaryCards, nodes, isLoading, clusterConnectionInfo, cluste
         </div>
       </div>
 
-      <CreateNodePopup isOpen={showCreatePopup} onClose={() => setShowCreatePopup(false)} />
+      <CreateNodePopup isOpen={showCreatePopup} onClose={() => setShowCreatePopup(false)} clusterID={clusterID} />
     </section>
   );
 };
