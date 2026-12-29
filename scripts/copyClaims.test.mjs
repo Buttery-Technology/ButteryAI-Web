@@ -10,11 +10,15 @@ const FILES = [
   "src/app/Download/Download.tsx",
   "src/app/Login/Form/Form.tsx",
   "src/app/Login/Header/Header.tsx",
+  "src/app/Home/HomeShared/HomeShared.tsx",
+  "src/app/Home/HomeTransparency/HomeTransparency.tsx",
 ];
 const BANNED = [
   /soc 2/i, /coming (soon|2027)/i, /federated/i, /multi-cluster/i, /intelligent/i, /request access/i,
   /approved (by hand|accounts)/i, /approves every/i, /hand-approved/i, /waitlist|waiting-list/i,
   /hipaa/i, /\bbaa\b/i, /e2ee/i, /passkey/i, /mtls/i, /founder/i,
+  /your partners/i, /team or beyond/i, /pay for it/i, /record your team can/i,
+  /seamless|cutting-edge|revolutionary|empower|unlock|black box|next-gen|game-changing|first-class|trustworthy ai/i,
 ];
 
 test("marketing and sign-in copy carries no removed promise", async () => {
@@ -35,4 +39,11 @@ test("Download's no-JS copy points to the download, not an unavailable notice", 
   assert.match(noscript, /Turn on JavaScript to download the latest version/);
   assert.match(noscript, /INFO_EMAIL/);
   assert.doesNotMatch(noscript, /INVITE|isn.t available/);
+});
+
+test("the marketplace section keeps its title and drops the Coming soon pill", async () => {
+  const text = await readFile(new URL("../src/app/Home/HomeShared/HomeShared.tsx", import.meta.url), "utf8");
+  assert.match(text, /Publish your AI\. <span>Use everyone else&apos;s\.<\/span>/);
+  assert.doesNotMatch(text, /shared-soon|styles\.soon/);
+  assert.match(text, /ButteryAI workspace/);
 });
