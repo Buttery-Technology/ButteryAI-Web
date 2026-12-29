@@ -247,3 +247,46 @@ test("the Terms retry screen's Sign out runs the app's sign-out", async () => {
   buttons[1].props.onClick();
   assert.deepEqual(calls, ["signOut"]);
 });
+
+test("the Create account button stays disabled until the Terms box is ticked", async () => {
+  for (const mode of ["signup", "login"]) {
+    for (const ticked of [false, true]) {
+      const sessionStorage = store();
+      const calls = [];
+      const field = { value: "", error: null, onChange: () => {}, onBlur: () => {}, isValid: false, validate: () => false };
+      const { default: Form } = await load(
+        "src/app/Login/Form/Form.tsx",
+        {
+          react: { useState: (init) => [init === false ? ticked : init, () => {}] },
+          "react-router-dom": { Link: "Link", Navigate: "Navigate", useLocation: () => ({ search: "" }) },
+          "react/jsx-runtime": jsxRuntime,
+          "@hooks": {
+            useForm: () => field,
+            useUserContext: () => ({
+              isLoading: false,
+              isUserSignedIn: false,
+              error: null,
+              signIn: () => void calls.push("signIn"),
+              signInWithGoogle: () => void calls.push("signInWithGoogle"),
+            }),
+          },
+          "../../../lib/nextOrigins": { extraNextOrigins: [] },
+          "../../../lib/signInHandoff": handoff,
+          "../../Helper/Loading": { Loading: "Loading" },
+          "./Form.module.scss": { default: {} },
+        },
+        { window: { sessionStorage } },
+      );
+      const view = Form({ mode });
+      const [google] = findAll(view, (n) => n.type === "button" && text(n) === "Continue with Google");
+      const [box] = findAll(view, (n) => n.type === "input" && n.props.type === "checkbox");
+      assert.equal(box.props.checked, ticked, mode);
+      assert.equal(google.props.disabled, !ticked, `${mode} ticked=${ticked}`);
+      if (ticked) {
+        google.props.onClick();
+        assert.deepEqual(calls, ["signInWithGoogle"]);
+        assert.notEqual(sessionStorage.getItem(TERMS_PENDING_KEY), null);
+      }
+    }
+  }
+});

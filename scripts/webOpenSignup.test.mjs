@@ -29,8 +29,11 @@ test("Google sign-in carries the Terms line and handoff", async () => {
 
 test("next is consumed before the onboarding redirect", async () => {
   const pr = await read("src/app/Helper/ProtectedRoute/ProtectedRoute.tsx");
-  assert.ok(pr.includes("pendingHop") && pr.includes("takeNext"));
-  assert.ok(pr.indexOf("pendingHop") < pr.indexOf("needsOnboarding"));
+  const hop = pr.indexOf("pendingHop(window.sessionStorage, extraNextOrigins)");
+  const leave = pr.indexOf("if (isLoading || leaving) {");
+  const onboard = pr.indexOf("if (user?.needsOnboarding");
+  assert.ok(hop > 0 && hop < leave && leave < onboard, `${hop} < ${leave} < ${onboard}`);
+  assert.match(pr, /const target = takeNext\(window\.sessionStorage, extraNextOrigins\);/);
 });
 
 test("a blocked hop shows the Terms retry instead of leaving", async () => {
