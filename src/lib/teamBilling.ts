@@ -38,6 +38,23 @@ export function ownsTeamOrg(access: Pick<OrgPermissionsMe, "role" | "permissions
   return !!access && !access.isPersonal && access.role === "owner" && can(access.permissions, "billing.manage");
 }
 
+export function companyBillingOrg<T extends Pick<OrganizationSummary, "id" | "isPersonal">>(
+  primaryOrganizationID: string | null | undefined,
+  orgs: readonly T[],
+): T | null {
+  if (!primaryOrganizationID) return null;
+  const id = primaryOrganizationID.toLowerCase();
+  return orgs.find((org) => org.id.toLowerCase() === id && org.isPersonal === false) ?? null;
+}
+
+export function personalPlanNote(orgName: string): string {
+  return `Plans here bill to ${orgName}. Pro is a personal plan, so switch to personal billing to subscribe to it.`;
+}
+
+export const PERSONAL_BILLING_MESSAGE = "Billing is back on your personal account.";
+export const CREATE_ORG_BILLING_HINT =
+  "Creating an organization makes it your active billing account. You can switch back to personal billing on Plans & Billing.";
+
 export function orgOptionLabel(org: Pick<OrganizationSummary, "id" | "name">): string {
   return `${org.name} · ${org.id.slice(0, 8)}`;
 }

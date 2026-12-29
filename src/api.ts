@@ -785,6 +785,8 @@ export const UPDATE_SEATS = (newQuantity: number) => ({ url: api("/subscriptions
 
 export const SET_PRIMARY_ORG = (orgID: string) => ({ url: api(`/users/me/primary-org/${seg(orgID)}`), options: withJSON("PUT") });
 
+export const CLEAR_PRIMARY_ORG = () => ({ url: api("/users/me/primary-org"), options: withJSON("DELETE") });
+
 export const GET_ORG_USAGE_SUMMARY = (period?: string) => ({
   url: api(`/usage/tokens/org-summary${queryString({ period })}`),
   options: getOptions,

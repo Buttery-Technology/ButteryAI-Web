@@ -55,6 +55,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
   const popupRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const extensionRequest = useRef(0);
+  const createRequest = useRef(0);
   const finished = useRef(false);
 
   const finish = useCallback((nodeID: string | null) => {
@@ -83,6 +84,8 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
     if (!isOpen) {
       finished.current = false;
       extensionRequest.current++;
+      createRequest.current++;
+      setIsCreating(false);
       setStep("compact");
       setName("");
       setFunctionality("");
@@ -125,6 +128,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
 
   const createNode = async (model: CatalogModel | null, linkKnowledge: boolean) => {
     if (isCreating) return false;
+    const request = createRequest.current;
     setError(null);
     setIsCreating(true);
     setCreatingModelID(model?.id ?? null);
@@ -138,6 +142,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
     let clusterID = workspaceID;
     if (!clusterID) {
       const cluster = await requestOrg<{ clusterID?: string }>(GET_CLUSTER(), { fallback: "Could not load your Workspace." });
+      if (request !== createRequest.current) return false;
       if (!cluster.ok) return stop(cluster.message);
       clusterID = cluster.data?.clusterID;
     }
@@ -147,6 +152,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
     const created = await requestOrg<unknown>(CREATE_NODE(nodeName, clusterID, undefined, model?.id), {
       fallback: "Failed to create node.",
     });
+    if (request !== createRequest.current) return false;
     if (!created.ok) return stop(created.message);
 
     const nodeID = createdNodeID(created.data);

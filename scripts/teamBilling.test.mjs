@@ -90,3 +90,20 @@ test("status notes and period line", () => {
   assert.equal(lib.periodLine({}, format), null);
   assert.equal(lib.periodLine(null, format), null);
 });
+
+test("company billing org: only a known non-personal primary org", () => {
+  const orgs = [
+    { id: "AAAA-1", name: "Rivers", isPersonal: true },
+    { id: "BBBB-2", name: "Northwind Builders", isPersonal: false },
+    { id: "CCCC-3", name: "Unknown kind" },
+  ];
+  assert.deepEqual(lib.companyBillingOrg("bbbb-2", orgs), orgs[1]);
+  assert.equal(lib.companyBillingOrg("AAAA-1", orgs), null);
+  assert.equal(lib.companyBillingOrg("CCCC-3", orgs), null);
+  assert.equal(lib.companyBillingOrg("DDDD-4", orgs), null);
+  assert.equal(lib.companyBillingOrg(undefined, orgs), null);
+  assert.equal(
+    lib.personalPlanNote("Northwind Builders"),
+    "Plans here bill to Northwind Builders. Pro is a personal plan, so switch to personal billing to subscribe to it.",
+  );
+});

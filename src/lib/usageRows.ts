@@ -26,7 +26,7 @@ export const BUDGET_FOOTER =
 export function budgetView(summary: UsageSummary): BudgetView {
   const limit = summary.platformTokensLimit ?? 0;
   const unlimited = limit < 0;
-  const used = summary.platformUsed ?? summary.platformTokensUsed ?? 0;
+  const used = summary.platformTokensUsed ?? summary.platformUsed ?? 0;
   const percentage = Math.max(0, summary.percentage ?? (limit > 0 ? used / limit : 0));
   const fraction = Math.min(percentage, 1);
   const over = !unlimited && percentage >= 1;
