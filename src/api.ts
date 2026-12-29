@@ -1,5 +1,8 @@
 import { memberUpdateBody } from "./lib/teamAccess";
 import type { TopUpPack } from "./types/usage";
+import type { AnswerFeedbackBody } from "./types/governance";
+import type { KnowledgeCreateBody, KnowledgeReviewDecisionBody, KnowledgeUpdateBody } from "./types/knowledge";
+import type { ClusterAccess, ClusterRole, OrgAccess } from "./types/workspace";
 
 export const BUTTERY_API_URL = import.meta.env.VITE_API_URL || "/api";
 
@@ -8,22 +11,22 @@ const cookieOptions = {
 };
 
 // SRP Auth
-export const SRP_LOGIN = (email: string, A: string) => ({
+export const SRP_LOGIN = (email: string, clientPublicKey: string) => ({
   url: BUTTERY_API_URL + "/srp/login",
   options: {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, A }),
+    body: JSON.stringify({ email, clientPublicKey }),
     ...cookieOptions,
   },
 });
 
-export const SRP_VERIFY = (proof: string) => ({
+export const SRP_VERIFY = (clientProof: string) => ({
   url: BUTTERY_API_URL + "/srp/verify",
   options: {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ proof }),
+    body: JSON.stringify({ clientProof }),
     ...cookieOptions,
   },
 });
@@ -117,12 +120,12 @@ export const GET_NODES = () => ({
   },
 });
 
-export const CREATE_NODE = (name: string, clusterID: string, access?: string) => ({
+export const CREATE_NODE = (name: string, clusterID: string, access?: string, modelID?: string) => ({
   url: BUTTERY_API_URL + "/nodes",
   options: {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, clusterID, access }),
+    body: JSON.stringify({ name, clusterID, access, modelID }),
     ...cookieOptions,
   },
 });
@@ -238,6 +241,14 @@ export const CREATE_MESSAGE = (conversationId: string, content: string, authorTy
 // Clusters
 export const GET_CLUSTER = () => ({
   url: BUTTERY_API_URL + "/clusters",
+  options: {
+    method: "GET",
+    ...cookieOptions,
+  },
+});
+
+export const GET_MY_CLUSTERS = () => ({
+  url: BUTTERY_API_URL + "/clusters/me",
   options: {
     method: "GET",
     ...cookieOptions,
@@ -487,6 +498,7 @@ export const GET_USER_EXTENSION_CONFIG = (provider: string) => ({
 
 export const SAVE_USER_EXTENSION_CONFIG = (data: {
   provider: string;
+  mode: "platform" | "user";
   apiKey?: string;
   organizationID?: string;
   projectID?: string;
@@ -668,4 +680,189 @@ export const CREATE_TOP_UP_CHECKOUT = (pack: TopUpPack, successURL: string, canc
     body: JSON.stringify({ pack, successURL, cancelURL }),
     ...cookieOptions,
   },
+});
+
+const withJSON = (method: "POST" | "PUT" | "DELETE", body?: unknown) => ({
+  method,
+  headers: jsonHeaders,
+  ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  ...cookieOptions,
+});
+const softDelete = () => withJSON("DELETE", { permanent: false });
+const getOptions = { method: "GET" as const, ...cookieOptions };
+const api = (path: string) => BUTTERY_API_URL + path;
+const seg = encodeURIComponent;
+
+// Conversations
+export const LIST_CONVERSATIONS = (offset = 0, limit = 200) => ({
+  url: api(`/conversations${queryString({ offset, limit, include: "preview" })}`),
+  options: getOptions,
+});
+
+export const RENAME_CONVERSATION = (id: string, title: string) => ({
+  url: api(`/conversations/${seg(id)}`),
+  options: withJSON("PUT", { title }),
+});
+
+export const DELETE_CONVERSATION = (id: string) => ({ url: api(`/conversations/${seg(id)}`), options: softDelete() });
+
+export const SEND_ANSWER_FEEDBACK = (body: AnswerFeedbackBody) => ({ url: api("/feedback"), options: withJSON("POST", body) });
+
+// Knowledge
+export const LIST_KNOWLEDGE = (query: { offset?: number; limit?: number; search?: string; category?: string; mine?: boolean } = {}) => ({
+  url: api(
+    `/knowledge${queryString({
+      offset: query.offset ?? 0,
+      limit: query.limit ?? 50,
+      search: query.search?.trim() || undefined,
+      category: query.category || undefined,
+      mine: query.mine ? "true" : undefined,
+    })}`,
+  ),
+  options: getOptions,
+});
+
+export const GET_KNOWLEDGE_ITEM = (id: string) => ({ url: api(`/knowledge/${seg(id)}`), options: getOptions });
+
+export const CREATE_KNOWLEDGE = (body: KnowledgeCreateBody) => ({ url: api("/knowledge"), options: withJSON("POST", body) });
+
+export const UPDATE_KNOWLEDGE = (id: string, changes: KnowledgeUpdateBody) => ({
+  url: api(`/knowledge/${seg(id)}`),
+  options: withJSON("PUT", changes),
+});
+
+export const DELETE_KNOWLEDGE = (id: string) => ({ url: api(`/knowledge/${seg(id)}`), options: softDelete() });
+
+export const LIST_KNOWLEDGE_REVIEWS = (state: "open" | "approved" | "rejected" = "open", cursor?: string, limit = 50) => ({
+  url: api(`/knowledge-reviews${queryString({ state, limit, cursor })}`),
+  options: getOptions,
+});
+
+export const DECIDE_KNOWLEDGE_REVIEW = (id: string, body: KnowledgeReviewDecisionBody) => ({
+  url: api(`/knowledge-reviews/${seg(id)}/decision`),
+  options: withJSON("POST", body),
+});
+
+// Access approvals
+export const LIST_PENDING_APPROVALS = (orgID: string) => ({
+  url: api(`/access-approval/org/${seg(orgID)}/pending${queryString({ limit: 100 })}`),
+  options: getOptions,
+});
+
+export const DECIDE_ACCESS_REQUEST = (id: string, decision: "approve" | "deny", decisionReason?: string) => ({
+  url: api(`/access-approval/${seg(id)}/${decision}`),
+  options: withJSON("POST", decisionReason?.trim() ? { decisionReason: decisionReason.trim() } : {}),
+});
+
+export const GET_ERROR_DETAILS = (clusterID: string, reference: string) => ({
+  url: api(`/clusters/${seg(clusterID)}/error-details/${seg(reference)}`),
+  options: getOptions,
+});
+
+// Nodes and models
+export const DELETE_NODE = (id: string) => ({ url: api(`/nodes/${seg(id)}`), options: softDelete() });
+
+export const GET_AI_MODEL_CATALOG = () => ({ url: api("/ai-models/catalog"), options: getOptions });
+
+// Plans and billing
+export const GET_PLANS = () => ({ url: api("/subscriptions/plans"), options: getOptions });
+
+export const GET_MY_SUBSCRIPTION = () => ({ url: api("/subscriptions/me"), options: getOptions });
+
+export const CREATE_PLAN_CHECKOUT = (body: { priceId: string; successURL: string; cancelURL: string; quantity?: number }) => ({
+  url: api("/subscriptions/checkout"),
+  options: withJSON("POST", body),
+});
+
+export const CREATE_BILLING_PORTAL = (returnURL: string) => ({
+  url: api("/subscriptions/portal"),
+  options: withJSON("POST", { returnURL }),
+});
+
+export const SYNC_SUBSCRIPTION = () => ({ url: api("/subscriptions/sync-now"), options: withJSON("POST") });
+
+export const UPDATE_SEATS = (newQuantity: number) => ({ url: api("/subscriptions/seats"), options: withJSON("PUT", { newQuantity }) });
+
+export const SET_PRIMARY_ORG = (orgID: string) => ({ url: api(`/users/me/primary-org/${seg(orgID)}`), options: withJSON("PUT") });
+
+export const GET_ORG_USAGE_SUMMARY = (period?: string) => ({
+  url: api(`/usage/tokens/org-summary${queryString({ period })}`),
+  options: getOptions,
+});
+
+// Account
+export const GET_USER = (id: string) => ({ url: api(`/users/${seg(id)}`), options: getOptions });
+
+export const UPDATE_ACCOUNT = (changes: { name?: string; username?: string; country?: string; industry?: string; purpose?: string }) => ({
+  url: api("/users"),
+  options: withJSON("PUT", changes),
+});
+
+export const CHECK_USERNAME = (username: string) => ({ url: api(`/users/username-available/${seg(username)}`), options: getOptions });
+
+export const DELETE_ACCOUNT = (userID: string) => ({ url: api(`/users/${seg(userID)}`), options: softDelete() });
+
+export const LIST_EXTENSION_TEMPLATES = (category?: string) => ({
+  url: api(`/extension-templates${queryString({ showAll: "true", category })}`),
+  options: getOptions,
+});
+
+// Workspaces (clusters)
+export const LIST_MY_ORGANIZATIONS = () => ({ url: api(`/organizations${queryString({ limit: 200 })}`), options: getOptions });
+
+export const CREATE_WORKSPACE = (name: string, access: ClusterAccess = "restricted") => ({
+  url: api("/clusters"),
+  options: withJSON("POST", { name, access }),
+});
+
+export const UPDATE_WORKSPACE = (id: string, changes: { name?: string; access?: ClusterAccess }) => ({
+  url: api(`/clusters/${seg(id)}`),
+  options: withJSON("PUT", changes),
+});
+
+export const DELETE_WORKSPACE = (id: string) => ({ url: api(`/clusters/${seg(id)}`), options: softDelete() });
+
+export const LIST_WORKSPACE_MEMBERS = (id: string, offset = 0, limit = 200) => ({
+  url: api(`/clusters/${seg(id)}/members${queryString({ limit, offset })}`),
+  options: getOptions,
+});
+
+export const UPDATE_WORKSPACE_MEMBER = (id: string, userID: string, changes: { role?: ClusterRole; isDefault?: boolean; order?: number }) => ({
+  url: api(`/clusters/${seg(id)}/members/${seg(userID)}`),
+  options: withJSON("PUT", changes),
+});
+
+export const REMOVE_WORKSPACE_MEMBER = (id: string, userID: string) => ({
+  url: api(`/clusters/${seg(id)}/members/${seg(userID)}`),
+  options: withJSON("DELETE"),
+});
+
+export const LIST_WORKSPACE_INVITES = (id: string) => ({ url: api(`/clusters/${seg(id)}/invites`), options: getOptions });
+
+export const CREATE_WORKSPACE_INVITE = (id: string, body: { role?: ClusterRole; maxUses?: number; expiresInHours?: number }) => ({
+  url: api(`/clusters/${seg(id)}/invites`),
+  options: withJSON("POST", body),
+});
+
+export const REVOKE_WORKSPACE_INVITE = (id: string, inviteID: string) => ({
+  url: api(`/clusters/${seg(id)}/invites/${seg(inviteID)}`),
+  options: withJSON("DELETE"),
+});
+
+// Organizations
+export const CREATE_ORGANIZATION = (name: string, access: OrgAccess = "restricted") => ({
+  url: api("/organizations"),
+  options: withJSON("POST", { name, access }),
+});
+
+export const UPDATE_ORGANIZATION = (orgID: string, changes: { name?: string; access?: OrgAccess }) => ({
+  url: orgPath(orgID),
+  options: withJSON("PUT", changes),
+});
+
+export const DELETE_ORGANIZATION = (orgID: string) => ({ url: orgPath(orgID), options: softDelete() });
+
+export const TRANSFER_ORGANIZATION = (orgID: string, newOwnerID: string) => ({
+  url: `${orgPath(orgID)}/transfer`,
+  options: withJSON("POST", { newOwnerID }),
 });

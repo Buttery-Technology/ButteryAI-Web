@@ -1,3 +1,5 @@
+import type { NetworkInfo } from "../types/api";
+
 export type NodeTab = "overview" | "settings";
 export type NodeRoute = { kind: "root" } | { kind: "legacy" } | { kind: "node"; nodeID: string };
 export interface LoadFailureCopy {
@@ -39,4 +41,35 @@ export function nodeLoadFailure(kind: string): LoadFailureCopy {
     default:
       return { title: "Couldn't load this node", body: "Something went wrong. Try again.", canRetry: true };
   }
+}
+
+export function nodeFailureDisplay(kind: string | null | undefined, hasNode: boolean): "page" | "inline" | null {
+  if (!kind) return null;
+  return hasNode && (kind === "forbidden" || nodeLoadFailure(kind).canRetry) ? "inline" : "page";
+}
+
+export function nodeInlineFailure(kind: string): LoadFailureCopy {
+  if (kind === "forbidden") {
+    return { title: "Only the owner sees this node's details", body: "Its scores, cards and settings are visible to the node's owner.", canRetry: false };
+  }
+  return nodeLoadFailure(kind);
+}
+
+export interface NodeClusterMatch {
+  clusterID: string;
+  connectionInfo?: NetworkInfo;
+}
+
+export function clusterForNode(body: unknown, nodeID: string): NodeClusterMatch | null {
+  const clusters = body && typeof body === "object" ? (body as { clusters?: unknown }).clusters : undefined;
+  if (!Array.isArray(clusters)) return null;
+  for (const cluster of clusters) {
+    if (!cluster || typeof cluster !== "object") continue;
+    const { clusterID, nodes, connectionInfo } = cluster as { clusterID?: unknown; nodes?: unknown; connectionInfo?: NetworkInfo };
+    if (typeof clusterID !== "string" || !Array.isArray(nodes)) continue;
+    if (nodes.some((node) => node && typeof node === "object" && sameNodeID((node as { id?: string }).id, nodeID))) {
+      return connectionInfo ? { clusterID, connectionInfo } : { clusterID };
+    }
+  }
+  return null;
 }

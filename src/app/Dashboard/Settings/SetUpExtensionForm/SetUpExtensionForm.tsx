@@ -44,7 +44,7 @@ const SetUpExtensionForm = ({ template, onBack, onClose, onFinish }: SetUpExtens
     setIsSaving(true);
     setError(null);
     try {
-      const data: Record<string, string> = { provider: template.provider };
+      const data: Record<string, string> = { provider: template.provider, mode: "user" };
       for (const [key, value] of Object.entries(values)) {
         if (value) {
           data[key] = value;

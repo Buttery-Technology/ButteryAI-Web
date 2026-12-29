@@ -203,3 +203,35 @@ test("Server wire shapes through requestOrg map to Workspace copy", async () => 
   assert.deepEqual(ws.createWorkspaceFailure(offline), { message: OFFLINE });
   assert.deepEqual(ws.joinWorkspaceFailure(offline), { message: OFFLINE });
 });
+
+test("workspaceText leaves user-chosen names as typed", () => {
+  assert.equal(ws.workspaceText("Cluster 1 Setup", ["Cluster 1"]), "Cluster 1 Setup");
+  assert.equal(ws.workspaceText("Cluster 1 Setup"), "Workspace 1 Setup");
+  assert.equal(ws.workspaceText("My cluster (v2) joined your cluster.", ["My cluster (v2)"]), "My cluster (v2) joined your Workspace.");
+  assert.equal(ws.workspaceText("Cluster A and Cluster AB", ["Cluster A", "Cluster AB"]), "Cluster A and Cluster AB");
+  assert.equal(ws.workspaceText("Your cluster is ready.", ["", "  "]), "Your Workspace is ready.");
+  const names = ["b", "Cluster AB"];
+  ws.workspaceText("x", names);
+  assert.deepEqual(names, ["b", "Cluster AB"]);
+});
+
+test("workspaceText protects user names only as whole words", () => {
+  assert.equal(ws.workspaceText("Your cluster is ready.", ["ste"]), "Your Workspace is ready.");
+  assert.equal(ws.workspaceText("Cluster 10 joined your cluster.", ["Cluster 1"]), "Workspace 10 joined your Workspace.");
+  assert.equal(ws.workspaceText("ste joined your cluster.", ["ste"]), "ste joined your Workspace.");
+  assert.equal(ws.workspaceText("“My cluster (v2)” joined your cluster.", ["My cluster (v2)"]), "“My cluster (v2)” joined your Workspace.");
+});
+
+test("workspaceText still rewrites when a user name is only the cluster word", () => {
+  for (const name of ["Cluster", "clusters", " CLUSTER "]) {
+    assert.equal(ws.workspaceText("Cluster Health", [name]), "Workspace Health");
+  }
+});
+
+test("localizeCards keeps node names in every card field", () => {
+  const card = { header: "Cluster Node", title: "Cluster Node Setup", description: "Finish setting up Cluster Node in your cluster.", actionType: "none", actionTarget: "" };
+  const [result] = ws.localizeCards([card], ["Cluster Node"]);
+  assert.equal(result.header, "Cluster Node");
+  assert.equal(result.title, "Cluster Node Setup");
+  assert.equal(result.description, "Finish setting up Cluster Node in your Workspace.");
+});

@@ -57,8 +57,6 @@ const userContext = async ({ sessionStorage, signedIn = true, acceptOk = true })
   const json = (body, ok = true) => ({ ok, status: ok ? 200 : 401, json: async () => body });
   const fetch = async (url, options = {}) => {
     calls.push(`${options.method ?? "GET"} ${url}`);
-    if (url === "/api/srp/login") return json({ B: "B", salt: "s" });
-    if (url === "/api/srp/verify") return json({ proof: "M2", user: { id: "password-user" } });
     if (url === "/api/users/me") return json({ id: "google-user" }, signedIn);
     if (url === TERMS && options.method === "POST") return json({}, acceptOk);
     if (url === TERMS) return json({ currentVersion: "2026-12-22" });
@@ -76,15 +74,9 @@ const userContext = async ({ sessionStorage, signedIn = true, acceptOk = true })
       },
       "react-router-dom": { useNavigate: () => (to) => void navigations.push(to) },
       "react/jsx-runtime": jsxRuntime,
-      "./lib/srp": {
-        generateClientKeys: () => ({ publicKey: "A", privateKey: "a" }),
-        computeClientProof: async () => ({ proof: "M1", sharedSecret: "K" }),
-        verifyServerProof: async () => true,
-      },
+      "./lib/srpSignIn": { srpSignIn: async () => ({ id: "password-user" }) },
       "./api": {
         BUTTERY_API_URL: "/api",
-        SRP_LOGIN: request("/srp/login", "POST"),
-        SRP_VERIFY: request("/srp/verify", "POST"),
         GET_CURRENT_USER: request("/users/me"),
         LOGOUT: request("/logout", "POST"),
         GET_TERMS_STATUS: request("/users/me/terms"),

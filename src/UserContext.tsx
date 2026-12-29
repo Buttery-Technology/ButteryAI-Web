@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { generateClientKeys, computeClientProof, verifyServerProof } from "./lib/srp";
-import { SRP_LOGIN, SRP_VERIFY, GET_CURRENT_USER, LOGOUT, BUTTERY_API_URL, GET_TERMS_STATUS, ACCEPT_TERMS } from "./api";
+import { srpSignIn } from "./lib/srpSignIn";
+import { GET_CURRENT_USER, LOGOUT, BUTTERY_API_URL, GET_TERMS_STATUS, ACCEPT_TERMS } from "./api";
 import { acceptTermsOnGoogleReturn, clearTermsPending, retryUnsavedTerms, type TermsDeps } from "./lib/signInHandoff";
 
 type ButteryUser = {
@@ -15,6 +15,10 @@ type ButteryUser = {
   profileImageURL?: string;
   hasCluster?: boolean;
   clusterID?: string;
+  createdAt?: string;
+  primaryOrganizationID?: string;
+  orgPermissions?: string[];
+  orgRole?: string;
 };
 
 type TUserContext = {
@@ -85,49 +89,7 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
       setError(null);
       setIsLoading(true);
 
-      // Step 1: Generate client keys
-      const { publicKey, privateKey } = generateClientKeys();
-
-      // Step 2: Send email + public key to server
-      const loginReq = SRP_LOGIN(email, publicKey);
-      const loginRes = await fetch(loginReq.url, loginReq.options);
-      if (!loginRes.ok) {
-        const body = await loginRes.json().catch(() => null);
-        throw new Error(body?.reason || "Login failed. Please check your credentials.");
-      }
-      const { B, salt } = await loginRes.json();
-
-      // Step 3: Compute client proof
-      const { proof, sharedSecret } = await computeClientProof(
-        privateKey,
-        publicKey,
-        B,
-        salt,
-        email,
-        password,
-      );
-
-      // Step 4: Verify with server
-      const verifyReq = SRP_VERIFY(proof);
-      const verifyRes = await fetch(verifyReq.url, verifyReq.options);
-      if (!verifyRes.ok) {
-        throw new Error("Authentication failed. Please check your credentials.");
-      }
-      const verifyData = await verifyRes.json();
-
-      // Step 5: Verify server proof
-      const serverValid = await verifyServerProof(
-        publicKey,
-        proof,
-        sharedSecret,
-        verifyData.proof,
-      );
-      if (!serverValid) {
-        throw new Error("Server verification failed.");
-      }
-
-      // Step 6: Set user state and navigate
-      setUser(verifyData.user);
+      setUser(await srpSignIn<ButteryUser>(email, password));
       setIsUserSignedIn(true);
       navigate("/dashboard");
     } catch (error) {
@@ -141,17 +103,18 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
   }
 
   async function refreshUser() {
-    try {
-      const { url, options } = GET_CURRENT_USER();
-      const response = await fetch(url, options);
-      if (!response.ok) throw new Error("Not authenticated");
-      const userData = await response.json();
-      setUser(userData);
-      setIsUserSignedIn(true);
-    } catch {
+    const { url, options } = GET_CURRENT_USER();
+    const response = await fetch(url, options).catch(() => null);
+    if (response?.status === 401) {
       setUser(null);
       setIsUserSignedIn(false);
+      return;
     }
+    if (!response?.ok) return;
+    const userData = await response.json().catch(() => null);
+    if (!userData) return;
+    setUser(userData);
+    setIsUserSignedIn(true);
   }
 
   async function retryTerms() {

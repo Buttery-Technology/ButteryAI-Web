@@ -1,9 +1,12 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useOrgAccess, useOrgInvitations, useOrgRoles, useOrganizations, useUserContext } from "@hooks";
+import { NO_TEAM_BODY, NO_TEAM_TITLE } from "../../../lib/orgManage";
 import AccessTab from "./AccessTab";
+import CreateOrganizationForm from "./CreateOrganizationForm";
 import InvitationsTab from "./InvitationsTab";
 import MembersTab from "./MembersTab";
+import OrganizationsTab from "./OrganizationsTab";
 import RolesTab from "./RolesTab";
 import TeamInvitationsSection from "./TeamInvitationsSection";
 import type { TeamContext, TeamTabID } from "./types";
@@ -14,11 +17,12 @@ const TAB_LABELS: Record<TeamTabID, string> = {
   roles: "Roles",
   access: "Resource Access",
   invitations: "Invitations",
+  organizations: "Organizations",
 };
 
 const Team = () => {
   const { user } = useUserContext();
-  const { orgs, isLoading: orgsLoading, error: orgsError } = useOrganizations();
+  const { orgs, isLoading: orgsLoading, error: orgsError, refetch: refetchOrgs } = useOrganizations();
   const [params, setParams] = useSearchParams();
 
   const orgID = orgs.find((org) => org.id === params.get("org"))?.id ?? orgs[0]?.id;
@@ -29,6 +33,7 @@ const Team = () => {
   const visibleTabs = useMemo<TeamTabID[]>(() => {
     const tabs: TeamTabID[] = ["members", "roles", "access"];
     if (access.canManageMembers && invites.available) tabs.push("invitations");
+    tabs.push("organizations");
     return tabs;
   }, [access.canManageMembers, invites.available]);
 
@@ -87,14 +92,31 @@ const Team = () => {
         </div>
       </div>
 
-      {orgsError && <p className={styles.error}>{orgsError}</p>}
+      {orgsError && (
+        <>
+          <p role="alert" className={styles.error}>
+            {orgsError}
+          </p>
+          <div className={styles.formActions}>
+            <button type="button" className={styles.smallButton} onClick={() => void refetchOrgs()}>
+              Try again
+            </button>
+          </div>
+        </>
+      )}
 
       <TeamInvitationsSection hasTeam={orgs.length > 0} onJoined={(organizationID) => update({ org: organizationID })} />
 
       {orgsLoading ? (
         <p className={styles.emptyState}>Loading your teams</p>
-      ) : !orgID ? (
-        <p className={styles.emptyState}>You aren't a member of a team yet.</p>
+      ) : orgsError && !orgID ? null : !orgID ? (
+        <>
+          <div className={styles.emptyState}>
+            <h3>{NO_TEAM_TITLE}</h3>
+            <p>{NO_TEAM_BODY}</p>
+          </div>
+          <CreateOrganizationForm idPrefix="team-empty-create-org" onCreated={(organizationID) => update({ org: organizationID, tab: "organizations" })} />
+        </>
       ) : access.isLoading ? (
         <p className={styles.emptyState}>Loading team</p>
       ) : access.unsupported ? (
@@ -124,6 +146,9 @@ const Team = () => {
             {tab === "roles" && <RolesTab ctx={ctx} roles={roles} />}
             {tab === "access" && <AccessTab ctx={ctx} roles={roles} />}
             {tab === "invitations" && <InvitationsTab ctx={ctx} invites={invites} />}
+            {tab === "organizations" && (
+              <OrganizationsTab ctx={ctx} orgs={orgs} onSelect={(organizationID) => update({ org: organizationID })} onRoleChanged={() => void access.refetch()} />
+            )}
           </div>
         </>
       )}

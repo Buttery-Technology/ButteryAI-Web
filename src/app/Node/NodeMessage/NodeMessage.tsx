@@ -6,10 +6,11 @@ interface Props {
   body: string;
   canRetry?: boolean;
   onRetry?: () => void;
+  inline?: boolean;
 }
 
-const NodeMessage = ({ title, body, canRetry, onRetry }: Props) => (
-  <div className={styles.root}>
+const NodeMessage = ({ title, body, canRetry, onRetry, inline }: Props) => (
+  <div className={inline ? styles.inline : styles.root}>
     <div className={styles.panel} role="alert">
       <h2 className={styles.title}>{title}</h2>
       <p className={styles.body}>{body}</p>
@@ -19,9 +20,11 @@ const NodeMessage = ({ title, body, canRetry, onRetry }: Props) => (
             Retry
           </button>
         )}
-        <Link to="/dashboard" className={styles.backLink}>
-          Back to dashboard
-        </Link>
+        {!inline && (
+          <Link to="/dashboard" className={styles.backLink}>
+            Back to dashboard
+          </Link>
+        )}
       </div>
     </div>
   </div>
