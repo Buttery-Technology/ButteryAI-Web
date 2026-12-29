@@ -8,7 +8,7 @@ export interface TeamContext {
   customRolesEnabled: boolean;
 }
 
-export type TeamTabID = "members" | "roles" | "access" | "invitations";
+export type TeamTabID = "members" | "roles" | "access" | "invitations" | "organizations";
 
 export interface Notice {
   tone: "ok" | "error";
