@@ -48,10 +48,12 @@ const rewriteClusterWord = (text: string) =>
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function workspaceText(text: string, userNames: readonly string[] = []): string {
-  const names = userNames.filter((name) => name.trim() !== "").sort((a, b) => b.length - a.length);
+  const names = userNames
+    .filter((name) => name.trim() !== "" && !/^clusters?$/i.test(name.trim()))
+    .sort((a, b) => b.length - a.length);
   if (names.length === 0) return rewriteClusterWord(text);
   return text
-    .split(new RegExp(`(${names.map(escapeRegExp).join("|")})`))
+    .split(new RegExp(`(?<![\\p{L}\\p{N}_])(${names.map(escapeRegExp).join("|")})(?![\\p{L}\\p{N}_])`, "u"))
     .map((part, index) => (index % 2 === 1 ? part : rewriteClusterWord(part)))
     .join("");
 }

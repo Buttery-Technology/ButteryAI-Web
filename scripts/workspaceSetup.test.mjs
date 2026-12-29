@@ -215,6 +215,19 @@ test("workspaceText leaves user-chosen names as typed", () => {
   assert.deepEqual(names, ["b", "Cluster AB"]);
 });
 
+test("workspaceText protects user names only as whole words", () => {
+  assert.equal(ws.workspaceText("Your cluster is ready.", ["ste"]), "Your Workspace is ready.");
+  assert.equal(ws.workspaceText("Cluster 10 joined your cluster.", ["Cluster 1"]), "Workspace 10 joined your Workspace.");
+  assert.equal(ws.workspaceText("ste joined your cluster.", ["ste"]), "ste joined your Workspace.");
+  assert.equal(ws.workspaceText("“My cluster (v2)” joined your cluster.", ["My cluster (v2)"]), "“My cluster (v2)” joined your Workspace.");
+});
+
+test("workspaceText still rewrites when a user name is only the cluster word", () => {
+  for (const name of ["Cluster", "clusters", " CLUSTER "]) {
+    assert.equal(ws.workspaceText("Cluster Health", [name]), "Workspace Health");
+  }
+});
+
 test("localizeCards keeps node names in every card field", () => {
   const card = { header: "Cluster Node", title: "Cluster Node Setup", description: "Finish setting up Cluster Node in your cluster.", actionType: "none", actionTarget: "" };
   const [result] = ws.localizeCards([card], ["Cluster Node"]);
