@@ -288,6 +288,12 @@
   font-size: 16px;
 }
 
+.modelNote {
+  font-size: 13px;
+  color: #637684;
+  margin: 0 0 12px;
+}
+
 .modelGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -342,21 +348,6 @@
   font-family: var(--sf-pro-rounded-bold);
   font-size: 16px;
   color: #272d31;
-}
-
-.modelStatValueGradient {
-  font-family: var(--sf-pro-rounded-bold);
-  font-size: 16px;
-  background: linear-gradient(139deg, #288ed2 0%, #d12a89 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.modelStatValueYellow {
-  font-family: var(--sf-pro-rounded-bold);
-  font-size: 16px;
-  color: #ffb500;
 }
 
 .modelStatValuePink {
@@ -440,38 +431,6 @@
   em {
     font-style: italic;
   }
-}
-
-// ---- Knowledge & Training (Step 3) ----
-.knowledgeDescription {
-  font-size: 16px;
-  color: #272d31;
-  line-height: 1.5;
-  margin-top: -32px;
-  margin-bottom: 24px;
-  max-width: 633px;
-}
-
-.knowledgeFile {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #f7f7f7;
-  border-radius: 30px;
-  padding: 20px 30px;
-}
-
-.knowledgeFileInfo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 20px;
-  color: #000;
-}
-
-.knowledgeFileRemove {
-  @include scaleAnimation;
-  flex-shrink: 0;
 }
 
 // ---- Animations ----

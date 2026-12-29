@@ -3,6 +3,7 @@ import { useUsageSummary } from "@hooks";
 import { CREATE_TOP_UP_CHECKOUT } from "../../../api";
 import { requestOrg } from "../../../lib/orgRequest";
 import {
+  CLOUD_CREDITS_NOTE,
   TOP_UP_PACKS,
   creditsLeftLabel,
   creditsView,
@@ -110,7 +111,7 @@ const Usage = () => {
           </section>
 
           <div className={styles.explainer}>
-            <p>Cloud calls on ButteryAI use credits. Your own keys and local models are free.</p>
+            <p>{CLOUD_CREDITS_NOTE}</p>
             <p>Credits depend on the model and how many tokens a call uses.</p>
             {typeof cloudTokens === "number" && (
               <p className={styles.tokenDetail}>Cloud tokens this period: {formatCredits(cloudTokens)}</p>

@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { UPDATE_NODE_AI_MODEL } from "../../../api";
+import { readErrorMessage } from "../../../lib/teamAccess";
 import type { NodeAIModel } from "../../../types/api";
 import Xmark from "@assets/icons/xmark.svg?react";
 import styles from "./Settings.module.scss";
@@ -71,7 +72,7 @@ const ModelDetailSheet = ({ model, nodeId, onClose, onSaved }: Props) => {
       const res = await fetch(url, options);
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        throw new Error(body?.message ?? "Failed to update model");
+        throw new Error(readErrorMessage(body, "Failed to update model"));
       }
       onSaved();
       onClose();

@@ -119,3 +119,8 @@ test("usage helpers target the pinned routes with the session cookie", () => {
     cancelURL: "https://butteryai.com/dashboard/usage",
   });
 });
+
+test("cloud credits note is one string with no coin or price wording", () => {
+  assert.equal(usage.CLOUD_CREDITS_NOTE, "Cloud calls on ButteryAI use credits. Your own keys and local models are free.");
+  assert.doesNotMatch(usage.CLOUD_CREDITS_NOTE, /coin|price/i);
+});

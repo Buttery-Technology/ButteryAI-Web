@@ -7,6 +7,9 @@ import {
   GET_USER_EXTENSION_CONFIG,
   SAVE_USER_EXTENSION_CONFIG,
 } from "../../../api";
+import { createdNodeID, nodePath } from "../../../lib/nodeRoute";
+import { readErrorMessage } from "../../../lib/teamAccess";
+import { CLOUD_CREDITS_NOTE } from "../../../lib/usage";
 import styles from "./CreateNodePopup.module.scss";
 
 interface Props {
@@ -14,7 +17,7 @@ interface Props {
   onClose: () => void;
 }
 
-type WizardStep = "compact" | "details" | "model" | "extension" | "knowledge";
+type WizardStep = "compact" | "details" | "model" | "extension";
 
 interface AIModel {
   id: string;
@@ -23,9 +26,6 @@ interface AIModel {
   supportsAuditTrail: boolean;
   supportedInputs: string[];
   supportedOutputs: string[];
-  averageRating: number;
-  coinCost: number;
-  priceCost: number;
 }
 
 interface ExtensionConfig {
@@ -63,6 +63,7 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
   // Model picker state
   const [models, setModels] = useState<AIModel[]>([]);
   const [modelsLoading, setModelsLoading] = useState(false);
+  const [modelsError, setModelsError] = useState(false);
   const [modelSearch, setModelSearch] = useState("");
   const [_selectedModel, setSelectedModel] = useState<AIModel | null>(null);
 
@@ -76,10 +77,6 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
   const [extensionProvider, setExtensionProvider] = useState("");
   const [extensionSaving, setExtensionSaving] = useState(false);
 
-  // Knowledge state
-  const [knowledgeFiles, setKnowledgeFiles] = useState<string[]>([]);
-  const [knowledgeSearch, setKnowledgeSearch] = useState("");
-
   const popupRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -88,6 +85,10 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
       setTimeout(() => nameInputRef.current?.focus(), 100);
     }
   }, [isOpen, step]);
+
+  useEffect(() => {
+    setError(null);
+  }, [step]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -102,8 +103,7 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
       setSelectedModel(null);
       setExtensionConfig({ apiKey: "", organizationID: "", projectID: "", adminKey: "" });
       setExtensionProvider("");
-      setKnowledgeFiles([]);
-      setKnowledgeSearch("");
+      setModelsError(false);
     }
   }, [isOpen]);
 
@@ -124,15 +124,18 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
 
   const fetchModels = async (search?: string) => {
     setModelsLoading(true);
+    setModelsError(false);
     try {
       const req = GET_AI_MODELS(search);
       const res = await fetch(req.url, req.options);
-      if (res.ok) {
-        const data = await res.json();
-        setModels(data.models || []);
+      if (!res.ok) {
+        setModelsError(true);
+        return;
       }
+      const data = await res.json();
+      setModels(data.models || []);
     } catch {
-      // Silently fail - will show empty state
+      setModelsError(true);
     } finally {
       setModelsLoading(false);
     }
@@ -175,11 +178,12 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
       const nodeRes = await fetch(nodeReq.url, nodeReq.options);
       if (!nodeRes.ok) {
         const body = await nodeRes.json().catch(() => null);
-        throw new Error(body?.reason || "Failed to create node.");
+        throw new Error(readErrorMessage(body, "Failed to create node."));
       }
-      const newNode = await nodeRes.json();
+      const newNode = await nodeRes.json().catch(() => null);
+      const newNodeID = createdNodeID(newNode);
       onClose();
-      navigate(`/node/${encodeURIComponent(newNode.name)}/overview`);
+      navigate(newNodeID ? nodePath(newNodeID) : "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -221,6 +225,7 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
   const handleExtensionSave = async () => {
     setExtensionSaving(true);
     setError(null);
+    let saved = false;
     try {
       const req = SAVE_USER_EXTENSION_CONFIG({
         provider: extensionProvider,
@@ -231,17 +236,18 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
       });
       const res = await fetch(req.url, req.options);
       if (!res.ok) throw new Error("Failed to save extension config.");
-      setStep("knowledge");
+      saved = true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setExtensionSaving(false);
     }
+    if (saved) await handleCreate();
   };
 
   const handleModelContinue = (model: AIModel) => {
     setSelectedModel(model);
-    setStep("knowledge");
+    handleCreate();
   };
 
   if (!isOpen) return null;
@@ -381,8 +387,11 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
                 placeholder="Search for any public AI model..."
                 className={styles.expandedInput}
               />
+              <p className={styles.modelNote}>{CLOUD_CREDITS_NOTE}</p>
               {modelsLoading && <p className={styles.loadingText}>Loading models...</p>}
-              {!modelsLoading && models.length === 0 && (
+              {!modelsLoading && modelsError && <p className={styles.error}>Couldn't load models. Try again.</p>}
+              {error && <p className={styles.error}>{error}</p>}
+              {!modelsLoading && !modelsError && models.length === 0 && (
                 <p className={styles.emptyText}>No models found. Models will appear here once they are added to the system.</p>
               )}
               <div className={styles.modelGrid}>
@@ -395,18 +404,6 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
                       </div>
                       <h3 className={styles.modelName}>{model.name}</h3>
                       <div className={styles.modelStats}>
-                        <div className={styles.modelStat}>
-                          <span className={styles.modelStatLabel}>Coin</span>
-                          <span className={styles.modelStatValueGradient}>{model.coinCost}</span>
-                        </div>
-                        <div className={styles.modelStat}>
-                          <span className={styles.modelStatLabel}>Value</span>
-                          <span className={styles.modelStatValueYellow}>{Math.round(model.averageRating * 10)}</span>
-                        </div>
-                        <div className={styles.modelStat}>
-                          <span className={styles.modelStatLabel}>Price</span>
-                          <span className={styles.modelStatValue}>~ + {model.priceCost}</span>
-                        </div>
                         <div className={styles.modelStat}>
                           <span className={styles.modelStatLabel}>Input</span>
                           <span className={styles.modelStatValue}>{model.supportedInputs.join(", ") || "—"}</span>
@@ -423,11 +420,11 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
                         </div>
                       </div>
                       <div className={styles.modelCardActions}>
-                        <button className={styles.modelCustomizeBtn} onClick={() => openExtensionForModel(model)}>
+                        <button className={styles.modelCustomizeBtn} onClick={() => openExtensionForModel(model)} disabled={isCreating}>
                           Customize
                         </button>
-                        <button className={styles.modelContinueBtn} onClick={() => handleModelContinue(model)}>
-                          Continue
+                        <button className={styles.modelContinueBtn} onClick={() => handleModelContinue(model)} disabled={isCreating}>
+                          {isCreating ? "Creating..." : "Continue"}
                         </button>
                       </div>
                     </div>
@@ -517,62 +514,8 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
               {error && <p className={styles.error}>{error}</p>}
 
               <div className={styles.expandedActions}>
-                <button className={styles.continueBtn} onClick={handleExtensionSave} disabled={extensionSaving}>
-                  {extensionSaving ? "Saving..." : "Finish"}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {step === "knowledge" && (
-          <div className={styles.expandedInner}>
-            <div className={styles.expandedHeader}>
-              <button className={styles.backBtn} onClick={() => setStep("model")}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path d="M19 12H5M5 12l7-7M5 12l7 7" stroke="#637684" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <h1 className={styles.expandedTitle}>Knowledge and Training</h1>
-            </div>
-            <p className={styles.knowledgeDescription}>
-              Knowledge is used to help make the AI smarter and more accurate; this is just the starting point – over time ButteryIntelligence will automatically dynamically update the AI's knowledge, which you will be able to review. Training data is used to verify the AI for auditing and security, as well as also helping with keeping the AI accurate.
-            </p>
-            <div className={styles.expandedForm}>
-              <input
-                type="text"
-                value={knowledgeSearch}
-                onChange={(e) => setKnowledgeSearch(e.target.value)}
-                placeholder="Search for public knowledge or training data..."
-                className={styles.expandedInput}
-              />
-
-              {knowledgeFiles.map((file, i) => (
-                <div key={i} className={styles.knowledgeFile}>
-                  <div className={styles.knowledgeFileInfo}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#272d31" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      <polyline points="14,2 14,8 20,8" stroke="#272d31" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <span>{file}</span>
-                  </div>
-                  <button
-                    className={styles.knowledgeFileRemove}
-                    onClick={() => setKnowledgeFiles((prev) => prev.filter((_, idx) => idx !== i))}
-                  >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="10" stroke="#ccc" strokeWidth="1.5" />
-                      <path d="M15 9l-6 6M9 9l6 6" stroke="#ccc" strokeWidth="1.5" strokeLinecap="round" />
-                    </svg>
-                  </button>
-                </div>
-              ))}
-
-              {error && <p className={styles.error}>{error}</p>}
-
-              <div className={styles.expandedActions}>
-                <button className={styles.continueBtn} onClick={handleCreate} disabled={isCreating}>
-                  {isCreating ? "Creating..." : "Continue"}
+                <button className={styles.continueBtn} onClick={handleExtensionSave} disabled={extensionSaving || isCreating}>
+                  {extensionSaving ? "Saving..." : isCreating ? "Creating..." : "Finish"}
                 </button>
               </div>
             </div>

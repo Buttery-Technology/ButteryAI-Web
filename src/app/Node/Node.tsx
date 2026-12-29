@@ -1,46 +1,53 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useNodeCluster } from "../../hooks/useNodeCluster";
 import { useNodeDetail } from "../../hooks/useNodeDetail";
+import { nodeLoadFailure, nodePath, parseNodeRoute, sameNodeID } from "../../lib/nodeRoute";
 import type { NodeResponse, NetworkInfo } from "../../types/api";
 import { Menu } from "./Menu";
-import { New } from "./New";
+import { NodeMessage } from "./NodeMessage";
 import { Overview } from "./Overview";
 import { Settings } from "./Settings";
-// import { Metrics } from "./Metrics";
 
-const Node = () => {
+interface RouterState {
+  node?: NodeResponse;
+  clusterConnectionInfo?: NetworkInfo;
+  clusterID?: string;
+}
+
+const NodeView = ({ nodeID }: { nodeID: string }) => {
   const location = useLocation();
-  const segments = location.pathname.split("/").filter(Boolean);
-  // segments: ["node", nodeName, "overview"] or ["node", "new"]
-  const isNewRoute = segments[1] === "new";
-  const nodeName = !isNewRoute && segments[1] ? decodeURIComponent(segments[1]) : undefined;
+  const state = location.state as RouterState | null;
+  const stateNode = state?.node && sameNodeID(state.node.id, nodeID) ? state.node : null;
 
-  // Use node data passed via router state from the dashboard (avoids re-fetch)
-  const routerState = location.state as { node?: NodeResponse; clusterConnectionInfo?: NetworkInfo; clusterID?: string } | null;
-  const stateNode = routerState?.node ?? null;
-  const clusterConnectionInfo = routerState?.clusterConnectionInfo;
-  const clusterID = routerState?.clusterID;
+  const { node, overviewCards, valueCards, trustCards, actions, aiModel, nodeExtension, isLoading, failure, refetch } = useNodeDetail(nodeID, stateNode);
+  const cluster = useNodeCluster(!state?.clusterID);
+  const clusterID = state?.clusterID ?? cluster?.clusterID;
+  const clusterConnectionInfo = state?.clusterConnectionInfo ?? cluster?.connectionInfo;
 
-  // useNodeDetail fetches the full detail endpoint (node + server-driven cards)
-  const nodeId = stateNode?.id;
-  const { node, overviewCards, valueCards, trustCards, actions, aiModel, nodeExtension, isLoading, refetch } = useNodeDetail(nodeId, stateNode);
+  if (failure && !node) {
+    return <NodeMessage {...nodeLoadFailure(failure.kind)} onRetry={refetch} />;
+  }
 
   return (
     <>
-      {!isNewRoute && <Menu node={node} isLoading={isLoading} nodeName={nodeName} />}
+      <Menu node={node} isLoading={isLoading} nodeId={nodeID} />
       <Routes>
-        {/* Legacy route without nodeName — redirect to dashboard */}
-        <Route path="/" element={<Navigate to="/dashboard" />} />
-        <Route path="new" element={<New />} />
-        {/* Routes with nodeName */}
-        <Route path="overview" element={<Overview node={node} clusterID={clusterID} overviewCards={overviewCards} isLoadingDetail={isLoading} />} />
-        <Route path=":nodeName" element={<Navigate to="overview" replace />} />
-        <Route path=":nodeName/overview" element={<Overview node={node} clusterID={clusterID} overviewCards={overviewCards} isLoadingDetail={isLoading} />} />
-        <Route path=":nodeName/customize" element={<Navigate to="../settings" replace />} />
-        <Route path=":nodeName/settings" element={<Settings node={node} clusterConnectionInfo={clusterConnectionInfo} clusterID={clusterID} valueCards={valueCards} trustCards={trustCards} actions={actions} aiModel={aiModel} nodeExtension={nodeExtension} isLoadingDetail={isLoading} onRefetch={refetch} />} />
-        {/* <Route path=":nodeName/metrics" element={<Metrics node={node} isLoading={isLoading} />} /> */}
+        <Route path=":nodeId" element={<Navigate to={nodePath(nodeID)} replace />} />
+        <Route path=":nodeId/overview" element={<Overview node={node} clusterID={clusterID} overviewCards={overviewCards} isLoadingDetail={isLoading} />} />
+        <Route path=":nodeId/customize" element={<Navigate to={nodePath(nodeID, "settings")} replace />} />
+        <Route path=":nodeId/settings" element={<Settings node={node} clusterConnectionInfo={clusterConnectionInfo} clusterID={clusterID} valueCards={valueCards} trustCards={trustCards} actions={actions} aiModel={aiModel} nodeExtension={nodeExtension} isLoadingDetail={isLoading} onRefetch={refetch} />} />
+        <Route path="*" element={<NodeMessage {...nodeLoadFailure("not-found")} />} />
       </Routes>
     </>
   );
+};
+
+const Node = () => {
+  const location = useLocation();
+  const route = parseNodeRoute(location.pathname);
+  if (route.kind === "root") return <Navigate to="/dashboard" replace />;
+  if (route.kind === "legacy") return <NodeMessage {...nodeLoadFailure("not-found")} />;
+  return <NodeView key={route.nodeID} nodeID={route.nodeID} />;
 };
 
 export default Node;

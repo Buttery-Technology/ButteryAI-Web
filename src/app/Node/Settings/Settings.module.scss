@@ -431,28 +431,6 @@
   }
 }
 
-// Training coming soon
-.comingSoon {
-  padding: 24px 32px;
-  background-color: #f7f7f7;
-  border-radius: 16px;
-  text-align: center;
-
-  > span {
-    font-family: var(--sf-pro-rounded-bold);
-    font-size: 14px;
-    font-weight: normal;
-    color: #288ed2;
-  }
-
-  > p {
-    font-size: 13px;
-    color: #637684;
-    line-height: 1.5;
-    margin-top: 8px;
-  }
-}
-
 // Actions section
 .actions {
   display: flex;
@@ -552,6 +530,11 @@
   p {
     color: #637684;
     margin-bottom: 24px;
+  }
+
+  .error {
+    color: #d94040;
+    margin-bottom: 16px;
   }
 }
 

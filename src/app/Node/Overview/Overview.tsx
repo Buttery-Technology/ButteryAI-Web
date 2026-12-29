@@ -249,7 +249,7 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
 
   return (
     <section className={styles.root}>
-      {needsSetup && node && <FinishSetup nodeName={node.name} hasExtension={!!node.extensionID} />}
+      {needsSetup && node && <FinishSetup nodeID={node.id} hasExtension={!!node.extensionID} />}
 
       {overviewCards.length > 0 && (
         <div className={styles.cardSection}>

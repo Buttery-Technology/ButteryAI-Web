@@ -4,7 +4,7 @@ import butteryaiLogo from "@assets/logos/ButteryAI-Logo.svg";
 import ArrowLeft from "@assets/icons/arrow-left.svg?react";
 import House from "@assets/icons/house.svg?react";
 import Settings from "@assets/icons/settings.svg?react";
-// import Metrics from "@assets/icons/metrics.svg?react";
+import { nodePath } from "../../../lib/nodeRoute";
 import type { NodeResponse } from "../../../types/api";
 import styles from "./Menu.module.scss";
 
@@ -17,14 +17,12 @@ function useActiveTab(): string {
 interface Props {
   node: NodeResponse | null;
   isLoading: boolean;
-  nodeName: string | undefined;
+  nodeId: string;
 }
 
-export const Menu = ({ node, isLoading, nodeName }: Props) => {
+export const Menu = ({ node, isLoading, nodeId }: Props) => {
   const { user } = useUserContext();
   const tabName = useActiveTab();
-
-  const basePath = nodeName ? `/node/${encodeURIComponent(nodeName)}` : "/node";
 
   return (
     <header className={styles.root}>
@@ -44,7 +42,7 @@ export const Menu = ({ node, isLoading, nodeName }: Props) => {
       <ul className={styles.tabList}>
         <li>
           <NavLink
-            to={`${basePath}/overview`}
+            to={nodePath(nodeId, "overview")}
             className={({ isActive }) => (isActive ? styles.active : "")}
           >
             <House />
@@ -52,21 +50,12 @@ export const Menu = ({ node, isLoading, nodeName }: Props) => {
         </li>
         <li>
           <NavLink
-            to={`${basePath}/settings`}
+            to={nodePath(nodeId, "settings")}
             className={({ isActive }) => (isActive ? styles.active : "")}
           >
             <Settings />
           </NavLink>
         </li>
-        {/* <li>
-          <NavLink
-            to={`${basePath}/metrics`}
-            onClick={() => setTabName("Metrics")}
-            className={tabName === "Metrics" ? styles.active : ""}
-          >
-            <Metrics />
-          </NavLink>
-        </li> */}
       </ul>
       <p className={styles.tabName}>{tabName}</p>
     </header>

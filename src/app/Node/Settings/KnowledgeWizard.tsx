@@ -41,9 +41,8 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
   const [step, setStep] = useState<Step>("intro");
   const [files, setFiles] = useState<FileEntry[]>([]);
   const [useCase, setUseCase] = useState("");
-  const [isParsing, setIsParsing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [parseResults, setParseResults] = useState<{ name: string; relevant: boolean; reason: string }[]>([]);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const stepIndex = STEPS.indexOf(step);
@@ -75,19 +74,6 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
     setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, name } : f)));
   };
 
-  const handleParseFiles = useCallback(async () => {
-    setIsParsing(true);
-    // Simulate parsing for relevancy — in the future this could call an API
-    await new Promise((r) => setTimeout(r, 1200));
-    const results = files.map((f) => ({
-      name: f.name,
-      relevant: true,
-      reason: `File appears to be a valid ${DATA_TYPE_LABELS[f.dataType]?.toLowerCase() ?? "file"} for the described use case.`,
-    }));
-    setParseResults(results);
-    setIsParsing(false);
-  }, [files]);
-
   const canAdvance = useMemo(() => {
     switch (step) {
       case "intro":
@@ -97,35 +83,42 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
       case "use-case":
         return useCase.trim().length > 0;
       case "confirm":
-        return parseResults.length > 0 && !isSubmitting;
+        return files.length > 0 && !isSubmitting;
     }
-  }, [step, files, useCase, parseResults, isSubmitting]);
+  }, [step, files, useCase, isSubmitting]);
 
   const goNext = useCallback(async () => {
     const idx = STEPS.indexOf(step);
-    if (step === "use-case") {
-      setStep("confirm");
-      handleParseFiles();
-    } else if (step === "confirm") {
+    if (step === "confirm") {
       setIsSubmitting(true);
-      const success = await onSubmit(
-        files.map((f) => ({
-          file: f.file,
-          name: f.name,
-          description: useCase.trim(),
-          dataType: f.dataType,
-        })),
-      );
+      setSubmitError(null);
+      let success = false;
+      try {
+        success = await onSubmit(
+          files.map((f) => ({
+            file: f.file,
+            name: f.name,
+            description: useCase.trim(),
+            dataType: f.dataType,
+          })),
+        );
+      } catch {
+        success = false;
+      }
       setIsSubmitting(false);
       if (success) onClose();
+      else setSubmitError("Couldn't add all of your files. Check your knowledge list before trying again.");
     } else if (idx < STEPS.length - 1) {
       setStep(STEPS[idx + 1]);
     }
-  }, [step, files, useCase, handleParseFiles, onSubmit, onClose]);
+  }, [step, files, useCase, onSubmit, onClose]);
 
   const goBack = () => {
     const idx = STEPS.indexOf(step);
-    if (idx > 0) setStep(STEPS[idx - 1]);
+    if (idx > 0) {
+      setSubmitError(null);
+      setStep(STEPS[idx - 1]);
+    }
   };
 
   const formatFileSize = (bytes: number) => {
@@ -163,8 +156,8 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
                 relevant responses.
               </p>
               <p>
-                You can upload documents, images, audio, and other files. We'll analyze them for
-                relevancy and add them to your node's knowledge base.
+                You can upload documents, images, audio, and other files. Choose files to add to your
+                node's knowledge base.
               </p>
             </div>
           )}
@@ -218,8 +211,7 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
             <div className={styles.useCaseStep}>
               <h3>What's the use case?</h3>
               <p>
-                Describe how this knowledge will be used. This helps us understand the context and
-                optimize how your node uses these files.
+                Describe how this knowledge will be used. Your description is saved with each file.
               </p>
               <textarea
                 value={useCase}
@@ -234,32 +226,22 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
           {step === "confirm" && (
             <div className={styles.confirmStep}>
               <h3>Review &amp; confirm</h3>
-              {isParsing ? (
-                <div className={styles.parsing}>
-                  <div className={styles.spinner} />
-                  <p>Analyzing files for relevancy...</p>
-                </div>
-              ) : (
-                <>
-                  <p>We analyzed your files. Review the results below and confirm to add them.</p>
-                  <ul className={styles.resultList}>
-                    {parseResults.map((result, i) => (
-                      <li key={i} className={styles.resultItem}>
-                        <div className={styles.resultHeader}>
-                          <span className={`${styles.relevancyBadge} ${result.relevant ? styles.relevant : styles.notRelevant}`}>
-                            {result.relevant ? "Relevant" : "Low relevancy"}
-                          </span>
-                          <span className={styles.resultName}>{result.name}</span>
-                        </div>
-                        <p className={styles.resultReason}>{result.reason}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
+              <p>Review your files, then confirm to add them.</p>
+              <ul className={styles.resultList}>
+                {files.map((entry, i) => (
+                  <li key={i} className={styles.resultItem}>
+                    <span className={styles.resultName}>{entry.name}</span>
+                    <span className={styles.fileMeta}>
+                      {DATA_TYPE_LABELS[entry.dataType] ?? entry.dataType} &middot; {formatFileSize(entry.file.size)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
+
+        {submitError && <p className={styles.submitError} role="alert">{submitError}</p>}
 
         {/* Footer */}
         <div className={styles.footer}>
@@ -272,15 +254,9 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
             type="button"
             className={styles.nextButton}
             onClick={goNext}
-            disabled={!canAdvance || isParsing}
+            disabled={!canAdvance}
           >
-            {step === "confirm"
-              ? isSubmitting
-                ? "Adding..."
-                : "Confirm & Add"
-              : step === "use-case"
-                ? "Analyze Files"
-                : "Continue"}
+            {step === "confirm" ? (isSubmitting ? "Adding..." : "Confirm & Add") : "Continue"}
           </button>
         </div>
       </div>
