@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { onboardingCardPath } from "../../lib/workspaceSetup";
 import type { SummaryCard } from "../../types/api";
 import styles from "./SummaryCards.module.scss";
 
@@ -20,6 +21,11 @@ const SummaryCards = ({ cards, isLoading }: Props) => {
         case "external":
           if (card.actionTarget) window.open(card.actionTarget, "_blank");
           break;
+        case "sheet": {
+          const path = onboardingCardPath(card);
+          if (path) navigate(path);
+          break;
+        }
         case "none":
           break;
       }

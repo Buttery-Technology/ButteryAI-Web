@@ -14,7 +14,7 @@ interface Props {
 }
 
 const FALLBACK_CARDS: SummaryCard[] = [
-  { type: "health", header: "Cluster Health", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 1 },
+  { type: "health", header: "Workspace Health", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 1 },
   { type: "activity", header: "Activity", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 2 },
   { type: "grade", header: "Value", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 3 },
   { type: "knowledge", header: "Knowledge", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 4 },

@@ -166,10 +166,10 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
     try {
       const clusterReq = GET_CLUSTER();
       const clusterRes = await fetch(clusterReq.url, clusterReq.options);
-      if (!clusterRes.ok) throw new Error("Could not load cluster.");
+      if (!clusterRes.ok) throw new Error("Could not load your Workspace.");
       const cluster = await clusterRes.json();
       const clusterID = cluster.clusterID;
-      if (!clusterID) throw new Error("No cluster found.");
+      if (!clusterID) throw new Error("No Workspace found.");
 
       const nodeReq = CREATE_NODE(name.trim() || "Unnamed Node", clusterID);
       const nodeRes = await fetch(nodeReq.url, nodeReq.options);

@@ -252,6 +252,16 @@ export const GET_CLUSTER = () => ({
   },
 });
 
+export const CREATE_CLUSTER = (body: { name: string; access: "open" }) => ({
+  url: BUTTERY_API_URL + "/clusters",
+  options: {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    ...cookieOptions,
+  },
+});
+
 // API Keys
 export const LIST_API_KEYS = (clusterID?: string) => ({
   url: BUTTERY_API_URL + "/api-keys" + (clusterID ? `?clusterID=${clusterID}` : ""),
