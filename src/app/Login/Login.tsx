@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { extraNextOrigins } from "../../lib/nextOrigins";
-import { syncNext } from "../../lib/signInHandoff";
+import { clearTermsPending, syncNext } from "../../lib/signInHandoff";
 import { Header } from "./Header";
 import { Form } from "./Form";
 import { loginErrorMessage } from "./loginError";
@@ -15,6 +15,7 @@ const Login = ({ mode }: { mode: "login" | "signup" }) => {
 
   useLayoutEffect(() => {
     syncNext(window.sessionStorage, next, error, extraNextOrigins);
+    if (error !== null) clearTermsPending(window.sessionStorage);
   }, [next, error]);
 
   return (

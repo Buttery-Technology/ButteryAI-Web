@@ -50,8 +50,15 @@ export const carriedNext = (
   extraOrigins: readonly string[] = [],
 ): string | null => next ?? (error === null ? null : peekNext(store, extraOrigins));
 
+const TERMS_AWAITING_GOOGLE = "google";
+const TERMS_UNSAVED = "unsaved";
+
 export const markTermsPending = (store: HandoffStore): void => {
-  store.setItem(TERMS_PENDING_KEY, "1");
+  store.setItem(TERMS_PENDING_KEY, TERMS_AWAITING_GOOGLE);
+};
+
+export const clearTermsPending = (store: HandoffStore): void => {
+  store.removeItem(TERMS_PENDING_KEY);
 };
 
 export const pendingHop = (
@@ -59,15 +66,16 @@ export const pendingHop = (
   extraOrigins: readonly string[] = [],
 ): { target: string; blocked: boolean } | null => {
   const target = peekNext(store, extraOrigins);
-  return target === null ? null : { target, blocked: store.getItem(TERMS_PENDING_KEY) === "1" };
+  return target === null ? null : { target, blocked: store.getItem(TERMS_PENDING_KEY) === TERMS_UNSAVED };
 };
 
-export const acceptPendingTerms = async (deps: {
+export type TermsDeps = {
   store: HandoffStore;
   getStatus: () => Promise<{ currentVersion: string; acceptedVersion?: string }>;
   accept: (version: string) => Promise<boolean>;
-}): Promise<boolean> => {
-  if (deps.store.getItem(TERMS_PENDING_KEY) !== "1") return false;
+};
+
+const saveTerms = async (deps: TermsDeps): Promise<boolean> => {
   const attempt = async (): Promise<boolean> => {
     try {
       const status = await deps.getStatus();
@@ -78,5 +86,12 @@ export const acceptPendingTerms = async (deps: {
   };
   const done = (await attempt()) || (await attempt());
   if (done) deps.store.removeItem(TERMS_PENDING_KEY);
+  else deps.store.setItem(TERMS_PENDING_KEY, TERMS_UNSAVED);
   return done;
 };
+
+export const acceptTermsOnGoogleReturn = async (deps: TermsDeps): Promise<boolean> =>
+  deps.store.getItem(TERMS_PENDING_KEY) === TERMS_AWAITING_GOOGLE && (await saveTerms(deps));
+
+export const retryUnsavedTerms = async (deps: TermsDeps): Promise<boolean> =>
+  deps.store.getItem(TERMS_PENDING_KEY) === TERMS_UNSAVED && (await saveTerms(deps));

@@ -8,7 +8,7 @@ const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
 });
 const mod = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
-const { safeNext, rememberNext, peekNext, takeNext, syncNext, carriedNext, pendingHop, markTermsPending, acceptPendingTerms, NEXT_KEY, TERMS_PENDING_KEY } = mod;
+const { safeNext, rememberNext, peekNext, takeNext, syncNext, carriedNext, pendingHop, markTermsPending, acceptTermsOnGoogleReturn, retryUnsavedTerms, NEXT_KEY, TERMS_PENDING_KEY } = mod;
 
 const store = () => {
   const m = new Map();
@@ -68,7 +68,7 @@ test("takeNext returns once and re-validates tampered storage", () => {
   assert.equal(s.getItem(NEXT_KEY), null);
 });
 
-test("acceptPendingTerms posts the current version only when flagged", async () => {
+test("acceptTermsOnGoogleReturn posts the current version only when flagged", async () => {
   const s = store();
   const calls = [];
   const deps = {
@@ -76,24 +76,30 @@ test("acceptPendingTerms posts the current version only when flagged", async () 
     getStatus: async () => ({ currentVersion: "2026-12-22" }),
     accept: async (v) => (calls.push(v), true),
   };
-  assert.equal(await acceptPendingTerms(deps), false);
+  assert.equal(await acceptTermsOnGoogleReturn(deps), false);
+  assert.equal(await retryUnsavedTerms(deps), false);
   assert.deepEqual(calls, []);
   markTermsPending(s);
-  assert.equal(await acceptPendingTerms(deps), true);
+  assert.equal(await retryUnsavedTerms(deps), false);
+  assert.deepEqual(calls, []);
+  assert.equal(await acceptTermsOnGoogleReturn(deps), true);
   assert.deepEqual(calls, ["2026-12-22"]);
   assert.equal(s.getItem(TERMS_PENDING_KEY), null);
 });
 
-test("acceptPendingTerms keeps the flag on failure and skips when already accepted", async () => {
+test("a failed save leaves the flag only for Try again, which skips when already accepted", async () => {
   const s = store();
+  const accepted = { store: s, getStatus: async () => ({ currentVersion: "v", acceptedVersion: "v" }), accept: async () => false };
   markTermsPending(s);
-  assert.equal(await acceptPendingTerms({ store: s, getStatus: async () => { throw new Error("x"); }, accept: async () => true }), false);
-  assert.equal(s.getItem(TERMS_PENDING_KEY), "1");
-  assert.equal(await acceptPendingTerms({ store: s, getStatus: async () => ({ currentVersion: "v", acceptedVersion: "v" }), accept: async () => false }), true);
+  assert.equal(await acceptTermsOnGoogleReturn({ store: s, getStatus: async () => { throw new Error("x"); }, accept: async () => true }), false);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), "unsaved");
+  assert.equal(await acceptTermsOnGoogleReturn(accepted), false);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), "unsaved");
+  assert.equal(await retryUnsavedTerms(accepted), true);
   assert.equal(s.getItem(TERMS_PENDING_KEY), null);
   markTermsPending(s);
-  assert.equal(await acceptPendingTerms({ store: s, getStatus: async () => ({ currentVersion: "v" }), accept: async () => false }), false);
-  assert.equal(s.getItem(TERMS_PENDING_KEY), "1");
+  assert.equal(await acceptTermsOnGoogleReturn({ store: s, getStatus: async () => ({ currentVersion: "v" }), accept: async () => false }), false);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), "unsaved");
 });
 
 test("a later plain sign-in in the same tab does not return to an abandoned marketplace page", () => {
@@ -116,7 +122,7 @@ test("a server error redirect keeps the return and cross links carry it", () => 
   assert.equal(carriedNext(s, null, "auth_failed"), null);
 });
 
-test("acceptPendingTerms retries once, re-reading the status before posting again", async () => {
+test("acceptTermsOnGoogleReturn retries once, re-reading the status before posting again", async () => {
   const s = store();
   markTermsPending(s);
   let reads = 0;
@@ -130,7 +136,7 @@ test("acceptPendingTerms retries once, re-reading the status before posting agai
     },
     accept: async (v) => (posts.push(v), true),
   };
-  assert.equal(await acceptPendingTerms(flakyStatus), true);
+  assert.equal(await acceptTermsOnGoogleReturn(flakyStatus), true);
   assert.equal(reads, 2);
   assert.deepEqual(posts, ["v"]);
   assert.equal(s.getItem(TERMS_PENDING_KEY), null);
@@ -142,22 +148,24 @@ test("acceptPendingTerms retries once, re-reading the status before posting agai
     getStatus: async () => ({ currentVersion: "v", acceptedVersion: accepted }),
     accept: async (v) => ((accepted = v), false),
   };
-  assert.equal(await acceptPendingTerms(lostResponse), true);
+  assert.equal(await acceptTermsOnGoogleReturn(lostResponse), true);
   assert.equal(s.getItem(TERMS_PENDING_KEY), null);
 
   markTermsPending(s);
   let calls = 0;
-  assert.equal(await acceptPendingTerms({ store: s, getStatus: async () => { calls += 1; throw new Error("down"); }, accept: async () => true }), false);
+  assert.equal(await acceptTermsOnGoogleReturn({ store: s, getStatus: async () => { calls += 1; throw new Error("down"); }, accept: async () => true }), false);
   assert.equal(calls, 2);
-  assert.equal(s.getItem(TERMS_PENDING_KEY), "1");
+  assert.equal(s.getItem(TERMS_PENDING_KEY), "unsaved");
 });
 
-test("the return hop is held while Terms acceptance is unsaved", () => {
+test("the return hop is held while Terms acceptance is unsaved", async () => {
   const s = store();
   assert.equal(pendingHop(s), null);
   rememberNext(s, "https://marketplace.butteryai.com/systems/x");
   assert.deepEqual(pendingHop(s), { target: "https://marketplace.butteryai.com/systems/x", blocked: false });
   markTermsPending(s);
+  assert.deepEqual(pendingHop(s), { target: "https://marketplace.butteryai.com/systems/x", blocked: false });
+  await acceptTermsOnGoogleReturn({ store: s, getStatus: async () => { throw new Error("down"); }, accept: async () => true });
   assert.deepEqual(pendingHop(s), { target: "https://marketplace.butteryai.com/systems/x", blocked: true });
   assert.equal(s.getItem(NEXT_KEY), "https://marketplace.butteryai.com/systems/x");
 });

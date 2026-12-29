@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { generateClientKeys, computeClientProof, verifyServerProof } from "./lib/srp";
 import { SRP_LOGIN, SRP_VERIFY, GET_CURRENT_USER, LOGOUT, BUTTERY_API_URL, GET_TERMS_STATUS, ACCEPT_TERMS } from "./api";
-import { acceptPendingTerms } from "./lib/signInHandoff";
+import { acceptTermsOnGoogleReturn, clearTermsPending, retryUnsavedTerms, type TermsDeps } from "./lib/signInHandoff";
 
 type ButteryUser = {
   id: string;
@@ -32,21 +32,20 @@ type TUserContext = {
 
 export const UserContext = createContext<TUserContext | null>(null);
 
-const acceptTermsIfPending = () =>
-  acceptPendingTerms({
-    store: window.sessionStorage,
-    getStatus: async () => {
-      const { url, options } = GET_TERMS_STATUS();
-      const response = await fetch(url, options);
-      if (!response.ok) throw new Error("Terms status unavailable");
-      return response.json();
-    },
-    accept: async (version) => {
-      const { url, options } = ACCEPT_TERMS(version);
-      const response = await fetch(url, options);
-      return response.ok;
-    },
-  });
+const termsDeps = (): TermsDeps => ({
+  store: window.sessionStorage,
+  getStatus: async () => {
+    const { url, options } = GET_TERMS_STATUS();
+    const response = await fetch(url, options);
+    if (!response.ok) throw new Error("Terms status unavailable");
+    return response.json();
+  },
+  accept: async (version) => {
+    const { url, options } = ACCEPT_TERMS(version);
+    const response = await fetch(url, options);
+    return response.ok;
+  },
+});
 
 export const UserContextProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<ButteryUser | null>(null);
@@ -70,8 +69,9 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
       const userData = await response.json();
       setUser(userData);
       setIsUserSignedIn(true);
-      await acceptTermsIfPending();
+      await acceptTermsOnGoogleReturn(termsDeps());
     } catch {
+      clearTermsPending(window.sessionStorage);
       setUser(null);
       setIsUserSignedIn(false);
     } finally {
@@ -80,6 +80,7 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
   }
 
   async function signIn(email: string, password: string) {
+    clearTermsPending(window.sessionStorage);
     try {
       setError(null);
       setIsLoading(true);
@@ -128,7 +129,6 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
       // Step 6: Set user state and navigate
       setUser(verifyData.user);
       setIsUserSignedIn(true);
-      await acceptTermsIfPending();
       navigate("/dashboard");
     } catch (error) {
       if (error && typeof error === "object" && "message" in error) {
@@ -156,7 +156,7 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
 
   async function retryTerms() {
     setIsLoading(true);
-    await acceptTermsIfPending();
+    await retryUnsavedTerms(termsDeps());
     setIsLoading(false);
   }
 
@@ -165,6 +165,7 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
   }
 
   async function signOut() {
+    clearTermsPending(window.sessionStorage);
     try {
       const { url, options } = LOGOUT();
       await fetch(url, options);

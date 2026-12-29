@@ -47,9 +47,9 @@ test("a blocked hop shows the Terms retry instead of leaving", async () => {
 
 test("terms acceptance reads the server version", async () => {
   const ctx = await read("src/UserContext.tsx");
-  assert.match(ctx, /acceptPendingTerms/);
-  assert.equal(ctx.match(/await acceptTermsIfPending\(\)/g)?.length, 3);
-  assert.doesNotMatch(ctx, /void acceptTermsIfPending/);
+  assert.equal(ctx.match(/await acceptTermsOnGoogleReturn\(termsDeps\(\)\)/g)?.length, 1);
+  assert.equal(ctx.match(/await retryUnsavedTerms\(termsDeps\(\)\)/g)?.length, 1);
+  assert.doesNotMatch(ctx, /void (acceptTermsOnGoogleReturn|retryUnsavedTerms)/);
   assert.doesNotMatch(ctx, /20\d\d-\d\d-\d\d/);
 });
 
