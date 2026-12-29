@@ -168,3 +168,141 @@
   font-size: 12px;
   color: #8a98a4;
 }
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #272d31;
+  }
+}
+
+.sectionAside {
+  font-size: 13px;
+  font-weight: 600;
+  color: #576773;
+}
+
+.meterWarn {
+  background-color: #e8890c;
+}
+
+.meterOver {
+  background-color: #d12a2a;
+}
+
+.meterOk {
+  background-color: #2f9e5b;
+}
+
+.warning {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #b35f00;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rowItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  font-size: 14px;
+  color: #576773;
+  border-bottom: 1px solid #e2e5e9;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  dd,
+  span:last-child {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    color: #272d31;
+  }
+}
+
+.rowTotal {
+  font-weight: 600;
+  color: #272d31;
+}
+
+.planRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.planName {
+  font-size: 15px;
+  font-weight: 600;
+  color: #272d31;
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2078b5;
+  background-color: #eaf4fb;
+}
+
+.linkButton {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid #288ed2;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #288ed2;
+  background-color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #eaf4fb;
+  }
+}
+
+.monthNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.monthButton {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #e2e5e9;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #272d31;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.monthLabel {
+  min-width: 110px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #272d31;
+}
