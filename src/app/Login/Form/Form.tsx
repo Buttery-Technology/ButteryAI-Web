@@ -1,9 +1,12 @@
 import { type FormEvent, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useForm, useUserContext } from "@hooks";
-import { CHECK_WAITLIST_APPROVAL } from "../../../api";
+import { markTermsPending } from "../../../lib/signInHandoff";
 import { Loading } from "../../Helper/Loading";
 import styles from "./Form.module.scss";
+
+const TERMS_URL = "https://buttery.technology/terms";
+const PRIVACY_URL = "https://buttery.technology/privacy";
 
 const GoogleLogo = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -14,10 +17,12 @@ const GoogleLogo = () => (
   </svg>
 );
 
-const Form = () => {
-  const navigate = useNavigate();
+const Form = ({ mode }: { mode: "login" | "signup" }) => {
+  const { search } = useLocation();
   const [step, setStep] = useState<"email" | "password">("email");
-  const [checkingApproval, setCheckingApproval] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const next = new URLSearchParams(search).get("next");
+  const linkSearch = next === null ? "" : `?${new URLSearchParams({ next }).toString()}`;
 
   const {
     value: email,
@@ -38,25 +43,14 @@ const Form = () => {
 
   const { isLoading, isUserSignedIn, signIn, signInWithGoogle, error } = useUserContext();
 
-  const handleEmailContinue = async (event: FormEvent<HTMLFormElement>) => {
+  const handleEmailContinue = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!validateEmail()) return;
+    if (validateEmail()) setStep("password");
+  };
 
-    setCheckingApproval(true);
-    try {
-      const { url, options } = CHECK_WAITLIST_APPROVAL(email);
-      const res = await fetch(url, options);
-      const data = await res.json();
-      if (data.isApproved) {
-        setStep("password");
-      } else {
-        navigate("/waiting-list");
-      }
-    } catch {
-      navigate("/waiting-list");
-    } finally {
-      setCheckingApproval(false);
-    }
+  const handleGoogle = () => {
+    markTermsPending(window.sessionStorage);
+    signInWithGoogle();
   };
 
   const handleSignIn = (event: FormEvent<HTMLFormElement>) => {
@@ -64,7 +58,7 @@ const Form = () => {
     if (isValidEmail && isValidPassword) signIn(email, password);
   };
 
-  if (isLoading || checkingApproval) return <Loading />;
+  if (isLoading) return <Loading />;
 
   if (isUserSignedIn) return <Navigate to="/dashboard" />;
 
@@ -97,12 +91,43 @@ const Form = () => {
     );
   }
 
-  return (
-    <form className={styles.form} onSubmit={handleEmailContinue}>
-      <button type="button" className={styles.googleButton} onClick={signInWithGoogle}>
+  const googleButton = (
+    <>
+      <button type="button" className={styles.googleButton} onClick={handleGoogle} disabled={!termsAccepted}>
         <GoogleLogo />
         <span>Continue with Google</span>
       </button>
+      <label className={styles.terms}>
+        <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} />
+        <span>
+          I agree to the{" "}
+          <a className={styles.termsLink} href={TERMS_URL} target="_blank" rel="noreferrer">
+            Terms
+          </a>{" "}
+          and{" "}
+          <a className={styles.termsLink} href={PRIVACY_URL} target="_blank" rel="noreferrer">
+            Privacy Policy
+          </a>
+        </span>
+      </label>
+    </>
+  );
+
+  if (mode === "signup") {
+    return (
+      <div className={styles.form}>
+        {googleButton}
+        {error && <p className={styles.error}>{error}</p>}
+        <p className={styles.switch}>
+          Already have an account? <Link to={{ pathname: "/login", search: linkSearch }}>Sign in</Link>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form className={styles.form} onSubmit={handleEmailContinue}>
+      {googleButton}
 
       <div className={styles.divider}>
         <div className={styles.dividerLine} />
@@ -129,6 +154,10 @@ const Form = () => {
       </button>
 
       {error && <p className={styles.error}>{error}</p>}
+
+      <p className={styles.switch}>
+        New to ButteryAI? <Link to={{ pathname: "/signup", search: linkSearch }}>Create an account</Link>
+      </p>
     </form>
   );
 };

@@ -81,7 +81,7 @@ const Download = () => {
 
           <div className={styles.action} data-cta="download" data-state={state.status}>
             {state.status === "invite" ? (
-              <Link className={styles.button} to="/waiting-list">
+              <Link className={styles.button} to="/signup">
                 Request access
               </Link>
             ) : state.status === "ready" ? (
@@ -101,7 +101,7 @@ const Download = () => {
           <noscript>
             <style>{"[data-cta=download]{display:none}"}</style>
             <p className={styles.noscript}>
-              {INVITE} <a href="/waiting-list">Request access</a>
+              {INVITE} <a href="/signup">Request access</a>
             </p>
           </noscript>
 
@@ -133,7 +133,7 @@ const Download = () => {
               Your account
             </h2>
             <p className={styles.body}>
-              Our team approves every ButteryAI account by hand. <Link to="/waiting-list">Request access</Link> with the
+              Our team approves every ButteryAI account by hand. <Link to="/signup">Request access</Link> with the
               email you plan to use. Once it’s approved, open ButteryAI and continue with that email to set up your
               account.
             </p>
