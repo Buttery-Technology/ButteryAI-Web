@@ -50,6 +50,11 @@
 
 .plan {
   color: #288ed2;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 
   &::before {
     background-image: url("../../../assets/icons/hexagon.svg");

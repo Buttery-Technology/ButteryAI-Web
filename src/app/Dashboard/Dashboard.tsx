@@ -10,6 +10,10 @@ import { Skills } from "./Skills";
 import { Team, TeamInvitationsBanner, TeamInvitationsProvider } from "./Team";
 import { Usage } from "./Usage";
 import { Intelligence } from "./Intelligence";
+import { Knowledge } from "./Knowledge";
+import { Governance } from "./Governance";
+import { Billing } from "./Billing";
+import { Workspace } from "./Workspace";
 // import { Training } from "./Training";
 
 const Dashboard = () => {
@@ -37,6 +41,10 @@ const Dashboard = () => {
         <Route path="skills" element={<Skills />} />
         <Route path="team" element={<Team />} />
         <Route path="usage" element={<Usage />} />
+        <Route path="knowledge" element={<Knowledge clusterID={clusterID} />} />
+        <Route path="governance" element={<Governance />} />
+        <Route path="billing" element={<Billing />} />
+        <Route path="workspace" element={<Workspace />} />
         {/* <Route path="training" element={<Training />} /> */}
         <Route path="settings" element={<Settings valueCards={dashboard.valueCards} trustCards={dashboard.trustCards} extensions={dashboard.extensions} extensionTemplates={dashboard.extensionTemplates} isLoading={dashboard.isLoading} onRefresh={dashboard.refetch} />} />
         <Route path="api-keys" element={<APIKeys clusterID={clusterID} />} />

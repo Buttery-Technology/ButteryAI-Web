@@ -10,7 +10,22 @@ export interface CreditsSummary {
 }
 
 export interface UsageSummary {
+  billingPeriod?: string;
   platformTokensUsed?: number;
+  platformTokensLimit?: number;
+  userProvidedTokensUsed?: number;
+  localTokensUsed?: number;
+  engineTokensUsed?: number;
+  percentage?: number;
+  period?: { start: string; end: string } | null;
+  platformUsed?: number;
+  allowance?: number;
+  overageEnabled?: boolean;
+  platformHardCap?: boolean;
+  orgPooledPlatformUsed?: number;
+  cachedInputTokens?: number;
+  cacheCreationTokens?: number;
+  reasoningTokens?: number;
   credits?: CreditsSummary | null;
 }
 

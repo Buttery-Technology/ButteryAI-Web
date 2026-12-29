@@ -10,6 +10,8 @@ import SkillsIcon from "@assets/icons/list-bullet.svg?react";
 import TeamIcon from "@assets/icons/team.svg?react";
 import UsageIcon from "@assets/icons/metrics.svg?react";
 import IntelligenceIcon from "@assets/icons/intelligence.svg?react";
+import KnowledgeIcon from "@assets/icons/book.svg?react";
+import ApprovalsIcon from "@assets/icons/padlock.svg?react";
 import { planLabel } from "../../../lib/plan";
 import type { DashboardTab } from "../../../types/api";
 import { useTeamInvitations } from "../Team/TeamInvitationsContext";
@@ -24,6 +26,8 @@ const iconMap: Record<string, React.FC<React.SVGProps<SVGSVGElement>>> = {
   team: TeamIcon,
   usage: UsageIcon,
   intelligence: IntelligenceIcon,
+  knowledge: KnowledgeIcon,
+  approvals: ApprovalsIcon,
 };
 
 const defaultTabs: DashboardTab[] = [
@@ -31,6 +35,14 @@ const defaultTabs: DashboardTab[] = [
   { id: "workflows", label: "Workflows", icon: "workflow", route: "/dashboard/workflows", order: 5 },
   { id: "settings", label: "Settings", icon: "settings", route: "/dashboard/settings", order: 10 },
 ];
+
+const SUB_ROUTES: [string, string][] = [
+  ["/dashboard/api-keys", "settings"],
+  ["/dashboard/workspace", "settings"],
+  ["/dashboard/billing", "usage"],
+];
+
+const APPROVER_PERMISSIONS = ["governance.approve", "knowledge.approve"];
 
 function useActiveTab(tabs: DashboardTab[]): string {
   const { pathname } = useLocation();
@@ -42,10 +54,10 @@ function useActiveTab(tabs: DashboardTab[]): string {
     if (tab.route !== "/dashboard" && pathname.startsWith(tab.route)) return tab.label;
   }
 
-  // Also check for settings sub-routes
-  if (pathname.startsWith("/dashboard/api-keys")) {
-    const settingsTab = tabs.find((t) => t.id === "settings");
-    if (settingsTab) return settingsTab.label;
+  for (const [prefix, id] of SUB_ROUTES) {
+    if (!pathname.startsWith(prefix)) continue;
+    const owner = tabs.find((t) => t.id === id);
+    if (owner) return owner.label;
   }
 
   return tabs[0]?.label ?? "Dashboard";
@@ -61,6 +73,9 @@ export const Menu = ({ tabs }: Props) => {
   const skillsTab: DashboardTab = { id: "skills", label: "Skills", icon: "skills", route: "/dashboard/skills", order: 6 };
   const teamTab: DashboardTab = { id: "team", label: "Team", icon: "team", route: "/dashboard/team", order: 7 };
   const usageTab: DashboardTab = { id: "usage", label: "Usage", icon: "usage", route: "/dashboard/usage", order: 8 };
+  const knowledgeTab: DashboardTab = { id: "knowledge", label: "Knowledge", icon: "knowledge", route: "/dashboard/knowledge", order: 4 };
+  const approvalsTab: DashboardTab = { id: "governance", label: "Approvals", icon: "approvals", route: "/dashboard/governance", order: 9 };
+  const canApprove = (user?.orgPermissions ?? []).some((permission) => APPROVER_PERMISSIONS.includes(permission));
   const { orgs } = useOrganizations();
   const { invitations } = useTeamInvitations();
   const requestedPlan = useRef(false);
@@ -78,9 +93,8 @@ export const Menu = ({ tabs }: Props) => {
   const withSkills = withWorkflows.find((t) => t.id === "skills")
     ? withWorkflows
     : [...withWorkflows, skillsTab];
-  const activeTabs = (withSkills.find((t) => t.id === "usage")
-    ? withSkills
-    : [...withSkills, usageTab]).sort((a, b) => a.order - b.order);
+  const extras = [usageTab, knowledgeTab, ...(canApprove ? [approvalsTab] : [])];
+  const activeTabs = [...withSkills, ...extras.filter((extra) => !withSkills.find((t) => t.id === extra.id))].sort((a, b) => a.order - b.order);
   const tabLabel = useActiveTab(activeTabs);
 
   const isOnline = user?.isOnline ?? false;
@@ -94,20 +108,19 @@ export const Menu = ({ tabs }: Props) => {
       <h1 className={styles.title}>{firstName ? `Hi, ${firstName}` : "ButteryAI"}</h1>
       <div className={styles.wrapper}>
         <p className={styles.status}>{isOnline ? "Online" : "Offline"}</p>
-        <p className={styles.plan}>{planLabel(user)}</p>
+        <Link to="/dashboard/billing" className={styles.plan} title="Plans & Billing">{planLabel(user)}</Link>
       </div>
       <ul className={styles.tabList}>
         {activeTabs.map((tab) => {
           const Icon = iconMap[tab.icon];
           const isExact = tab.route === "/dashboard";
-          const isSettingsGroup = tab.id === "settings";
 
           return (
             <li key={tab.id}>
               <NavLink
                 to={tab.route}
                 end={isExact}
-                className={isSettingsGroup ? (tabLabel === tab.label ? styles.active : "") : (({ isActive }) => (isActive ? styles.active : ""))}
+                className={tabLabel === tab.label ? styles.active : ""}
               >
                 {Icon && <Icon />}
               </NavLink>

@@ -65,7 +65,7 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
   const [modelsLoading, setModelsLoading] = useState(false);
   const [modelsError, setModelsError] = useState(false);
   const [modelSearch, setModelSearch] = useState("");
-  const [_selectedModel, setSelectedModel] = useState<AIModel | null>(null);
+  const [selectedModel, setSelectedModel] = useState<AIModel | null>(null);
 
   // Extension config state
   const [extensionConfig, setExtensionConfig] = useState<ExtensionConfig>({
@@ -174,7 +174,7 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
       const clusterID = cluster.clusterID;
       if (!clusterID) throw new Error("No Workspace found.");
 
-      const nodeReq = CREATE_NODE(name.trim() || "Unnamed Node", clusterID);
+      const nodeReq = CREATE_NODE(name.trim() || "Unnamed Node", clusterID, undefined, selectedModel?.id);
       const nodeRes = await fetch(nodeReq.url, nodeReq.options);
       if (!nodeRes.ok) {
         const body = await nodeRes.json().catch(() => null);
@@ -229,6 +229,7 @@ const CreateNodePopup = ({ isOpen, onClose }: Props) => {
     try {
       const req = SAVE_USER_EXTENSION_CONFIG({
         provider: extensionProvider,
+        mode: "user",
         apiKey: extensionConfig.apiKey || undefined,
         organizationID: extensionConfig.organizationID || undefined,
         projectID: extensionConfig.projectID || undefined,
