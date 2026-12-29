@@ -101,7 +101,8 @@ const Download = () => {
           <noscript>
             <style>{"[data-cta=download]{display:none}"}</style>
             <p className={styles.noscript}>
-              {INVITE} <a href="/signup">Create an account</a>
+              Turn on JavaScript to download the latest version, or email{" "}
+              <a href={`mailto:${INFO_EMAIL}`}>{INFO_EMAIL}</a> for a link.
             </p>
           </noscript>
 

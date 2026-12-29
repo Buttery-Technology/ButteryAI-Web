@@ -28,3 +28,11 @@ test("Download offers account creation, not access requests", async () => {
   const text = await readFile(new URL("../src/app/Download/Download.tsx", import.meta.url), "utf8");
   assert.match(text, /to="\/signup"/);
 });
+
+test("Download's no-JS copy points to the download, not an unavailable notice", async () => {
+  const text = await readFile(new URL("../src/app/Download/Download.tsx", import.meta.url), "utf8");
+  const noscript = text.slice(text.indexOf("<noscript>"), text.indexOf("</noscript>"));
+  assert.match(noscript, /Turn on JavaScript to download the latest version/);
+  assert.match(noscript, /INFO_EMAIL/);
+  assert.doesNotMatch(noscript, /INVITE|isn.t available/);
+});
