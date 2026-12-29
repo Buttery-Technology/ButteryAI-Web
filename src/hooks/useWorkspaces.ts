@@ -30,8 +30,10 @@ export interface WorkspacesState {
   isDefault: boolean;
   unavailable: boolean;
   isLoading: boolean;
+  loaded: boolean;
   error: string | null;
   select: (clusterID: string) => void;
+  clearSelection: () => void;
   dismissUnavailable: () => void;
   refetch: () => Promise<void>;
 }
@@ -45,7 +47,6 @@ export function useWorkspaces(userID: string | undefined, defaultID: string | un
   const [noticeDismissed, setNoticeDismissed] = useState(false);
 
   const fetchWorkspaces = useCallback(async () => {
-    setIsLoading(true);
     const result = await requestOrg<WorkspaceListResponse>(GET_MY_CLUSTERS());
     if (result.ok) {
       setWorkspaces(result.data?.clusters ?? []);
@@ -98,8 +99,14 @@ export function useWorkspaces(userID: string | undefined, defaultID: string | un
     isDefault,
     unavailable,
     isLoading,
+    loaded: ready,
     error,
     select,
+    clearSelection: () => {
+      writeStored(userID, null);
+      setStoredID(null);
+      setLostNotice(false);
+    },
     dismissUnavailable: () => setNoticeDismissed(true),
     refetch: fetchWorkspaces,
   };

@@ -1,9 +1,12 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useOrgAccess, useOrgInvitations, useOrgRoles, useOrganizations, useUserContext } from "@hooks";
+import { NO_TEAM_BODY, NO_TEAM_TITLE } from "../../../lib/orgManage";
 import AccessTab from "./AccessTab";
+import CreateOrganizationForm from "./CreateOrganizationForm";
 import InvitationsTab from "./InvitationsTab";
 import MembersTab from "./MembersTab";
+import OrganizationsTab from "./OrganizationsTab";
 import RolesTab from "./RolesTab";
 import TeamInvitationsSection from "./TeamInvitationsSection";
 import type { TeamContext, TeamTabID } from "./types";
@@ -14,6 +17,7 @@ const TAB_LABELS: Record<TeamTabID, string> = {
   roles: "Roles",
   access: "Resource Access",
   invitations: "Invitations",
+  organizations: "Organizations",
 };
 
 const Team = () => {
@@ -29,6 +33,7 @@ const Team = () => {
   const visibleTabs = useMemo<TeamTabID[]>(() => {
     const tabs: TeamTabID[] = ["members", "roles", "access"];
     if (access.canManageMembers && invites.available) tabs.push("invitations");
+    tabs.push("organizations");
     return tabs;
   }, [access.canManageMembers, invites.available]);
 
@@ -94,7 +99,13 @@ const Team = () => {
       {orgsLoading ? (
         <p className={styles.emptyState}>Loading your teams</p>
       ) : !orgID ? (
-        <p className={styles.emptyState}>You aren't a member of a team yet.</p>
+        <>
+          <div className={styles.emptyState}>
+            <h3>{NO_TEAM_TITLE}</h3>
+            <p>{NO_TEAM_BODY}</p>
+          </div>
+          <CreateOrganizationForm idPrefix="team-empty-create-org" onCreated={(organizationID) => update({ org: organizationID, tab: "organizations" })} />
+        </>
       ) : access.isLoading ? (
         <p className={styles.emptyState}>Loading team</p>
       ) : access.unsupported ? (
@@ -124,6 +135,9 @@ const Team = () => {
             {tab === "roles" && <RolesTab ctx={ctx} roles={roles} />}
             {tab === "access" && <AccessTab ctx={ctx} roles={roles} />}
             {tab === "invitations" && <InvitationsTab ctx={ctx} invites={invites} />}
+            {tab === "organizations" && (
+              <OrganizationsTab ctx={ctx} orgs={orgs} onSelect={(organizationID) => update({ org: organizationID })} onRoleChanged={() => void access.refetch()} />
+            )}
           </div>
         </>
       )}

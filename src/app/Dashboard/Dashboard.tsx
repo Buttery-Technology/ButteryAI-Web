@@ -53,7 +53,7 @@ const Dashboard = () => {
         <Route path="knowledge" element={<Knowledge clusterID={activeClusterID} />} />
         <Route path="governance" element={<Governance />} />
         <Route path="billing" element={<Billing />} />
-        <Route path="workspace" element={<Workspace clusterID={activeClusterID} />} />
+        <Route path="workspace" element={<Workspace clusterID={activeClusterID} list={workspaces} />} />
         {/* <Route path="training" element={<Training />} /> */}
         <Route path="settings" element={<Settings valueCards={dashboard.valueCards} trustCards={dashboard.trustCards} extensions={dashboard.extensions} extensionTemplates={dashboard.extensionTemplates} isLoading={dashboard.isLoading} onRefresh={dashboard.refetch} />} />
         <Route path="api-keys" element={<APIKeys clusterID={activeClusterID} />} />
