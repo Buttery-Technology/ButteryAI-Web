@@ -1,0 +1,52 @@
+@use "@mixins" as *;
+
+.root {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding-inline: 16px;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 480px;
+  max-width: 100%;
+  text-align: center;
+}
+
+.title {
+  font-family: var(--sf-pro-rounded-bold);
+  font-size: 24px;
+  line-height: 1.25;
+  color: #272d31;
+}
+
+.text {
+  font-size: 16px;
+  line-height: 24px;
+  color: #576773;
+
+  a {
+    color: #288ed2;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.button {
+  width: 100%;
+  height: 58px;
+  margin-top: 8px;
+  background-color: #288ed2;
+  color: white;
+  border-radius: 30px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  @include scaleAnimation;
+}

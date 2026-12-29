@@ -54,18 +54,29 @@ export const markTermsPending = (store: HandoffStore): void => {
   store.setItem(TERMS_PENDING_KEY, "1");
 };
 
+export const pendingHop = (
+  store: HandoffStore,
+  extraOrigins: readonly string[] = [],
+): { target: string; blocked: boolean } | null => {
+  const target = peekNext(store, extraOrigins);
+  return target === null ? null : { target, blocked: store.getItem(TERMS_PENDING_KEY) === "1" };
+};
+
 export const acceptPendingTerms = async (deps: {
   store: HandoffStore;
   getStatus: () => Promise<{ currentVersion: string; acceptedVersion?: string }>;
   accept: (version: string) => Promise<boolean>;
 }): Promise<boolean> => {
   if (deps.store.getItem(TERMS_PENDING_KEY) !== "1") return false;
-  try {
-    const status = await deps.getStatus();
-    const done = status.acceptedVersion === status.currentVersion || (await deps.accept(status.currentVersion));
-    if (done) deps.store.removeItem(TERMS_PENDING_KEY);
-    return done;
-  } catch {
-    return false;
-  }
+  const attempt = async (): Promise<boolean> => {
+    try {
+      const status = await deps.getStatus();
+      return status.acceptedVersion === status.currentVersion || (await deps.accept(status.currentVersion));
+    } catch {
+      return false;
+    }
+  };
+  const done = (await attempt()) || (await attempt());
+  if (done) deps.store.removeItem(TERMS_PENDING_KEY);
+  return done;
 };

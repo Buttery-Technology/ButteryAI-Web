@@ -27,6 +27,7 @@ type TUserContext = {
   signInWithGoogle: () => void;
   signOut: () => void;
   refreshUser: () => Promise<void>;
+  retryTerms: () => Promise<void>;
 };
 
 export const UserContext = createContext<TUserContext | null>(null);
@@ -153,6 +154,12 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
+  async function retryTerms() {
+    setIsLoading(true);
+    await acceptTermsIfPending();
+    setIsLoading(false);
+  }
+
   function signInWithGoogle() {
     window.location.href = BUTTERY_API_URL + "/sso/google/authorize";
   }
@@ -184,6 +191,7 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
         signInWithGoogle,
         signOut,
         refreshUser,
+        retryTerms,
       }}
     >
       {children}

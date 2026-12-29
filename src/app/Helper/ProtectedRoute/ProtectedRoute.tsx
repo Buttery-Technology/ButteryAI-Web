@@ -2,23 +2,29 @@ import { type ReactNode, useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useUserContext } from "@hooks";
 import { extraNextOrigins } from "../../../lib/nextOrigins";
-import { peekNext, takeNext } from "../../../lib/signInHandoff";
+import { pendingHop, takeNext } from "../../../lib/signInHandoff";
 import { Loading } from "../Loading";
+import TermsRetry from "./TermsRetry";
 
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
-  const { user, isUserSignedIn, isLoading } = useUserContext();
+  const { user, isUserSignedIn, isLoading, retryTerms } = useUserContext();
   const { pathname } = useLocation();
 
-  const hasNext = !isLoading && isUserSignedIn && peekNext(window.sessionStorage, extraNextOrigins) !== null;
+  const hop = !isLoading && isUserSignedIn ? pendingHop(window.sessionStorage, extraNextOrigins) : null;
+  const leaving = hop !== null && !hop.blocked;
 
   useEffect(() => {
-    if (!hasNext) return;
+    if (!leaving) return;
     const target = takeNext(window.sessionStorage, extraNextOrigins);
     if (target) window.location.replace(target);
-  }, [hasNext]);
+  }, [leaving]);
 
-  if (isLoading || hasNext) {
+  if (isLoading || leaving) {
     return <Loading />;
+  }
+
+  if (hop?.blocked) {
+    return <TermsRetry onRetry={retryTerms} />;
   }
 
   if (!isUserSignedIn) {

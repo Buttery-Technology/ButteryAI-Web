@@ -8,7 +8,7 @@ const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
 });
 const mod = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
-const { safeNext, rememberNext, peekNext, takeNext, syncNext, carriedNext, markTermsPending, acceptPendingTerms, NEXT_KEY, TERMS_PENDING_KEY } = mod;
+const { safeNext, rememberNext, peekNext, takeNext, syncNext, carriedNext, pendingHop, markTermsPending, acceptPendingTerms, NEXT_KEY, TERMS_PENDING_KEY } = mod;
 
 const store = () => {
   const m = new Map();
@@ -114,4 +114,50 @@ test("a server error redirect keeps the return and cross links carry it", () => 
   assert.equal(carriedNext(s, null, null), null);
   s.setItem(NEXT_KEY, "https://evil.com/");
   assert.equal(carriedNext(s, null, "auth_failed"), null);
+});
+
+test("acceptPendingTerms retries once, re-reading the status before posting again", async () => {
+  const s = store();
+  markTermsPending(s);
+  let reads = 0;
+  const posts = [];
+  const flakyStatus = {
+    store: s,
+    getStatus: async () => {
+      reads += 1;
+      if (reads === 1) throw new Error("blip");
+      return { currentVersion: "v" };
+    },
+    accept: async (v) => (posts.push(v), true),
+  };
+  assert.equal(await acceptPendingTerms(flakyStatus), true);
+  assert.equal(reads, 2);
+  assert.deepEqual(posts, ["v"]);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), null);
+
+  markTermsPending(s);
+  let accepted;
+  const lostResponse = {
+    store: s,
+    getStatus: async () => ({ currentVersion: "v", acceptedVersion: accepted }),
+    accept: async (v) => ((accepted = v), false),
+  };
+  assert.equal(await acceptPendingTerms(lostResponse), true);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), null);
+
+  markTermsPending(s);
+  let calls = 0;
+  assert.equal(await acceptPendingTerms({ store: s, getStatus: async () => { calls += 1; throw new Error("down"); }, accept: async () => true }), false);
+  assert.equal(calls, 2);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), "1");
+});
+
+test("the return hop is held while Terms acceptance is unsaved", () => {
+  const s = store();
+  assert.equal(pendingHop(s), null);
+  rememberNext(s, "https://marketplace.butteryai.com/systems/x");
+  assert.deepEqual(pendingHop(s), { target: "https://marketplace.butteryai.com/systems/x", blocked: false });
+  markTermsPending(s);
+  assert.deepEqual(pendingHop(s), { target: "https://marketplace.butteryai.com/systems/x", blocked: true });
+  assert.equal(s.getItem(NEXT_KEY), "https://marketplace.butteryai.com/systems/x");
 });

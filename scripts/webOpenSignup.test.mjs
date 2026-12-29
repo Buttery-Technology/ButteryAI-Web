@@ -29,14 +29,26 @@ test("Google sign-in carries the Terms line and handoff", async () => {
 
 test("next is consumed before the onboarding redirect", async () => {
   const pr = await read("src/app/Helper/ProtectedRoute/ProtectedRoute.tsx");
-  assert.ok(pr.includes("peekNext") && pr.includes("takeNext"));
-  assert.ok(pr.indexOf("peekNext") < pr.indexOf("needsOnboarding"));
+  assert.ok(pr.includes("pendingHop") && pr.includes("takeNext"));
+  assert.ok(pr.indexOf("pendingHop") < pr.indexOf("needsOnboarding"));
+});
+
+test("a blocked hop shows the Terms retry instead of leaving", async () => {
+  const pr = await read("src/app/Helper/ProtectedRoute/ProtectedRoute.tsx");
+  assert.match(pr, /hop\?\.blocked/);
+  assert.match(pr, /<TermsRetry onRetry=\{retryTerms\} \/>/);
+  assert.ok(pr.indexOf("<TermsRetry") < pr.indexOf("needsOnboarding"));
+  const ctx = await read("src/UserContext.tsx");
+  assert.match(ctx, /retryTerms/);
+  const view = await read("src/app/Helper/ProtectedRoute/TermsRetry.tsx");
+  assert.match(view, /Try again/);
+  assert.match(view, /INFO_EMAIL/);
 });
 
 test("terms acceptance reads the server version", async () => {
   const ctx = await read("src/UserContext.tsx");
   assert.match(ctx, /acceptPendingTerms/);
-  assert.equal(ctx.match(/await acceptTermsIfPending\(\)/g)?.length, 2);
+  assert.equal(ctx.match(/await acceptTermsIfPending\(\)/g)?.length, 3);
   assert.doesNotMatch(ctx, /void acceptTermsIfPending/);
   assert.doesNotMatch(ctx, /20\d\d-\d\d-\d\d/);
 });
