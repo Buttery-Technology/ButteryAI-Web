@@ -36,7 +36,7 @@ test("next is consumed before the onboarding redirect", async () => {
 test("a blocked hop shows the Terms retry instead of leaving", async () => {
   const pr = await read("src/app/Helper/ProtectedRoute/ProtectedRoute.tsx");
   assert.match(pr, /hop\?\.blocked/);
-  assert.match(pr, /<TermsRetry onRetry=\{retryTerms\} \/>/);
+  assert.match(pr, /<TermsRetry onRetry=\{retryTerms\} onSignOut=\{signOut\} \/>/);
   assert.ok(pr.indexOf("<TermsRetry") < pr.indexOf("needsOnboarding"));
   const ctx = await read("src/UserContext.tsx");
   assert.match(ctx, /retryTerms/);

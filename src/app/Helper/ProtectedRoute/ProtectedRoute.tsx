@@ -7,7 +7,7 @@ import { Loading } from "../Loading";
 import TermsRetry from "./TermsRetry";
 
 const ProtectedRoute = ({ children }: { children: ReactNode }) => {
-  const { user, isUserSignedIn, isLoading, retryTerms } = useUserContext();
+  const { user, isUserSignedIn, isLoading, retryTerms, signOut } = useUserContext();
   const { pathname } = useLocation();
 
   const hop = !isLoading && isUserSignedIn ? pendingHop(window.sessionStorage, extraNextOrigins) : null;
@@ -24,7 +24,7 @@ const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   }
 
   if (hop?.blocked) {
-    return <TermsRetry onRetry={retryTerms} />;
+    return <TermsRetry onRetry={retryTerms} onSignOut={signOut} />;
   }
 
   if (!isUserSignedIn) {

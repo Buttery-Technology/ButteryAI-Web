@@ -194,3 +194,56 @@ test("signing out drops the Terms flag", async () => {
   assert.equal(sessionStorage.getItem(TERMS_PENDING_KEY), null);
   assert.deepEqual(ctx.navigations, ["/login"]);
 });
+
+const findAll = (node, match, out = []) => {
+  if (Array.isArray(node)) node.forEach((n) => findAll(n, match, out));
+  else if (node && typeof node === "object") {
+    if (match(node)) out.push(node);
+    findAll(node.props?.children, match, out);
+  }
+  return out;
+};
+const text = (node) =>
+  typeof node === "string" ? node : Array.isArray(node) ? node.map(text).join("") : node?.props ? text(node.props.children) : "";
+
+test("the Terms retry screen's Sign out runs the app's sign-out", async () => {
+  const { default: TermsRetry } = await load("src/app/Helper/ProtectedRoute/TermsRetry.tsx", {
+    "react/jsx-runtime": jsxRuntime,
+    "@common/contact": { INFO_EMAIL: "info@buttery.technology" },
+    "./TermsRetry.module.scss": { default: {} },
+  });
+  const sessionStorage = store();
+  rememberNext(sessionStorage, "https://marketplace.butteryai.com/systems/x");
+  markTermsPending(sessionStorage);
+  await handoff.acceptTermsOnGoogleReturn({ store: sessionStorage, getStatus: async () => { throw new Error("404"); }, accept: async () => false });
+
+  const calls = [];
+  const context = {
+    user: { id: "google-user" },
+    isUserSignedIn: true,
+    isLoading: false,
+    retryTerms: async () => void calls.push("retryTerms"),
+    signOut: () => void calls.push("signOut"),
+  };
+  const { default: ProtectedRoute } = await load(
+    "src/app/Helper/ProtectedRoute/ProtectedRoute.tsx",
+    {
+      react: { useEffect: () => {} },
+      "react-router-dom": { Navigate: "Navigate", useLocation: () => ({ pathname: "/dashboard" }) },
+      "react/jsx-runtime": jsxRuntime,
+      "@hooks": { useUserContext: () => context },
+      "../../../lib/nextOrigins": { extraNextOrigins: [] },
+      "../../../lib/signInHandoff": handoff,
+      "../Loading": { Loading: "Loading" },
+      "./TermsRetry": { default: TermsRetry },
+    },
+    { window: { sessionStorage } },
+  );
+
+  const screen = ProtectedRoute({ children: "app" });
+  assert.equal(screen.type, TermsRetry);
+  const buttons = findAll(screen.type(screen.props), (n) => n.type === "button");
+  assert.deepEqual(buttons.map(text), ["Try again", "Sign out"]);
+  buttons[1].props.onClick();
+  assert.deepEqual(calls, ["signOut"]);
+});
