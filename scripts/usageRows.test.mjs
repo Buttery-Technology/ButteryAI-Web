@@ -23,6 +23,9 @@ test("budget tones, labels and pool title", () => {
   });
   assert.equal(budgetView({ ...base, percentage: 0.8 }).tone, "warn");
   assert.equal(budgetView({ ...base, orgPooledPlatformUsed: 1 }).title, "Organization token pool");
+  const pooled = budgetView({ platformTokensUsed: 3_100_000, platformUsed: 40_000, orgPooledPlatformUsed: 3_100_000, platformTokensLimit: 5_000_000, percentage: 0.62 });
+  assert.equal(pooled.usedLabel, "3.1M of 5.0M used this period");
+  assert.equal(budgetView({ platformUsed: 40_000, platformTokensLimit: 5_000_000 }).usedLabel, "40.0K of 5.0M used this period");
   const over = budgetView({ ...base, percentage: 1.3 });
   assert.equal(over.tone, "over");
   assert.equal(over.fraction, 1);

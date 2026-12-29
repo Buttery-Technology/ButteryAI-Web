@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useOrganizations, useUserContext } from "@hooks";
 import { CREATE_ORGANIZATION } from "../../../api";
 import { requestOrg } from "../../../lib/orgRequest";
+import { CREATE_ORG_BILLING_HINT } from "../../../lib/teamBilling";
 import { ACCESS_HINT, canCreateOrg, createOrgBody, DEFAULT_ORG_ACCESS, ORG_ACCESS_OPTIONS } from "../../../lib/orgManage";
 import type { OrgAccess } from "../../../types/workspace";
 import styles from "./Team.module.scss";
@@ -69,6 +70,7 @@ const CreateOrganizationForm = ({ idPrefix, onCreated, onCancel }: Props) => {
         </select>
         <span className={styles.hint}>{ACCESS_HINT}</span>
       </div>
+      <p className={styles.hint}>{CREATE_ORG_BILLING_HINT}</p>
       {error && (
         <p role="alert" className={styles.error}>
           {error}

@@ -126,6 +126,7 @@ const Chat = ({ clusterID }: Props) => {
     e.preventDefault();
     if (isSending) return;
 
+    autoOpened.current = true;
     const userText = inputValue.trim();
 
     if (quitCommands.includes(userText.toLowerCase())) {
@@ -238,6 +239,7 @@ const Chat = ({ clusterID }: Props) => {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => setInputValue(e.target.value);
 
   const resetChat = () => {
+    autoOpened.current = true;
     openSequence.current++;
     setIsOpening(false);
     setOpenError(null);
@@ -261,7 +263,10 @@ const Chat = ({ clusterID }: Props) => {
         list={list}
         activeID={conversationId}
         busy={busy}
-        onOpen={(conversation: ConversationSummary) => void openConversation(conversation.id)}
+        onOpen={(conversation: ConversationSummary) => {
+          autoOpened.current = true;
+          void openConversation(conversation.id);
+        }}
         onNew={resetChat}
         onDeleted={handleDeleted}
       />

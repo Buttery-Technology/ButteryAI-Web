@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useUserContext } from "@hooks";
+import { useOrganizations, useUserContext } from "@hooks";
 import {
+  CLEAR_PRIMARY_ORG,
   CREATE_BILLING_PORTAL,
   CREATE_PLAN_CHECKOUT,
   GET_MY_SUBSCRIPTION,
@@ -15,9 +16,12 @@ import {
   BILLING_OWNER_NOTE,
   canBillTeam,
   checkoutReturnURL,
+  companyBillingOrg,
   NO_CHECKOUT_URL,
   NO_PORTAL_URL,
   periodLine,
+  PERSONAL_BILLING_MESSAGE,
+  personalPlanNote,
   subscriptionStatusNote,
   UP_TO_DATE_MESSAGE,
 } from "../../../lib/teamBilling";
@@ -29,7 +33,7 @@ import PlanCard from "./PlanCard";
 import TeamSheet from "./TeamSheet";
 import styles from "./Billing.module.scss";
 
-type Busy = "portal" | "sync" | `checkout:${string}` | null;
+type Busy = "portal" | "sync" | "personal" | `checkout:${string}` | null;
 
 const Billing = () => {
   const { user, refreshUser } = useUserContext();
@@ -38,6 +42,7 @@ const Billing = () => {
   const [busy, setBusy] = useState<Busy>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [sheet, setSheet] = useState<"setup" | "manage" | null>(null);
+  const { orgs } = useOrganizations();
 
   useEffect(() => {
     const onShow = (event: PageTransitionEvent) => {
@@ -62,6 +67,8 @@ const Billing = () => {
   const otherPlans = plans.filter((plan) => normalizeTier(plan.tier) !== currentTier);
   const statusNote = subscriptionStatusNote(subscription?.status);
   const renewal = currentTier === "free" ? null : periodLine(subscription, formatDate);
+  const companyOrg = companyBillingOrg(user?.primaryOrganizationID, orgs);
+  const proBlocked = !!companyOrg && !teamLocked && otherPlans.some((plan) => planCTA(plan, currentTier, canBill).action === "checkout");
 
   const refreshAll = async () => {
     await Promise.all([subQuery.refetch(), plansQuery.refetch(), refreshUser()]);
@@ -110,6 +117,15 @@ const Billing = () => {
     const result = await requestOrg<MySubscription>(SYNC_SUBSCRIPTION());
     await refreshAll();
     setNotice(result.ok ? { tone: "ok", text: UP_TO_DATE_MESSAGE } : { tone: "error", text: result.message });
+    setBusy(null);
+  };
+
+  const switchToPersonal = async () => {
+    setNotice(null);
+    setBusy("personal");
+    const result = await requestOrg(CLEAR_PRIMARY_ORG());
+    if (result.ok) await refreshAll();
+    setNotice(result.ok ? { tone: "ok", text: PERSONAL_BILLING_MESSAGE } : { tone: "error", text: result.message });
     setBusy(null);
   };
 
@@ -209,6 +225,15 @@ const Billing = () => {
             <div className={team.formActions}>
               <button type="button" className={team.ghostButton} disabled={busy !== null} onClick={() => setSheet("setup")}>
                 Set up Team…
+              </button>
+            </div>
+          )}
+
+          {proBlocked && companyOrg && (
+            <div className={team.warning}>
+              <p>{personalPlanNote(companyOrg.name)}</p>
+              <button type="button" className={team.ghostButton} disabled={busy !== null} onClick={() => void switchToPersonal()}>
+                {busy === "personal" ? "Switching…" : "Switch to personal billing"}
               </button>
             </div>
           )}
