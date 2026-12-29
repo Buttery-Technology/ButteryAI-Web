@@ -85,7 +85,10 @@ export const TeamInvitationsProvider = ({ children }: { children: ReactNode }) =
       try {
         const result = await requestOrg(ACCEPT_TEAM_INVITATION(invitation.id));
         if (!result.ok) {
-          if (!isUnknownOutcome(result)) return { kind: "failed", message: inviteFailureMessage("accept", result) };
+          if (!isUnknownOutcome(result)) {
+            if (result.kind === "not-found" || result.kind === "conflict") void load();
+            return { kind: "failed", message: inviteFailureMessage("accept", result) };
+          }
           const items = await load();
           const next = await refetchOrgs();
           const verdict = reconcileAccept(

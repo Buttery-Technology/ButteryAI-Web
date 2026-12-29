@@ -119,7 +119,7 @@ const Cluster = ({ summaryCards, nodes, isLoading, clusterConnectionInfo, cluste
 
   return (
     <section className={styles.root}>
-      <SummaryCards cards={cards} isLoading={isLoading} />
+      <SummaryCards cards={cards} isLoading={isLoading} sheetActions={{ createNode: () => setShowCreatePopup(true) }} />
 
       <div className={styles.cluster} ref={clusterRef}>
         <div className={styles.clusterInner}>

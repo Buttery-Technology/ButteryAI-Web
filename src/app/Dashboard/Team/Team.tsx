@@ -36,9 +36,14 @@ const Team = () => {
   const tab = visibleTabs.find((t) => t === requested) ?? "members";
 
   const update = (changes: Record<string, string>) => {
-    const next = new URLSearchParams(params);
-    for (const [key, value] of Object.entries(changes)) next.set(key, value);
-    setParams(next, { replace: true });
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(changes)) next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const ctx: TeamContext | null =

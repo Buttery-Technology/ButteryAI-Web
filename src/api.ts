@@ -117,28 +117,12 @@ export const GET_NODES = () => ({
   },
 });
 
-export const GET_NODE = (nodeId: string) => ({
-  url: BUTTERY_API_URL + `/nodes/${nodeId}`,
-  options: {
-    method: "GET",
-    ...cookieOptions,
-  },
-});
-
 export const CREATE_NODE = (name: string, clusterID: string, access?: string) => ({
   url: BUTTERY_API_URL + "/nodes",
   options: {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, clusterID, access }),
-    ...cookieOptions,
-  },
-});
-
-export const GET_NODE_HISTORY = (nodeId: string) => ({
-  url: BUTTERY_API_URL + `/nodes/${nodeId}/history`,
-  options: {
-    method: "GET",
     ...cookieOptions,
   },
 });
