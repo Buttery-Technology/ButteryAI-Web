@@ -4,6 +4,7 @@ import { useCardActivation } from "../../../common/SummaryCards/useCardActivatio
 import { clickableCardProps } from "../../../lib/summaryCardAction";
 import { useUserContext } from "@hooks";
 import type { SummaryCard, Extension, ExtensionTemplate } from "../../../types/api";
+import AccountSection from "./AccountSection";
 import { ExtensionLogo } from "./ExtensionLogo";
 import { SetUpExtension } from "./SetUpExtension";
 import { SetUpExtensionForm } from "./SetUpExtensionForm";
@@ -49,6 +50,8 @@ const Settings = ({ valueCards, trustCards, extensions, extensionTemplates, isLo
 
   return (
   <section className={styles.root}>
+    <AccountSection />
+
     <div className={styles.section}>
       <div className={styles.sectionHeader}><strong>Knowledge Engine</strong></div>
       <p>{valueSummary?.metric != null ? `${valueSummary.title} Value Score` : "No values, knowledge, or experience learned yet."}</p>
