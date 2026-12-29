@@ -6,7 +6,7 @@ import ts from "typescript";
 const { outputText } = ts.transpileModule(await readFile(new URL("../src/lib/nodeRoute.ts", import.meta.url), "utf8"), {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
 });
-const { createdNodeID, isNodeID, nodeLoadFailure, nodePath, parseNodeRoute, sameNodeID } = await import(
+const { clusterForNode, createdNodeID, isNodeID, nodeFailureDisplay, nodeInlineFailure, nodeLoadFailure, nodePath, parseNodeRoute, sameNodeID } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
@@ -97,5 +97,43 @@ test("nodeLoadFailure maps failure kinds to panel copy", () => {
       body: "Something went wrong. Try again.",
       canRetry: true,
     });
+  }
+});
+
+test("nodeFailureDisplay keeps a loaded node on screen for retryable and owner-only failures", () => {
+  assert.equal(nodeFailureDisplay(null, true), null);
+  assert.equal(nodeFailureDisplay(undefined, false), null);
+  assert.equal(nodeFailureDisplay("network", false), "page");
+  assert.equal(nodeFailureDisplay("network", true), "inline");
+  assert.equal(nodeFailureDisplay("server", true), "inline");
+  assert.equal(nodeFailureDisplay("forbidden", true), "inline");
+  assert.equal(nodeFailureDisplay("forbidden", false), "page");
+  for (const kind of ["not-found", "invalid", "unauthenticated"]) {
+    assert.equal(nodeFailureDisplay(kind, true), "page", kind);
+    assert.equal(nodeFailureDisplay(kind, false), "page", kind);
+  }
+});
+
+test("nodeInlineFailure explains owner-only details and reuses the rest", () => {
+  assert.deepEqual(nodeInlineFailure("forbidden"), { title: "Only the owner sees this node's details", body: "Its scores, cards and settings are visible to the node's owner.", canRetry: false });
+  assert.deepEqual(nodeInlineFailure("network"), nodeLoadFailure("network"));
+  assert.deepEqual(nodeInlineFailure("server"), nodeLoadFailure("server"));
+});
+
+test("clusterForNode finds the Workspace that holds the node", () => {
+  const OTHER = "9A1B2C3D-0000-4000-8000-000000000001";
+  const info = { ipAddress: "10.0.0.2", port: 443 };
+  const body = {
+    clusters: [
+      { clusterID: "default", nodes: [{ id: OTHER }], connectionInfo: { ipAddress: "10.0.0.1", port: 443 } },
+      { clusterID: "second", nodes: [{ id: U.toLowerCase() }], connectionInfo: info },
+    ],
+    total: 2,
+  };
+  assert.deepEqual(clusterForNode(body, U), { clusterID: "second", connectionInfo: info });
+  assert.deepEqual(clusterForNode({ clusters: [{ clusterID: "bare", nodes: [{ id: U }] }] }, U), { clusterID: "bare" });
+  assert.equal(clusterForNode(body, "7C9E6679-7425-40DE-944B-000000000000"), null);
+  for (const bad of [null, undefined, "x", {}, { clusters: "x" }, { clusters: [null, 1, { clusterID: 2, nodes: [{ id: U }] }, { clusterID: "n", nodes: "x" }, { clusterID: "z", nodes: [null] }] }]) {
+    assert.equal(clusterForNode(bad, U), null);
   }
 });

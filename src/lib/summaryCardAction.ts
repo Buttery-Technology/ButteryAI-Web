@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from "react";
 import { isNodeID, nodePath } from "./nodeRoute";
 import { onboardingCardPath } from "./workspaceSetup";
 
@@ -38,4 +39,18 @@ export function summaryCardAction(
     default:
       return null;
   }
+}
+
+export function clickableCardProps(activate: (() => void) | null) {
+  if (!activate) return {};
+  return {
+    role: "button" as const,
+    tabIndex: 0,
+    onClick: () => activate(),
+    onKeyDown: (event: Pick<KeyboardEvent, "key" | "preventDefault">) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      activate();
+    },
+  };
 }
