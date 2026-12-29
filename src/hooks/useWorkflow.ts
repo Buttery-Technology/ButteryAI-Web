@@ -6,13 +6,10 @@ import {
   UPDATE_WORKFLOW_STEP,
   DELETE_WORKFLOW_STEP,
   UPDATE_WORKFLOW,
-  EXECUTE_WORKFLOW,
-  GET_WORKFLOW_EXECUTIONS,
 } from "../api";
 import type {
   WorkflowResponse,
   WorkflowStepResponse,
-  WorkflowExecutionResponse,
   CreateStepRequest,
   UpdateStepRequest,
   UpdateWorkflowRequest,
@@ -21,7 +18,6 @@ import type {
 export function useWorkflow(workflowID: string | undefined) {
   const [workflow, setWorkflow] = useState<WorkflowResponse | null>(null);
   const [steps, setSteps] = useState<WorkflowStepResponse[]>([]);
-  const [executions, setExecutions] = useState<WorkflowExecutionResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -124,36 +120,9 @@ export function useWorkflow(workflowID: string | undefined) {
     }
   }, [workflowID, fetchSteps]);
 
-  const executeWorkflow = useCallback(async () => {
-    if (!workflowID) return false;
-    try {
-      const { url, options } = EXECUTE_WORKFLOW(workflowID);
-      const res = await fetch(url, options);
-      if (!res.ok) throw new Error("Failed to execute workflow");
-      return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to execute workflow");
-      return false;
-    }
-  }, [workflowID]);
-
-  const fetchExecutions = useCallback(async () => {
-    if (!workflowID) return;
-    try {
-      const { url, options } = GET_WORKFLOW_EXECUTIONS(workflowID);
-      const res = await fetch(url, options);
-      if (!res.ok) throw new Error("Failed to fetch executions");
-      const data = await res.json();
-      setExecutions(data.executions ?? []);
-    } catch {
-      // non-blocking
-    }
-  }, [workflowID]);
-
   return {
     workflow,
     steps,
-    executions,
     isLoading,
     error,
     refetch,
@@ -161,7 +130,5 @@ export function useWorkflow(workflowID: string | undefined) {
     addStep,
     updateStep,
     deleteStep,
-    executeWorkflow,
-    fetchExecutions,
   };
 }

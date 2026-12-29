@@ -12,6 +12,7 @@ import UsageIcon from "@assets/icons/metrics.svg?react";
 import IntelligenceIcon from "@assets/icons/intelligence.svg?react";
 import { planLabel } from "../../../lib/plan";
 import type { DashboardTab } from "../../../types/api";
+import { useTeamInvitations } from "../Team/TeamInvitationsContext";
 import styles from "./Menu.module.scss";
 
 const iconMap: Record<string, React.FC<React.SVGProps<SVGSVGElement>>> = {
@@ -61,6 +62,7 @@ export const Menu = ({ tabs }: Props) => {
   const teamTab: DashboardTab = { id: "team", label: "Team", icon: "team", route: "/dashboard/team", order: 7 };
   const usageTab: DashboardTab = { id: "usage", label: "Usage", icon: "usage", route: "/dashboard/usage", order: 8 };
   const { orgs } = useOrganizations();
+  const { invitations } = useTeamInvitations();
   const requestedPlan = useRef(false);
   useEffect(() => {
     if (user && !user.subscription && !requestedPlan.current) {
@@ -69,7 +71,7 @@ export const Menu = ({ tabs }: Props) => {
     }
   }, [user, refreshUser]);
   const serverTabs = (tabs && tabs.length > 0 ? tabs : defaultTabs).filter((t) => iconMap[t.icon]);
-  const baseTabs = orgs.length > 0 && !serverTabs.find((t) => t.id === "team") ? [...serverTabs, teamTab] : serverTabs;
+  const baseTabs = (orgs.length > 0 || invitations.length > 0) && !serverTabs.find((t) => t.id === "team") ? [...serverTabs, teamTab] : serverTabs;
   const withWorkflows = baseTabs.find((t) => t.id === "workflows")
     ? baseTabs
     : [...baseTabs, workflowTab];

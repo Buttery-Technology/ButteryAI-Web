@@ -482,34 +482,6 @@ function CanvasInner({ steps, addStep, updateStep, deleteStep, isLoading }: Prop
     [steps, updateStep]
   );
 
-  const onDrop = useCallback(
-    async (event: React.DragEvent) => {
-      event.preventDefault();
-      const stepType = event.dataTransfer.getData("application/workflow-step-type") as WorkflowStepType;
-      if (!stepType) return;
-
-      if (stepType === "nodeSelection") {
-        setShowNodePicker({ x: event.clientX, y: event.clientY });
-        return;
-      }
-
-      const meta = nodeRegistry[stepType];
-      const maxOrder = steps.reduce((max, s) => Math.max(max, s.order), 0);
-
-      await addStep({
-        name: meta?.label ?? stepType,
-        stepType,
-        order: maxOrder + 1,
-      });
-    },
-    [steps, addStep]
-  );
-
-  const onDragOver = useCallback((event: React.DragEvent) => {
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "move";
-  }, []);
-
   const onNodeDragStop = useCallback(
     (_event: React.MouseEvent, node: { id: string; position: { x: number; y: number } }) => {
       // Store locally first so layout recalculations don't snap back
@@ -564,8 +536,6 @@ function CanvasInner({ steps, addStep, updateStep, deleteStep, isLoading }: Prop
         onNodeClick={onNodeClick}
         onNodeDoubleClick={openStepPanel}
         onNodeContextMenu={openStepPanel}
-        onDrop={onDrop}
-        onDragOver={onDragOver}
         onNodeDragStop={onNodeDragStop}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}

@@ -249,7 +249,7 @@ const MembersTab = ({ ctx, roles, invites }: Props) => {
               </select>
             </div>
           </div>
-          <p className={styles.hint}>The person accepts it in the ButteryAI app when they sign in with this email.</p>
+          <p className={styles.hint}>The person accepts it from the Team page on the dashboard or in the ButteryAI app when they sign in with this email.</p>
           <button type="submit" className={styles.primaryButton} disabled={adding || invites.isLoading || !email.trim()}>
             {adding ? "Working" : "Create invitation"}
           </button>

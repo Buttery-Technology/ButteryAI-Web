@@ -5,6 +5,7 @@ import AccessTab from "./AccessTab";
 import InvitationsTab from "./InvitationsTab";
 import MembersTab from "./MembersTab";
 import RolesTab from "./RolesTab";
+import TeamInvitationsSection from "./TeamInvitationsSection";
 import type { TeamContext, TeamTabID } from "./types";
 import styles from "./Team.module.scss";
 
@@ -82,6 +83,8 @@ const Team = () => {
       </div>
 
       {orgsError && <p className={styles.error}>{orgsError}</p>}
+
+      <TeamInvitationsSection hasTeam={orgs.length > 0} onJoined={(organizationID) => update({ org: organizationID })} />
 
       {orgsLoading ? (
         <p className={styles.emptyState}>Loading your teams</p>
