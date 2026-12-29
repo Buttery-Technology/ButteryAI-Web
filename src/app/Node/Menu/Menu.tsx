@@ -5,6 +5,7 @@ import ArrowLeft from "@assets/icons/arrow-left.svg?react";
 import House from "@assets/icons/house.svg?react";
 import Settings from "@assets/icons/settings.svg?react";
 import { nodePath } from "../../../lib/nodeRoute";
+import { planLabel } from "../../../lib/plan";
 import type { NodeResponse } from "../../../types/api";
 import styles from "./Menu.module.scss";
 
@@ -37,7 +38,7 @@ export const Menu = ({ node, isLoading, nodeId }: Props) => {
       </h1>
       <div className={styles.wrapper}>
         <p className={node?.isOnline ? styles.statusOnline : styles.statusOffline}>{node?.isOnline ? "Online" : "Offline"}</p>
-        <p className={styles.plan}>{user?.plan ?? "\u2014"}</p>
+        <p className={styles.plan}>{planLabel(user)}</p>
       </div>
       <ul className={styles.tabList}>
         <li>

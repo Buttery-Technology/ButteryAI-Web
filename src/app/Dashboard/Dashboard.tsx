@@ -9,6 +9,7 @@ import { Workflows } from "./Workflows";
 import { Skills } from "./Skills";
 import { Team } from "./Team";
 import { Usage } from "./Usage";
+import { Intelligence } from "./Intelligence";
 // import { Training } from "./Training";
 
 const Dashboard = () => {
@@ -30,6 +31,7 @@ const Dashboard = () => {
       <Routes>
         <Route path="/" element={<Cluster summaryCards={dashboard.summaryCards} nodes={dashboard.nodes} isLoading={dashboard.isLoading} clusterConnectionInfo={clusterConnectionInfo} clusterID={clusterID} />} />
         <Route path="chat" element={<Chat clusterID={clusterID} />} />
+        <Route path="intelligence" element={<Intelligence summaryCards={dashboard.summaryCards} isLoading={dashboard.isLoading} />} />
         <Route path="workflows" element={<Workflows />} />
         <Route path="skills" element={<Skills />} />
         <Route path="team" element={<Team />} />

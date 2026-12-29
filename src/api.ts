@@ -206,6 +206,14 @@ export const UNLINK_NODE_KNOWLEDGE = (nodeId: string, knowledgeId: string) => ({
   },
 });
 
+export const GET_KNOWLEDGE = (limit = 1) => ({
+  url: BUTTERY_API_URL + `/knowledge?limit=${limit}`,
+  options: {
+    method: "GET" as const,
+    ...cookieOptions,
+  },
+});
+
 // Conversations
 export const GET_CONVERSATIONS = (nodeID?: string) => ({
   url: BUTTERY_API_URL + "/conversations" + (nodeID ? `?nodeID=${nodeID}` : ""),
