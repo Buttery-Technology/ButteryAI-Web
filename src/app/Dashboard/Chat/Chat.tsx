@@ -39,6 +39,17 @@ const Chat = ({ clusterID }: Props) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const openSequence = useRef(0);
   const autoOpened = useRef(false);
+  const rootRef = useRef<HTMLElement | null>(null);
+  const composerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const composer = composerRef.current;
+    if (!root || !composer) return;
+    const observer = new ResizeObserver(() => root.style.setProperty("--composer-height", `${composer.offsetHeight}px`));
+    observer.observe(composer);
+    return () => observer.disconnect();
+  }, [chatEnded]);
   const list = useConversationList();
   const { refresh: refreshList } = list;
 
@@ -254,7 +265,7 @@ const Chat = ({ clusterID }: Props) => {
         onNew={resetChat}
         onDeleted={handleDeleted}
       />
-      <section className={styles.root}>
+      <section ref={rootRef} className={styles.root}>
         {isOpening && <p className={styles.status} role="status">Loading conversation…</p>}
         {openError && <p className={styles.openError} role="alert">{openError}</p>}
         {chatEnded ? (
@@ -265,7 +276,7 @@ const Chat = ({ clusterID }: Props) => {
         ) : (
           <>
             <Messages messages={messages} isThinking={isThinking} conversationId={conversationId} />
-            <div className={styles.formWrapper}>
+            <div ref={composerRef} className={styles.formWrapper}>
               <Form inputValue={inputValue} handleSubmit={handleSubmit} handleChange={handleChange} inputRef={inputRef} disabled={isSending} />
             </div>
           </>
