@@ -1,6 +1,11 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { CREATE_CONVERSATION, CREATE_MESSAGE, GET_CONVERSATIONS, GET_MESSAGES } from "../../../api";
+import { CREATE_CONVERSATION, CREATE_MESSAGE, GET_MESSAGES } from "../../../api";
 import { useClusterConnection } from "@hooks";
+import { useConversationList } from "../../../hooks/useConversationList";
+import { chatEntryFromMessage, MESSAGE_PAGE_SIZE, messagesPageURL } from "../../../lib/chatList";
+import { requestOrg } from "../../../lib/orgRequest";
+import type { ConversationSummary, MessageListResponse } from "../../../types/api";
+import { ConversationList } from "./ConversationList";
 import { History } from "./History";
 import { ResetButton } from "./ResetButton";
 import { Messages } from "./Messages";
@@ -14,6 +19,8 @@ const ERROR_MESSAGE = "Sorry, I'm having trouble right now.";
 export type Message = {
   sender: string;
   text: string;
+  id?: string;
+  queryID?: string;
 };
 
 interface Props {
@@ -27,7 +34,24 @@ const Chat = ({ clusterID }: Props) => {
   const [isSending, setIsSending] = useState(false);
   const [chatEnded, setChatEnded] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [isOpening, setIsOpening] = useState(false);
+  const [openError, setOpenError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const openSequence = useRef(0);
+  const autoOpened = useRef(false);
+  const rootRef = useRef<HTMLElement | null>(null);
+  const composerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const composer = composerRef.current;
+    if (!root || !composer) return;
+    const observer = new ResizeObserver(() => root.style.setProperty("--composer-height", `${composer.offsetHeight}px`));
+    observer.observe(composer);
+    return () => observer.disconnect();
+  }, [chatEnded]);
+  const list = useConversationList();
+  const { refresh: refreshList } = list;
 
   // Direct cluster connection via ConnectRPC
   const { sendQuery, isConnected: clusterConnected } = useClusterConnection(clusterID);
@@ -60,43 +84,43 @@ const Chat = ({ clusterID }: Props) => {
     }
   }, []);
 
-  // Load existing cluster conversation on mount
-  useEffect(() => {
-    (async () => {
-      try {
-        const { url, options } = GET_CONVERSATIONS();
-        const res = await fetch(url, options);
-        if (!res.ok) return;
-
-        const data = await res.json();
-        const conversations = (data.conversations ?? []).filter(
-          (c: { type?: string }) => c.type === "cluster",
-        );
-        if (conversations.length > 0) {
-          const latest = conversations[0];
-          setConversationId(latest.id);
-
-          // Load existing messages
-          const msgReq = GET_MESSAGES(latest.id);
-          const msgRes = await fetch(msgReq.url, msgReq.options);
-          if (msgRes.ok) {
-            const msgData = await msgRes.json();
-            const loaded = (msgData.messages ?? []).map(
-              (m: { content: string; authorType: string }) => ({
-                sender: m.authorType === "user" ? "user" : "ai",
-                text: m.content,
-              }),
-            );
-            if (loaded.length > 0) {
-              setMessages(loaded);
-            }
-          }
-        }
-      } catch {
-        // Non-blocking — chat works without conversation history
+  const openConversation = useCallback(async (id: string, options: { keepOnError?: boolean } = {}) => {
+    const sequence = ++openSequence.current;
+    setIsOpening(true);
+    setOpenError(null);
+    const entries: Message[] = [];
+    let offset = 0;
+    for (;;) {
+      const request = GET_MESSAGES(id);
+      const result = await requestOrg<MessageListResponse>(
+        { url: messagesPageURL(request.url, offset), options: request.options },
+        { fallback: "Couldn't load this conversation." },
+      );
+      if (sequence !== openSequence.current) return;
+      if (!result.ok) {
+        setIsOpening(false);
+        if (!options.keepOnError) setOpenError(result.message);
+        return;
       }
-    })();
+      const page = result.data?.messages ?? [];
+      entries.push(...page.map(chatEntryFromMessage));
+      offset += page.length;
+      if (page.length < MESSAGE_PAGE_SIZE || offset >= (result.data?.total ?? 0)) break;
+    }
+    setMessages(entries);
+    setConversationId(id);
+    setInputValue("");
+    setIsThinking(false);
+    setChatEnded(false);
+    setIsOpening(false);
   }, []);
+
+  useEffect(() => {
+    if (autoOpened.current || !list.loaded) return;
+    autoOpened.current = true;
+    const latest = list.conversations.find((c) => c.type === "cluster" && c.sealed !== "unreadable");
+    if (latest) void openConversation(latest.id, { keepOnError: true });
+  }, [list.loaded, list.conversations, openConversation]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -118,6 +142,8 @@ const Chat = ({ clusterID }: Props) => {
 
     // Lock form to prevent concurrent submissions
     setIsSending(true);
+    openSequence.current++;
+    setIsOpening(false);
 
     // Add user's message to chat and reset value
     setMessages((prev) => [...prev, { sender: "user", text: userText }]);
@@ -151,7 +177,7 @@ const Chat = ({ clusterID }: Props) => {
           // Persist the messages to the conversation API in the background
           const convId = await ensureConversation();
           if (convId) {
-            for (const { content, authorType } of saved) saveMessage(convId, content, authorType);
+            void Promise.all(saved.map(({ content, authorType }) => saveMessage(convId, content, authorType))).then(refreshList);
           }
 
           setIsSending(false);
@@ -173,6 +199,7 @@ const Chat = ({ clusterID }: Props) => {
       const convId = await ensureConversation();
       if (convId) {
         await saveMessage(convId, userText, "user");
+        void refreshList();
       }
     } catch (error) {
       console.error("Error communicating with backend:", error);
@@ -211,6 +238,9 @@ const Chat = ({ clusterID }: Props) => {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => setInputValue(e.target.value);
 
   const resetChat = () => {
+    openSequence.current++;
+    setIsOpening(false);
+    setOpenError(null);
     setMessages([]);
     setInputValue("");
     setIsThinking(false);
@@ -219,22 +249,40 @@ const Chat = ({ clusterID }: Props) => {
     setConversationId(null);
   };
 
+  const busy = isSending || isThinking;
+
+  const handleDeleted = (id: string) => {
+    if (id === conversationId) resetChat();
+  };
+
   return (
-    <section className={styles.root}>
-      {chatEnded ? (
-        <>
-          <History messages={messages} />
-          <ResetButton resetChat={resetChat} />
-        </>
-      ) : (
-        <>
-          <Messages messages={messages} isThinking={isThinking} />
-          <div className={styles.formWrapper}>
-            <Form inputValue={inputValue} handleSubmit={handleSubmit} handleChange={handleChange} inputRef={inputRef} disabled={isSending} />
-          </div>
-        </>
-      )}
-    </section>
+    <div className={styles.layout}>
+      <ConversationList
+        list={list}
+        activeID={conversationId}
+        busy={busy}
+        onOpen={(conversation: ConversationSummary) => void openConversation(conversation.id)}
+        onNew={resetChat}
+        onDeleted={handleDeleted}
+      />
+      <section ref={rootRef} className={styles.root}>
+        {isOpening && <p className={styles.status} role="status">Loading conversation…</p>}
+        {openError && <p className={styles.openError} role="alert">{openError}</p>}
+        {chatEnded ? (
+          <>
+            <History messages={messages} />
+            <ResetButton resetChat={resetChat} />
+          </>
+        ) : (
+          <>
+            <Messages messages={messages} isThinking={isThinking} conversationId={conversationId} />
+            <div ref={composerRef} className={styles.formWrapper}>
+              <Form inputValue={inputValue} handleSubmit={handleSubmit} handleChange={handleChange} inputRef={inputRef} disabled={isSending} />
+            </div>
+          </>
+        )}
+      </section>
+    </div>
   );
 };
 

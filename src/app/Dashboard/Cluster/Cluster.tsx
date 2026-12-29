@@ -7,6 +7,7 @@ import CreateNodePopup from "./CreateNodePopup";
 import styles from "./Cluster.module.scss";
 
 interface Props {
+  hideSummary?: boolean;
   summaryCards: SummaryCard[];
   nodes: NodeResponse[];
   isLoading: boolean;
@@ -99,7 +100,7 @@ function distributeNodes(nodes: NodeResponse[]) {
   };
 }
 
-const Cluster = ({ summaryCards, nodes, isLoading, clusterConnectionInfo, clusterID }: Props) => {
+const Cluster = ({ summaryCards, nodes, isLoading, clusterConnectionInfo, clusterID, hideSummary }: Props) => {
   const cards = summaryCards.length > 0 ? summaryCards : FALLBACK_CARDS;
   const displayNodes = nodes;
   const [showCreatePopup, setShowCreatePopup] = useState(false);
@@ -119,7 +120,7 @@ const Cluster = ({ summaryCards, nodes, isLoading, clusterConnectionInfo, cluste
 
   return (
     <section className={styles.root}>
-      <SummaryCards cards={cards} isLoading={isLoading} sheetActions={{ createNode: () => setShowCreatePopup(true) }} />
+      {!hideSummary && <SummaryCards cards={cards} isLoading={isLoading} sheetActions={{ createNode: () => setShowCreatePopup(true) }} />}
 
       <div className={styles.cluster} ref={clusterRef}>
         <div className={styles.clusterInner}>
@@ -176,7 +177,7 @@ const Cluster = ({ summaryCards, nodes, isLoading, clusterConnectionInfo, cluste
         </div>
       </div>
 
-      <CreateNodePopup isOpen={showCreatePopup} onClose={() => setShowCreatePopup(false)} />
+      <CreateNodePopup isOpen={showCreatePopup} onClose={() => setShowCreatePopup(false)} clusterID={clusterID} />
     </section>
   );
 };

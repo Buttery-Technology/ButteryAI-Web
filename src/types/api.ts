@@ -249,9 +249,13 @@ export interface ConversationSummary {
   title: string;
   type: ConversationType;
   nodeID?: string;
+  clusterID?: string;
   createdAt?: string;
   updatedAt?: string;
   messageCount: number;
+  lastMessageAt?: string;
+  sealed?: "unreadable";
+  preview?: { text: string; authorType: MessageAuthorType };
 }
 
 export interface ConversationListResponse {
@@ -267,6 +271,7 @@ export interface MessageSummary {
   authorType: MessageAuthorType;
   authorID: string;
   createdAt?: string;
+  metadata?: Record<string, unknown>;
 }
 
 export interface MessageListResponse {

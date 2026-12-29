@@ -14,6 +14,10 @@ type ButteryUser = {
   profileImageURL?: string;
   hasCluster?: boolean;
   clusterID?: string;
+  createdAt?: string;
+  primaryOrganizationID?: string;
+  orgPermissions?: string[];
+  orgRole?: string;
 };
 
 type TUserContext = {

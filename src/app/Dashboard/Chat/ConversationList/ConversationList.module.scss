@@ -1,0 +1,294 @@
+.root {
+  min-width: 0;
+}
+
+.toggle {
+  display: none;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background-color: #f7f7f7;
+  color: #272d31;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+
+  &::after {
+    content: "▾";
+    float: right;
+  }
+
+  &[aria-expanded="true"]::after {
+    content: "▴";
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.newButton {
+  padding: 10px 16px;
+  border-radius: 99px;
+  background-color: #288ed2;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background-color: #1f72ab;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.search {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #e6ecf1;
+  border-radius: 99px;
+  background-color: #f7f7f7;
+  font: inherit;
+  font-size: 14px;
+  color: #272d31;
+
+  &:focus {
+    outline: 2px solid #288ed2;
+    outline-offset: 0;
+  }
+}
+
+.note {
+  font-size: 13px;
+  color: #637684;
+  line-height: 1.5;
+}
+
+.errorBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 13px;
+  color: #d94040;
+}
+
+.errorText {
+  font-size: 13px;
+  color: #d94040;
+  line-height: 1.4;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  border-radius: 12px;
+  padding: 4px;
+
+  &:hover {
+    background-color: #f7f7f7;
+  }
+}
+
+.active {
+  background-color: #eaf4fb;
+
+  &:hover {
+    background-color: #eaf4fb;
+  }
+}
+
+.open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  border-radius: 8px;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #288ed2;
+    outline-offset: 1px;
+  }
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #272d31;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview {
+  font-size: 13px;
+  color: #637684;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  font-size: 12px;
+  color: #8d8d8d;
+}
+
+.rowActions {
+  display: flex;
+  gap: 12px;
+  padding: 0 8px 4px;
+}
+
+.linkButton {
+  font-size: 12px;
+  color: #288ed2;
+  padding: 2px 0;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #288ed2;
+    outline-offset: 1px;
+  }
+}
+
+.dangerText {
+  color: #d94040;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+
+.editorTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #272d31;
+}
+
+.editorText {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #576773;
+}
+
+.editorField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #576773;
+
+  input {
+    padding: 8px 10px;
+    border: 1px solid #d5dde3;
+    border-radius: 8px;
+    background-color: #fff;
+    font: inherit;
+    font-size: 14px;
+    color: #272d31;
+
+    &:focus {
+      outline: 2px solid #288ed2;
+      outline-offset: 0;
+    }
+  }
+}
+
+.editorActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ghost,
+.primary,
+.danger {
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.ghost {
+  background-color: #ededed;
+  color: #576773;
+}
+
+.primary {
+  background-color: #288ed2;
+  color: #fff;
+}
+
+.danger {
+  background-color: #d94040;
+  color: #fff;
+}
+
+.loadMore {
+  padding: 8px 16px;
+  border-radius: 99px;
+  background-color: #f7f7f7;
+  font-size: 13px;
+  font-weight: 600;
+  color: #272d31;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 800px) {
+  .toggle {
+    display: block;
+  }
+
+  .panel {
+    display: none;
+    position: static;
+    max-height: 60vh;
+    margin-top: 8px;
+  }
+
+  .panelOpen {
+    display: flex;
+  }
+}

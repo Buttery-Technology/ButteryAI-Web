@@ -50,6 +50,11 @@
 
 .plan {
   color: #288ed2;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 
   &::before {
     background-image: url("../../../assets/icons/hexagon.svg");
@@ -122,5 +127,73 @@
   .tabList {
     padding: 10px 14px;
     gap: 12px;
+  }
+}
+
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #272d31;
+
+  &::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background: url("../../../assets/icons/cluster.svg") no-repeat center / contain;
+  }
+
+  select {
+    font: inherit;
+    color: inherit;
+    border: 1px solid #d5dde3;
+    border-radius: 8px;
+    padding: 2px 8px;
+    background-color: #fff;
+    max-width: 220px;
+    cursor: pointer;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  max-width: 900px;
+  margin: -16px auto 24px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background-color: #fdf3e7;
+  color: #272d31;
+  font-size: 13px;
+
+  button {
+    font: inherit;
+    color: #288ed2;
+    font-weight: 600;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
