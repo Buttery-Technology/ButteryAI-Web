@@ -1,6 +1,7 @@
 import { memberUpdateBody } from "./lib/teamAccess";
 import type { TopUpPack } from "./types/usage";
 import type { AnswerFeedbackBody } from "./types/governance";
+import type { CloudManifest, CloudQuery } from "./lib/cloud";
 import type { KnowledgeCreateBody, KnowledgeReviewDecisionBody, KnowledgeUpdateBody } from "./types/knowledge";
 import type { ClusterAccess, ClusterRole, OrgAccess } from "./types/workspace";
 
@@ -867,4 +868,37 @@ export const DELETE_ORGANIZATION = (orgID: string) => ({ url: orgPath(orgID), op
 export const TRANSFER_ORGANIZATION = (orgID: string, newOwnerID: string) => ({
   url: `${orgPath(orgID)}/transfer`,
   options: withJSON("POST", { newOwnerID }),
+});
+
+// Buttery Cloud (owner-only; the query streams NDJSON only for an exact Accept match)
+const cloudPath = (clusterID: string) => api(`/cloud/clusters/${seg(clusterID)}`);
+const cloudDeploymentPath = (clusterID: string, deploymentID: string) => `${cloudPath(clusterID)}/deployments/${seg(deploymentID)}`;
+
+export const GET_CLOUD = (clusterID: string) => ({ url: cloudPath(clusterID), options: getOptions });
+
+export const CREATE_CLOUD_DEPLOYMENT = (clusterID: string, manifest: CloudManifest) => ({
+  url: `${cloudPath(clusterID)}/deployments`,
+  options: withJSON("POST", manifest),
+});
+
+export const STOP_CLOUD_DEPLOYMENT = (clusterID: string, deploymentID: string) => ({
+  url: cloudDeploymentPath(clusterID, deploymentID),
+  options: withJSON("DELETE"),
+});
+
+export const ISSUE_CLOUD_KEY = (clusterID: string, deploymentID: string) => ({
+  url: `${cloudDeploymentPath(clusterID, deploymentID)}/key`,
+  options: withJSON("POST", {}),
+});
+
+export const REVOKE_CLOUD_KEY = (clusterID: string, deploymentID: string) => ({
+  url: `${cloudDeploymentPath(clusterID, deploymentID)}/key`,
+  options: withJSON("DELETE"),
+});
+
+export const cloudQueryURL = (clusterID: string, deploymentID: string) => `${cloudDeploymentPath(clusterID, deploymentID)}/query`;
+
+export const QUERY_CLOUD = (clusterID: string, deploymentID: string, body: CloudQuery) => ({
+  url: cloudQueryURL(clusterID, deploymentID),
+  options: { ...withJSON("POST", body), headers: { ...jsonHeaders, Accept: "application/x-ndjson" } },
 });

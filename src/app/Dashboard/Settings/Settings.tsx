@@ -3,6 +3,10 @@ import { Link } from "react-router-dom";
 import { useCardActivation } from "../../../common/SummaryCards/useCardActivation";
 import { clickableCardProps } from "../../../lib/summaryCardAction";
 import { useUserContext } from "@hooks";
+import { GET_CLOUD } from "../../../api";
+import { useOrgQuery } from "../../../hooks/useOrgQuery";
+import { showCloudEntry, type CloudListing } from "../../../lib/cloud";
+import { requestOrg } from "../../../lib/orgRequest";
 import type { SummaryCard, Extension, ExtensionTemplate } from "../../../types/api";
 import AccountSection from "./AccountSection";
 import { ExtensionLogo } from "./ExtensionLogo";
@@ -17,7 +21,18 @@ interface Props {
   extensionTemplates: ExtensionTemplate[];
   isLoading: boolean;
   onRefresh: () => void;
+  clusterID?: string;
 }
+
+const CloudEntry = ({ clusterID }: { clusterID: string }) => {
+  const { result } = useOrgQuery<CloudListing>(`cloud:${clusterID}`, () => requestOrg<CloudListing>(GET_CLOUD(clusterID)));
+  if (!result?.ok || !showCloudEntry(result.data ?? null)) return null;
+  return (
+    <Link to="/dashboard/cloud" className={styles.apiKeysLink}>
+      Buttery Cloud &rarr;
+    </Link>
+  );
+};
 
 const fallbackCards: SummaryCard[] = [
   { type: "value", header: "Summary", title: "—", description: "Loading...", actionType: "none", actionTarget: "", order: 1 },
@@ -35,7 +50,7 @@ const extensionFunctionLabel: Record<string, string> = {
   mcp: "MCP",
 };
 
-const Settings = ({ valueCards, trustCards, extensions, extensionTemplates, isLoading, onRefresh }: Props) => {
+const Settings = ({ valueCards, trustCards, extensions, extensionTemplates, isLoading, onRefresh, clusterID }: Props) => {
   const { signOut } = useUserContext();
   const [showSetupModal, setShowSetupModal] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<ExtensionTemplate | null>(null);
@@ -121,6 +136,7 @@ const Settings = ({ valueCards, trustCards, extensions, extensionTemplates, isLo
       <Link to="/dashboard/api-keys" className={styles.apiKeysLink}>
         Manage API Keys &rarr;
       </Link>
+      {clusterID && <CloudEntry clusterID={clusterID} />}
     </div>
 
     <button className={styles.logoutButton} onClick={signOut}>

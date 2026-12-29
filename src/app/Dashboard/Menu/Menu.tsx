@@ -40,6 +40,7 @@ const defaultTabs: DashboardTab[] = [
 
 const SUB_ROUTES: [string, string][] = [
   ["/dashboard/api-keys", "settings"],
+  ["/dashboard/cloud", "settings"],
   ["/dashboard/workspace", "settings"],
   ["/dashboard/billing", "usage"],
 ];

@@ -17,6 +17,7 @@ import { Knowledge } from "./Knowledge";
 import { Governance } from "./Governance";
 import { Billing } from "./Billing";
 import { Workspace } from "./Workspace";
+import { Cloud } from "./Cloud";
 // import { Training } from "./Training";
 
 const Dashboard = () => {
@@ -55,8 +56,9 @@ const Dashboard = () => {
         <Route path="billing" element={<Billing />} />
         <Route path="workspace" element={<Workspace clusterID={activeClusterID} list={workspaces} />} />
         {/* <Route path="training" element={<Training />} /> */}
-        <Route path="settings" element={<Settings valueCards={dashboard.valueCards} trustCards={dashboard.trustCards} extensions={dashboard.extensions} extensionTemplates={dashboard.extensionTemplates} isLoading={dashboard.isLoading} onRefresh={dashboard.refetch} />} />
+        <Route path="settings" element={<Settings valueCards={dashboard.valueCards} trustCards={dashboard.trustCards} extensions={dashboard.extensions} extensionTemplates={dashboard.extensionTemplates} isLoading={dashboard.isLoading} onRefresh={dashboard.refetch} clusterID={activeClusterID} />} />
         <Route path="api-keys" element={<APIKeys clusterID={activeClusterID} />} />
+        <Route path="cloud" element={<Cloud clusterID={activeClusterID} />} />
       </Routes>
     </TeamInvitationsProvider>
   );
