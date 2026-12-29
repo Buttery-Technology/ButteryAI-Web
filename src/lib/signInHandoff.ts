@@ -1,0 +1,54 @@
+export const NEXT_ORIGINS: readonly string[] = ["https://marketplace.butteryai.com", "https://www.butteryai.com"];
+export const NEXT_KEY = "buttery.next";
+export const TERMS_PENDING_KEY = "buttery.termsPending";
+
+export type HandoffStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+export const safeNext = (raw: string | null | undefined, extraOrigins: readonly string[] = []): string | null => {
+  if (!raw || raw.length > 2048 || /[\u0000-\u0020\u007f\\]/.test(raw)) return null;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  const allowed = NEXT_ORIGINS.includes(url.origin) || extraOrigins.includes(url.origin);
+  if (!allowed || url.username || url.password) return null;
+  if (!url.pathname.startsWith("/") || url.pathname.startsWith("//")) return null;
+  return url.href;
+};
+
+export const rememberNext = (store: HandoffStore, raw: string, extraOrigins: readonly string[] = []): void => {
+  const safe = safeNext(raw, extraOrigins);
+  if (safe) store.setItem(NEXT_KEY, safe);
+  else store.removeItem(NEXT_KEY);
+};
+
+export const peekNext = (store: HandoffStore, extraOrigins: readonly string[] = []): string | null =>
+  safeNext(store.getItem(NEXT_KEY), extraOrigins);
+
+export const takeNext = (store: HandoffStore, extraOrigins: readonly string[] = []): string | null => {
+  const safe = peekNext(store, extraOrigins);
+  store.removeItem(NEXT_KEY);
+  return safe;
+};
+
+export const markTermsPending = (store: HandoffStore): void => {
+  store.setItem(TERMS_PENDING_KEY, "1");
+};
+
+export const acceptPendingTerms = async (deps: {
+  store: HandoffStore;
+  getStatus: () => Promise<{ currentVersion: string; acceptedVersion?: string }>;
+  accept: (version: string) => Promise<boolean>;
+}): Promise<boolean> => {
+  if (deps.store.getItem(TERMS_PENDING_KEY) !== "1") return false;
+  try {
+    const status = await deps.getStatus();
+    const done = status.acceptedVersion === status.currentVersion || (await deps.accept(status.currentVersion));
+    if (done) deps.store.removeItem(TERMS_PENDING_KEY);
+    return done;
+  } catch {
+    return false;
+  }
+};

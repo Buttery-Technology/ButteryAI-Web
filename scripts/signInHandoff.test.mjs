@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
+
+const source = await readFile(new URL("../src/lib/signInHandoff.ts", import.meta.url), "utf8");
+const { outputText } = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
+});
+const mod = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+const { safeNext, rememberNext, peekNext, takeNext, markTermsPending, acceptPendingTerms, NEXT_KEY, TERMS_PENDING_KEY } = mod;
+
+const store = () => {
+  const m = new Map();
+  return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) };
+};
+
+const ACCEPT = [
+  "https://marketplace.butteryai.com/systems/code-reviewer?x=1#r",
+  "https://marketplace.butteryai.com/",
+  "https://www.butteryai.com/download",
+  "https://marketplace.butteryai.com:443/me",
+];
+const REJECT = [
+  null, undefined, "", "/systems/x", "//marketplace.butteryai.com/x", "marketplace.butteryai.com/x",
+  "https://marketplace.butteryai.com.evil.com/x", "https://evil.com/?https://marketplace.butteryai.com/",
+  "https://marketplace.butteryai.com@evil.com/", "https://evil.com@marketplace.butteryai.com/",
+  "https://marketplace.butteryai.com%2f@evil.com/", "https://marketplace.butteryai.com:8443/x",
+  "http://marketplace.butteryai.com/x", "javascript:alert(1)", "data:text/html,x",
+  "https://marketplace.butteryai.com//evil.com", "https://marketplace.butteryai.com/\\evil.com",
+  "https://marketplace.butteryai.com/\tx", "https://marketplace.butteryai.com/\nx", "https://marketplace.butteryai.com/ x",
+  "https://butteryai.com/x", "https://sub.marketplace.butteryai.com/x", "https://marketplace.butteryai.com/" + "a".repeat(2100),
+];
+
+test("safeNext accepts only allowlisted https origins", () => {
+  for (const raw of ACCEPT) assert.equal(safeNext(raw), new URL(raw).href, raw);
+  assert.equal(safeNext("https://MARKETPLACE.butteryai.com/x"), "https://marketplace.butteryai.com/x");
+});
+
+test("safeNext rejects look-alikes and malformed values", () => {
+  for (const raw of REJECT) assert.equal(safeNext(raw), null, String(raw).slice(0, 80));
+});
+
+test("extra origins are honored only when passed", () => {
+  const extra = ["http://localhost:5174"];
+  assert.equal(safeNext("http://localhost:5174/systems/x", extra), "http://localhost:5174/systems/x");
+  assert.equal(safeNext("http://localhost:5174/systems/x"), null);
+  assert.equal(safeNext("http://localhost:5174.evil.com/", extra), null);
+});
+
+test("rememberNext stores safe values and clears unsafe ones", () => {
+  const s = store();
+  rememberNext(s, "https://marketplace.butteryai.com/me");
+  assert.equal(s.getItem(NEXT_KEY), "https://marketplace.butteryai.com/me");
+  rememberNext(s, "https://evil.com/");
+  assert.equal(s.getItem(NEXT_KEY), null);
+});
+
+test("takeNext returns once and re-validates tampered storage", () => {
+  const s = store();
+  rememberNext(s, "https://www.butteryai.com/download");
+  assert.equal(peekNext(s), "https://www.butteryai.com/download");
+  assert.equal(takeNext(s), "https://www.butteryai.com/download");
+  assert.equal(takeNext(s), null);
+  s.setItem(NEXT_KEY, "https://evil.com/");
+  assert.equal(peekNext(s), null);
+  assert.equal(takeNext(s), null);
+  assert.equal(s.getItem(NEXT_KEY), null);
+});
+
+test("acceptPendingTerms posts the current version only when flagged", async () => {
+  const s = store();
+  const calls = [];
+  const deps = {
+    store: s,
+    getStatus: async () => ({ currentVersion: "2026-12-22" }),
+    accept: async (v) => (calls.push(v), true),
+  };
+  assert.equal(await acceptPendingTerms(deps), false);
+  assert.deepEqual(calls, []);
+  markTermsPending(s);
+  assert.equal(await acceptPendingTerms(deps), true);
+  assert.deepEqual(calls, ["2026-12-22"]);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), null);
+});
+
+test("acceptPendingTerms keeps the flag on failure and skips when already accepted", async () => {
+  const s = store();
+  markTermsPending(s);
+  assert.equal(await acceptPendingTerms({ store: s, getStatus: async () => { throw new Error("x"); }, accept: async () => true }), false);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), "1");
+  assert.equal(await acceptPendingTerms({ store: s, getStatus: async () => ({ currentVersion: "v", acceptedVersion: "v" }), accept: async () => false }), true);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), null);
+  markTermsPending(s);
+  assert.equal(await acceptPendingTerms({ store: s, getStatus: async () => ({ currentVersion: "v" }), accept: async () => false }), false);
+  assert.equal(s.getItem(TERMS_PENDING_KEY), "1");
+});
