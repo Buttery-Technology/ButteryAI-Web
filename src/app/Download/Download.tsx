@@ -16,7 +16,7 @@ const STEPS = [
   },
   {
     title: "Sign in",
-    text: "Open ButteryAI from Applications and continue with Google or email, using the email address we approved.",
+    text: "Open ButteryAI from Applications and continue with Google, or sign in with your ButteryAI email and password.",
   },
 ];
 
@@ -38,7 +38,7 @@ const DownloadIcon = () => (
 
 const formatSize = (bytes: number) => `${Math.max(1, Math.round(bytes / 1_000_000))} MB`;
 
-const INVITE = "ButteryAI for Mac is open to approved accounts. Our team sets up each new account.";
+const INVITE = "The Mac download isn't available right now. Check back soon.";
 
 const Status = ({ state }: { state: ReleaseState }) => {
   if (state.status === "invite") return <>{INVITE}</>;
@@ -82,7 +82,7 @@ const Download = () => {
           <div className={styles.action} data-cta="download" data-state={state.status}>
             {state.status === "invite" ? (
               <Link className={styles.button} to="/signup">
-                Request access
+                Create an account
               </Link>
             ) : state.status === "ready" ? (
               <a className={styles.button} href={state.release.url}>
@@ -101,7 +101,7 @@ const Download = () => {
           <noscript>
             <style>{"[data-cta=download]{display:none}"}</style>
             <p className={styles.noscript}>
-              {INVITE} <a href="/signup">Request access</a>
+              {INVITE} <a href="/signup">Create an account</a>
             </p>
           </noscript>
 
@@ -133,9 +133,8 @@ const Download = () => {
               Your account
             </h2>
             <p className={styles.body}>
-              Our team approves every ButteryAI account by hand. <Link to="/signup">Request access</Link> with the
-              email you plan to use. Once it’s approved, open ButteryAI and continue with that email to set up your
-              account.
+              New to ButteryAI? <Link to="/signup">Create an account with Google</Link>. Already have one?{" "}
+              <Link to="/login">Sign in</Link> and open ButteryAI to continue.
             </p>
           </section>
         </div>
