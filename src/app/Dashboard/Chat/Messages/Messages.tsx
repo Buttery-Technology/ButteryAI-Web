@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { type Message } from "../Chat";
+import { AnswerFeedback } from "../AnswerFeedback";
 import { ButterAnimation } from "../ButterAnimation";
 import styles from "./Messages.module.scss";
 
@@ -10,6 +11,7 @@ marked.setOptions({ breaks: true, gfm: true });
 type MessagesProps = {
   messages: Message[];
   isThinking: boolean;
+  conversationId?: string | null;
 };
 
 const MarkdownMessage = ({ text }: { text: string }) => {
@@ -20,7 +22,7 @@ const MarkdownMessage = ({ text }: { text: string }) => {
   return <div dangerouslySetInnerHTML={{ __html: html }} />;
 };
 
-const Messages = ({ messages, isThinking }: MessagesProps) => {
+const Messages = ({ messages, isThinking, conversationId }: MessagesProps) => {
   const messagesRef = useRef<HTMLDivElement | null>(null);
 
   useLayoutEffect(() => {
@@ -37,7 +39,12 @@ const Messages = ({ messages, isThinking }: MessagesProps) => {
       {messages.map((msg, i) => (
         <div key={i} className={`${styles.message} ${msg.sender === "user" ? styles.userMessage : styles.aiMessage}`}>
           {msg.sender === "ai" ? (
-            <MarkdownMessage text={msg.text} />
+            <>
+              <MarkdownMessage text={msg.text} />
+              {conversationId && msg.queryID && msg.text && (
+                <AnswerFeedback key={msg.queryID} conversationID={conversationId} queryID={msg.queryID} />
+              )}
+            </>
           ) : (
             msg.text
           )}

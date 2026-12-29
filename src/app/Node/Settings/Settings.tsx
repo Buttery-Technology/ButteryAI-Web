@@ -1,9 +1,11 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAPIKeys } from "@hooks";
+import { useAPIKeys, useUserContext } from "@hooks";
 import { SummaryCards } from "@common";
-import { BUTTERY_API_URL } from "../../../api";
+import { BUTTERY_API_URL, DELETE_NODE } from "../../../api";
 import { useNodeKnowledge } from "../../../hooks/useNodeKnowledge";
+import { orgCan } from "../../../lib/dashboardAccess";
+import { DELETE_NODE_MESSAGE, deleteNodeError, deleteNodeTitle } from "../../../lib/nodeDelete";
 import { visibleNodeActions } from "../../../lib/nodeActions";
 import { requestOrg } from "../../../lib/orgRequest";
 import type { NetworkInfo, APIKeyRole, SummaryCard, NodeAction, NodeResponse, NodeAIModel, NodeExtension } from "../../../types/api";
@@ -103,6 +105,33 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
     setActionError(null);
     setPendingConfirm(null);
   }, []);
+
+  const { user } = useUserContext();
+  const canDelete = orgCan(user?.orgPermissions, "node.delete");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const nodeName = node?.name ?? "this node";
+
+  const closeDelete = useCallback(() => {
+    if (isDeleting) return;
+    setDeleteError(null);
+    setDeleteOpen(false);
+  }, [isDeleting]);
+
+  const handleDelete = useCallback(async () => {
+    if (!node?.id || isDeleting) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+    const result = await requestOrg(DELETE_NODE(node.id), { fallback: "Try again." });
+    setIsDeleting(false);
+    if (!result.ok) {
+      setDeleteError(deleteNodeError(node.name, result.message));
+      return;
+    }
+    setDeleteOpen(false);
+    navigate("/dashboard");
+  }, [node, isDeleting, navigate]);
 
   // Connection / API keys
   const [showKeyForm, setShowKeyForm] = useState(false);
@@ -352,6 +381,41 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
             })}
           </div>
           {actionError && !pendingConfirm && <p className={styles.error} role="alert">{actionError}</p>}
+        </div>
+      )}
+
+      {canDelete && node?.id && (
+        <div className={styles.section}>
+          <strong>Delete node</strong>
+          <p>Remove this node from its cluster.</p>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={`${styles.actionButton} ${styles.destructive}`}
+              onClick={() => {
+                setDeleteError(null);
+                setDeleteOpen(true);
+              }}
+            >
+              <span>Delete node…</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {deleteOpen && node?.id && (
+        <div className={styles.overlay} onClick={closeDelete}>
+          <div className={styles.dialog} role="alertdialog" aria-modal="true" aria-labelledby="delete-node-title" onClick={(e) => e.stopPropagation()}>
+            <h2 id="delete-node-title">{deleteNodeTitle(nodeName)}</h2>
+            <p>{DELETE_NODE_MESSAGE}</p>
+            {deleteError && <p className={styles.error} role="alert">{deleteError}</p>}
+            <div className={styles.dialogActions}>
+              <button type="button" className={styles.cancelButton} onClick={closeDelete} disabled={isDeleting}>Cancel</button>
+              <button type="button" className={`${styles.confirmButton} ${styles.destructive}`} onClick={() => void handleDelete()} disabled={isDeleting}>
+                {isDeleting ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

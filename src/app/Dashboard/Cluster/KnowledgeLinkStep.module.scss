@@ -1,0 +1,176 @@
+@use "@mixins" as *;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 16px;
+  color: #272d31;
+  margin: 0 0 8px;
+}
+
+.heading {
+  font-size: 20px;
+  font-weight: 600;
+  color: #272d31;
+  margin: 0;
+}
+
+.hint {
+  font-size: 14px;
+  color: #637684;
+  margin: 0;
+}
+
+.search {
+  font-size: 16px;
+  background: #ededed;
+  border: 1px solid #f7f7f7;
+  border-radius: 30px;
+  height: 48px;
+  padding: 0 22px;
+  color: #272d31;
+  outline: none;
+  width: 100%;
+
+  &:focus {
+    border-color: #288ed2;
+  }
+}
+
+.status {
+  text-align: center;
+  color: #637684;
+  font-size: 15px;
+  margin: 0;
+}
+
+.error {
+  color: #d12a89;
+  font-size: 14px;
+}
+
+.retry {
+  font-weight: 700;
+  font-size: 15px;
+  color: #288ed2;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 34vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #f7f7f7;
+
+  input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.rowName {
+  font-weight: 600;
+  font-size: 15px;
+  color: #272d31;
+  overflow-wrap: anywhere;
+}
+
+.rowDescription {
+  font-size: 13px;
+  color: #637684;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkedTag {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1f6fa6;
+  background: #e3f0fa;
+  border-radius: 99px;
+  padding: 2px 10px;
+}
+
+.failures {
+  border-radius: 16px;
+  background: #fdeef6;
+  padding: 12px 16px;
+  color: #d12a89;
+  font-size: 14px;
+
+  ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+  }
+}
+
+.failureHeading {
+  font-weight: 700;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.skipBtn {
+  font-family: var(--sf-pro-rounded-bold);
+  font-size: 18px;
+  color: #637684;
+  @include scaleAnimation;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.finishBtn {
+  font-family: var(--sf-pro-rounded-bold);
+  font-size: 18px;
+  color: white;
+  background: #288ed2;
+  border-radius: 830px;
+  padding: 18px 48px;
+  @include scaleAnimation;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
