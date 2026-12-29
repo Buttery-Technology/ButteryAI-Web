@@ -40,3 +40,10 @@ test("terms acceptance reads the server version", async () => {
   assert.doesNotMatch(ctx, /void acceptTermsIfPending/);
   assert.doesNotMatch(ctx, /20\d\d-\d\d-\d\d/);
 });
+
+test("sign-in pages sync the stored return from next and error", async () => {
+  const login = await read("src/app/Login/Login.tsx");
+  assert.match(login, /syncNext\(window\.sessionStorage, next, error, extraNextOrigins\)/);
+  const form = await read("src/app/Login/Form/Form.tsx");
+  assert.match(form, /carriedNext\(/);
+});

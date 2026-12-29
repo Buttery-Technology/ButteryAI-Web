@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useForm, useUserContext } from "@hooks";
-import { markTermsPending } from "../../../lib/signInHandoff";
+import { extraNextOrigins } from "../../../lib/nextOrigins";
+import { carriedNext, markTermsPending } from "../../../lib/signInHandoff";
 import { Loading } from "../../Helper/Loading";
 import styles from "./Form.module.scss";
 
@@ -21,7 +22,8 @@ const Form = ({ mode }: { mode: "login" | "signup" }) => {
   const { search } = useLocation();
   const [step, setStep] = useState<"email" | "password">("email");
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const next = new URLSearchParams(search).get("next");
+  const params = new URLSearchParams(search);
+  const next = carriedNext(window.sessionStorage, params.get("next"), params.get("error"), extraNextOrigins);
   const linkSearch = next === null ? "" : `?${new URLSearchParams({ next }).toString()}`;
 
   const {

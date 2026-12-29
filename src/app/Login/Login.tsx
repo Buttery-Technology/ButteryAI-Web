@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { extraNextOrigins } from "../../lib/nextOrigins";
-import { rememberNext } from "../../lib/signInHandoff";
+import { syncNext } from "../../lib/signInHandoff";
 import { Header } from "./Header";
 import { Form } from "./Form";
 import { loginErrorMessage } from "./loginError";
@@ -10,11 +10,12 @@ import styles from "./Login.module.scss";
 const Login = ({ mode }: { mode: "login" | "signup" }) => {
   const [params] = useSearchParams();
   const next = params.get("next");
-  const errorMessage = loginErrorMessage(params.get("error"));
+  const error = params.get("error");
+  const errorMessage = loginErrorMessage(error);
 
   useLayoutEffect(() => {
-    if (next !== null) rememberNext(window.sessionStorage, next, extraNextOrigins);
-  }, [next]);
+    syncNext(window.sessionStorage, next, error, extraNextOrigins);
+  }, [next, error]);
 
   return (
     <div className={styles.root}>

@@ -8,7 +8,7 @@ const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
 });
 const mod = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
-const { safeNext, rememberNext, peekNext, takeNext, markTermsPending, acceptPendingTerms, NEXT_KEY, TERMS_PENDING_KEY } = mod;
+const { safeNext, rememberNext, peekNext, takeNext, syncNext, carriedNext, markTermsPending, acceptPendingTerms, NEXT_KEY, TERMS_PENDING_KEY } = mod;
 
 const store = () => {
   const m = new Map();
@@ -94,4 +94,24 @@ test("acceptPendingTerms keeps the flag on failure and skips when already accept
   markTermsPending(s);
   assert.equal(await acceptPendingTerms({ store: s, getStatus: async () => ({ currentVersion: "v" }), accept: async () => false }), false);
   assert.equal(s.getItem(TERMS_PENDING_KEY), "1");
+});
+
+test("a later plain sign-in in the same tab does not return to an abandoned marketplace page", () => {
+  const s = store();
+  syncNext(s, "https://marketplace.butteryai.com/systems/x", null);
+  assert.equal(peekNext(s), "https://marketplace.butteryai.com/systems/x");
+  syncNext(s, null, null);
+  assert.equal(takeNext(s), null);
+});
+
+test("a server error redirect keeps the return and cross links carry it", () => {
+  const s = store();
+  syncNext(s, "https://marketplace.butteryai.com/systems/x", null);
+  syncNext(s, null, "auth_failed");
+  assert.equal(peekNext(s), "https://marketplace.butteryai.com/systems/x");
+  assert.equal(carriedNext(s, null, "auth_failed"), "https://marketplace.butteryai.com/systems/x");
+  assert.equal(carriedNext(s, "https://www.butteryai.com/download", null), "https://www.butteryai.com/download");
+  assert.equal(carriedNext(s, null, null), null);
+  s.setItem(NEXT_KEY, "https://evil.com/");
+  assert.equal(carriedNext(s, null, "auth_failed"), null);
 });

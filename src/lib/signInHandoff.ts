@@ -33,6 +33,23 @@ export const takeNext = (store: HandoffStore, extraOrigins: readonly string[] = 
   return safe;
 };
 
+export const syncNext = (
+  store: HandoffStore,
+  next: string | null,
+  error: string | null,
+  extraOrigins: readonly string[] = [],
+): void => {
+  if (next !== null) rememberNext(store, next, extraOrigins);
+  else if (error === null) store.removeItem(NEXT_KEY);
+};
+
+export const carriedNext = (
+  store: HandoffStore,
+  next: string | null,
+  error: string | null,
+  extraOrigins: readonly string[] = [],
+): string | null => next ?? (error === null ? null : peekNext(store, extraOrigins));
+
 export const markTermsPending = (store: HandoffStore): void => {
   store.setItem(TERMS_PENDING_KEY, "1");
 };
