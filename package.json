@@ -8,7 +8,7 @@
     "build": "tsc && vite build && node scripts/prerender.mjs",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "test": "node --test scripts/release.test.mjs scripts/queryFailure.test.mjs scripts/queryStream.test.mjs scripts/queryCluster.test.mjs scripts/chatUtils.test.mjs scripts/guides.test.mjs scripts/teamAccess.test.mjs scripts/orgRequest.test.mjs scripts/usage.test.mjs scripts/workspaceSetup.test.mjs scripts/nodeRoute.test.mjs scripts/nodeActions.test.mjs scripts/plan.test.mjs scripts/intelligence.test.mjs scripts/teamInvites.test.mjs scripts/summaryCardAction.test.mjs"
+    "test": "node --test scripts/release.test.mjs scripts/queryFailure.test.mjs scripts/queryStream.test.mjs scripts/queryCluster.test.mjs scripts/chatUtils.test.mjs scripts/guides.test.mjs scripts/teamAccess.test.mjs scripts/orgRequest.test.mjs scripts/usage.test.mjs scripts/workspaceSetup.test.mjs scripts/nodeRoute.test.mjs scripts/nodeActions.test.mjs scripts/plan.test.mjs scripts/intelligence.test.mjs scripts/teamInvites.test.mjs scripts/summaryCardAction.test.mjs scripts/srpSignIn.test.mjs"
   },
   "dependencies": {
     "@types/dagre": "^0.7.54",
