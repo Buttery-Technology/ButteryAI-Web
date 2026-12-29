@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useOrganizations, useUserContext } from "@hooks";
 import butteryaiLogo from "@assets/logos/ButteryAI-Logo.svg";
@@ -8,7 +9,10 @@ import WorkflowIcon from "@assets/icons/workflow.svg?react";
 import SkillsIcon from "@assets/icons/list-bullet.svg?react";
 import TeamIcon from "@assets/icons/team.svg?react";
 import UsageIcon from "@assets/icons/metrics.svg?react";
+import IntelligenceIcon from "@assets/icons/intelligence.svg?react";
+import { planLabel } from "../../../lib/plan";
 import type { DashboardTab } from "../../../types/api";
+import { useTeamInvitations } from "../Team/TeamInvitationsContext";
 import styles from "./Menu.module.scss";
 
 const iconMap: Record<string, React.FC<React.SVGProps<SVGSVGElement>>> = {
@@ -19,6 +23,7 @@ const iconMap: Record<string, React.FC<React.SVGProps<SVGSVGElement>>> = {
   skills: SkillsIcon,
   team: TeamIcon,
   usage: UsageIcon,
+  intelligence: IntelligenceIcon,
 };
 
 const defaultTabs: DashboardTab[] = [
@@ -51,14 +56,22 @@ interface Props {
 }
 
 export const Menu = ({ tabs }: Props) => {
-  const { user } = useUserContext();
+  const { user, refreshUser } = useUserContext();
   const workflowTab: DashboardTab = { id: "workflows", label: "Workflows", icon: "workflow", route: "/dashboard/workflows", order: 5 };
   const skillsTab: DashboardTab = { id: "skills", label: "Skills", icon: "skills", route: "/dashboard/skills", order: 6 };
   const teamTab: DashboardTab = { id: "team", label: "Team", icon: "team", route: "/dashboard/team", order: 7 };
   const usageTab: DashboardTab = { id: "usage", label: "Usage", icon: "usage", route: "/dashboard/usage", order: 8 };
   const { orgs } = useOrganizations();
+  const { invitations } = useTeamInvitations();
+  const requestedPlan = useRef(false);
+  useEffect(() => {
+    if (user && !user.subscription && !requestedPlan.current) {
+      requestedPlan.current = true;
+      void refreshUser();
+    }
+  }, [user, refreshUser]);
   const serverTabs = (tabs && tabs.length > 0 ? tabs : defaultTabs).filter((t) => iconMap[t.icon]);
-  const baseTabs = orgs.length > 0 && !serverTabs.find((t) => t.id === "team") ? [...serverTabs, teamTab] : serverTabs;
+  const baseTabs = (orgs.length > 0 || invitations.length > 0) && !serverTabs.find((t) => t.id === "team") ? [...serverTabs, teamTab] : serverTabs;
   const withWorkflows = baseTabs.find((t) => t.id === "workflows")
     ? baseTabs
     : [...baseTabs, workflowTab];
@@ -81,7 +94,7 @@ export const Menu = ({ tabs }: Props) => {
       <h1 className={styles.title}>{firstName ? `Hi, ${firstName}` : "ButteryAI"}</h1>
       <div className={styles.wrapper}>
         <p className={styles.status}>{isOnline ? "Online" : "Offline"}</p>
-        <p className={styles.plan}>{user?.plan ?? "\u2014"}</p>
+        <p className={styles.plan}>{planLabel(user)}</p>
       </div>
       <ul className={styles.tabList}>
         {activeTabs.map((tab) => {

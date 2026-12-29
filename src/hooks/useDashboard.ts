@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { GET_DASHBOARD } from "../api";
 import type { SummaryCard, ClusterStatus, NodeResponse, RawClusterStatus, Extension, ExtensionTemplate, DashboardTab } from "../types/api";
 import { parseClusterStatus } from "../types/api";
+import { localizeCards } from "../lib/workspaceSetup";
 
 export function useDashboard() {
   const [summaryCards, setSummaryCards] = useState<SummaryCard[]>([]);
@@ -27,9 +28,9 @@ export function useDashboard() {
       if (!response.ok) throw new Error("Failed to fetch dashboard");
 
       const data = await response.json();
-      setSummaryCards((data.summaryCards ?? []).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
-      setValueCards((data.valueCards ?? []).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
-      setTrustCards((data.trustCards ?? []).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
+      setSummaryCards(localizeCards<SummaryCard>(data.summaryCards ?? []).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
+      setValueCards(localizeCards<SummaryCard>(data.valueCards ?? []).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
+      setTrustCards(localizeCards<SummaryCard>(data.trustCards ?? []).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
       setExtensions(data.extensions ?? []);
       setExtensionTemplates(data.extensionTemplates ?? []);
       setTabs((data.tabs ?? []).sort((a: DashboardTab, b: DashboardTab) => a.order - b.order));

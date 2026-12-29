@@ -201,6 +201,8 @@ const methodsWithBodies = () => [
   api.DELETE_RESOURCE_GRANT(ORG, "node", "n1", GRANT),
   api.CREATE_ORG_INVITATION(ORG, "a@b.co", "member"),
   api.REVOKE_ORG_INVITATION(ORG, "i1"),
+  api.ACCEPT_TEAM_INVITATION("i1"),
+  api.DECLINE_TEAM_INVITATION("i1"),
 ];
 
 test("every non-GET org helper sends Content-Type: application/json and cookies", () => {
@@ -223,6 +225,7 @@ test("org helpers never send X-Buttery-Org", () => {
     api.LIST_GRANTABLE_RESOURCES(ORG, "node"),
     api.GET_ORG_SEATS(ORG),
     api.LIST_ORG_INVITATIONS(ORG),
+    api.LIST_MY_TEAM_INVITATIONS(),
   ];
   for (const { url, options } of all) {
     assert.ok(!JSON.stringify(options.headers ?? {}).toLowerCase().includes("x-buttery-org"), url);
@@ -260,6 +263,22 @@ test("org helpers build the pinned paths and queries", () => {
   assert.equal(api.LIST_ORG_INVITATIONS(ORG).url, `/api/organizations/${ORG}/invitations`);
   assert.equal(api.REVOKE_ORG_INVITATION(ORG, "i1").url, `/api/organizations/${ORG}/invitations/i1`);
   assert.deepEqual(JSON.parse(api.CREATE_ORG_INVITATION(ORG, "a@b.co", "viewer").options.body), { email: "a@b.co", role: "viewer" });
+});
+
+test("team invitation helpers build the pinned paths and send an empty JSON body", () => {
+  assert.equal(api.LIST_MY_TEAM_INVITATIONS().url, "/api/team/invitations");
+  assert.equal(api.LIST_MY_TEAM_INVITATIONS().options.method, "GET");
+  assert.equal(api.LIST_MY_TEAM_INVITATIONS().options.credentials, "include");
+  const accept = api.ACCEPT_TEAM_INVITATION("i1");
+  assert.equal(accept.url, "/api/team/invitations/i1/accept");
+  assert.equal(accept.options.method, "POST");
+  assert.equal(accept.options.body, "{}");
+  const decline = api.DECLINE_TEAM_INVITATION("i1");
+  assert.equal(decline.url, "/api/team/invitations/i1/decline");
+  assert.equal(decline.options.method, "POST");
+  assert.equal(decline.options.body, "{}");
+  assert.equal(api.ACCEPT_TEAM_INVITATION("a/b").url, "/api/team/invitations/a%2Fb/accept");
+  assert.equal(api.DECLINE_TEAM_INVITATION("c d").url, "/api/team/invitations/c%20d/decline");
 });
 
 test("path segments are encoded", () => {

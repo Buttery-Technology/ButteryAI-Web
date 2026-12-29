@@ -1,17 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import Cluster from "@assets/icons/cluster.svg?react";
 import Settings from "@assets/icons/settings.svg?react";
+import { nodePath } from "../../../lib/nodeRoute";
 import styles from "./FinishSetup.module.scss";
 
 interface Props {
-  nodeName: string;
+  nodeID: string;
   hasExtension?: boolean;
 }
 
-const FinishSetup = ({ nodeName, hasExtension }: Props) => {
+const FinishSetup = ({ nodeID, hasExtension }: Props) => {
   const navigate = useNavigate();
-
-  const basePath = `/node/${encodeURIComponent(nodeName)}`;
 
   return (
     <section className={styles.root}>
@@ -19,7 +18,7 @@ const FinishSetup = ({ nodeName, hasExtension }: Props) => {
       <div className={styles.list}>
         <button
           className={styles.row}
-          onClick={() => navigate(`${basePath}/settings`)}
+          onClick={() => navigate(nodePath(nodeID, "settings"))}
         >
           <span className={styles.icon}>
             <Cluster />
@@ -32,7 +31,7 @@ const FinishSetup = ({ nodeName, hasExtension }: Props) => {
         {!hasExtension && (
           <button
             className={styles.row}
-            onClick={() => navigate(`${basePath}/settings`)}
+            onClick={() => navigate(nodePath(nodeID, "settings"))}
           >
             <span className={styles.icon}>
               <Settings />

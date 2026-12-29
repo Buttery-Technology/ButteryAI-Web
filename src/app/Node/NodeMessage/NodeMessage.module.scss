@@ -1,0 +1,56 @@
+.root {
+  max-width: 900px;
+  margin-inline: auto;
+  padding-top: 48px;
+}
+
+.panel {
+  padding: 24px 32px;
+  background-color: #f7f7f7;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.title {
+  font-family: var(--sf-pro-rounded-bold);
+  font-size: 14px;
+  font-weight: normal;
+  color: #272d31;
+}
+
+.body {
+  font-size: 13px;
+  color: #637684;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.retryButton {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #637684;
+  background-color: transparent;
+  border-radius: 99px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #ececec;
+  }
+}
+
+.backLink {
+  font-size: 13px;
+  color: #288ed2;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

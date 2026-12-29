@@ -1,20 +1,31 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useUserContext } from "@hooks";
-import { UPDATE_PROFILE, REDEEM_CLUSTER_INVITE } from "../../api";
+import { UPDATE_PROFILE, REDEEM_CLUSTER_INVITE, CREATE_CLUSTER } from "../../api";
+import { requestOrg } from "../../lib/orgRequest";
+import {
+  CREATE_FAILED_MESSAGE,
+  canCreateWorkspace,
+  createWorkspaceBody,
+  createWorkspaceFailure,
+  defaultWorkspaceName,
+  joinWorkspaceFailure,
+  readCreatedWorkspaceID,
+  setupStepFromParam,
+  type SetupFailure,
+  type SetupStep,
+} from "../../lib/workspaceSetup";
 import butteryaiLogo from "@assets/logos/ButteryAI-Logo.svg";
 import { COUNTRIES } from "./countries";
 import styles from "./Setup.module.scss";
-
-type Step = "profile" | "cluster" | "join";
 
 const Setup = () => {
   const { user, refreshUser } = useUserContext();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const initialStep = searchParams.get("step") === "cluster" ? "cluster" as Step : "profile" as Step;
-  const [step, setStep] = useState<Step>(initialStep);
+  const initialStep = setupStepFromParam(searchParams.get("step"));
+  const [step, setStep] = useState<SetupStep>(initialStep);
   const [name, setName] = useState(user?.name ?? "");
   const [country, setCountry] = useState("");
   const [countrySearch, setCountrySearch] = useState("");
@@ -28,6 +39,10 @@ const Setup = () => {
   const [inviteCode, setInviteCode] = useState("");
   const [joinError, setJoinError] = useState<string | null>(null);
   const [isJoining, setIsJoining] = useState(false);
+
+  const [workspaceName, setWorkspaceName] = useState(() => (initialStep === "create" ? defaultWorkspaceName(user?.name) : ""));
+  const [createFailure, setCreateFailure] = useState<SetupFailure | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
 
   const filteredCountries = useMemo(() => {
     if (!countrySearch.trim()) return COUNTRIES;
@@ -80,8 +95,34 @@ const Setup = () => {
     if (choice === "join") {
       setStep("join");
     } else {
-      navigate("/dashboard");
+      setWorkspaceName((current) => current || defaultWorkspaceName(user?.name));
+      setStep("create");
     }
+  }
+
+  async function handleCreateSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!canCreateWorkspace(workspaceName, isCreating)) return;
+
+    setIsCreating(true);
+    setCreateFailure(null);
+
+    const result = await requestOrg<unknown>(CREATE_CLUSTER(createWorkspaceBody(workspaceName)));
+    if (!result.ok) {
+      const failure = createWorkspaceFailure(result);
+      setCreateFailure(failure);
+      setIsCreating(false);
+      if (failure.signedOut) await refreshUser();
+      return;
+    }
+    if (!readCreatedWorkspaceID(result.data)) {
+      setCreateFailure({ message: CREATE_FAILED_MESSAGE });
+      setIsCreating(false);
+      return;
+    }
+
+    await refreshUser();
+    navigate("/dashboard");
   }
 
   async function handleJoinSubmit(e: React.FormEvent) {
@@ -91,22 +132,68 @@ const Setup = () => {
     setIsJoining(true);
     setJoinError(null);
 
-    try {
-      const { url, options } = REDEEM_CLUSTER_INVITE(inviteCode);
-      const response = await fetch(url, options);
-
-      if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        throw new Error(body?.message ?? "Invalid or expired invite code");
-      }
-
-      await refreshUser();
-      navigate("/dashboard");
-    } catch (err) {
-      setJoinError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
+    const result = await requestOrg<unknown>(REDEEM_CLUSTER_INVITE(inviteCode));
+    if (!result.ok) {
+      const failure = joinWorkspaceFailure(result);
+      setJoinError(failure.message);
       setIsJoining(false);
+      if (failure.signedOut) await refreshUser();
+      return;
     }
+
+    await refreshUser();
+    navigate("/dashboard");
+    setIsJoining(false);
+  }
+
+  if (step === "create") {
+    return (
+      <div className={styles.root}>
+        <div className={styles.container}>
+          <Link to="/" className={styles.logoLink}>
+            <img src={butteryaiLogo} alt="ButteryAI" />
+          </Link>
+          <h1 className={styles.clusterHeading}>Name your Workspace</h1>
+          <p className={styles.clusterSubheading}>
+            A Workspace is your private space for AI, knowledge, and team.
+          </p>
+          <form onSubmit={handleCreateSubmit}>
+            <input
+              type="text"
+              className={styles.input}
+              placeholder="Name your Workspace..."
+              aria-label="Workspace name"
+              value={workspaceName}
+              onChange={(e) => setWorkspaceName(e.target.value)}
+              autoFocus
+            />
+            {createFailure && <p className={styles.error}>{createFailure.message}</p>}
+            {createFailure?.existing && (
+              <button type="button" className={styles.backButton} onClick={() => navigate("/dashboard")}>
+                Open your Workspace
+              </button>
+            )}
+            <button
+              type="submit"
+              className={styles.continueButton}
+              disabled={!canCreateWorkspace(workspaceName, isCreating)}
+            >
+              {isCreating ? "Creating..." : "Create Workspace"}
+            </button>
+          </form>
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={() => {
+              setStep("cluster");
+              setCreateFailure(null);
+            }}
+          >
+            Back
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (step === "join") {
@@ -118,7 +205,7 @@ const Setup = () => {
           </Link>
           <h1 className={styles.clusterHeading}>Enter your invite code</h1>
           <p className={styles.clusterSubheading}>
-            Ask your cluster admin for an 8-character invite code.
+            Ask your Workspace admin for an 8-character invite code.
           </p>
           <form onSubmit={handleJoinSubmit}>
             <input
@@ -139,7 +226,7 @@ const Setup = () => {
               className={styles.continueButton}
               disabled={inviteCode.length !== 8 || isJoining}
             >
-              {isJoining ? "Joining..." : "Join"}
+              {isJoining ? "Joining..." : "Join Workspace"}
             </button>
           </form>
           <button
@@ -166,10 +253,10 @@ const Setup = () => {
             <img src={butteryaiLogo} alt="ButteryAI" />
           </Link>
           <h1 className={styles.clusterHeading}>
-            Almost there!
+            Set up your Workspace
           </h1>
           <p className={styles.clusterSubheading}>
-            Would you like to create a new cluster or join an existing one?
+            A Workspace is your private space for AI, knowledge, and team. Create one or join an existing one.
           </p>
           <div className={styles.clusterCards}>
             <button
@@ -177,9 +264,9 @@ const Setup = () => {
               className={styles.clusterCard}
               onClick={() => handleClusterChoice("create")}
             >
-              <div className={styles.clusterCardTitle}>Create a cluster</div>
+              <div className={styles.clusterCardTitle}>Create a new Workspace</div>
               <div className={styles.clusterCardDescription}>
-                Start fresh with your own AI cluster
+                Start fresh with your own private space
               </div>
             </button>
             <button
@@ -187,9 +274,9 @@ const Setup = () => {
               className={styles.clusterCard}
               onClick={() => handleClusterChoice("join")}
             >
-              <div className={styles.clusterCardTitle}>Join a cluster</div>
+              <div className={styles.clusterCardTitle}>Join a Workspace</div>
               <div className={styles.clusterCardDescription}>
-                Connect to an existing cluster with an invite
+                Enter an invite code from your team
               </div>
             </button>
           </div>

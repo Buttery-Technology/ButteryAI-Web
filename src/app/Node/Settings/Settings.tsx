@@ -4,6 +4,8 @@ import { useAPIKeys } from "@hooks";
 import { SummaryCards } from "@common";
 import { BUTTERY_API_URL } from "../../../api";
 import { useNodeKnowledge } from "../../../hooks/useNodeKnowledge";
+import { visibleNodeActions } from "../../../lib/nodeActions";
+import { requestOrg } from "../../../lib/orgRequest";
 import type { NetworkInfo, APIKeyRole, SummaryCard, NodeAction, NodeResponse, NodeAIModel, NodeExtension } from "../../../types/api";
 import ModelDetailSheet from "./ModelDetailSheet";
 import ExtensionDetailSheet from "./ExtensionDetailSheet";
@@ -51,26 +53,28 @@ const EXPIRATION_OPTIONS = [
 const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], trustCards = [], actions = [], aiModel, nodeExtension, isLoadingDetail, onRefetch }: Props) => {
   const navigate = useNavigate();
   const { keys, newKey, fetchKeys, createKey, clearNewKey } = useAPIKeys();
-  const [activeSheet, setActiveSheet] = useState<string | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<NodeAction | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [modelSheetOpen, setModelSheetOpen] = useState(false);
   const [extensionSheetOpen, setExtensionSheetOpen] = useState(false);
 
   // Action handlers
   const executeApiAction = useCallback(async (target: string) => {
     setActionLoading(true);
-    try {
-      await fetch(BUTTERY_API_URL + target, {
-        method: "POST",
-        credentials: "include",
-      });
-    } catch {
-      // TODO: surface error to user
-    } finally {
-      setActionLoading(false);
+    setActionError(null);
+    const result = await requestOrg(
+      { url: BUTTERY_API_URL + target, options: { method: "POST", credentials: "include" } },
+      { fallback: "That action didn't go through. Try again." },
+    );
+    setActionLoading(false);
+    if (!result.ok) {
+      setActionError(result.message);
+      return false;
     }
-  }, []);
+    onRefetch?.();
+    return true;
+  }, [onRefetch]);
 
   const handleAction = useCallback((action: NodeAction) => {
     switch (action.actionType) {
@@ -80,23 +84,25 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
       case "navigate":
         navigate(action.actionTarget);
         break;
-      case "sheet":
-        setActiveSheet(action.actionTarget);
-        break;
       case "external":
         window.open(action.actionTarget, "_blank");
         break;
       case "confirm":
+        setActionError(null);
         setPendingConfirm(action);
         break;
     }
   }, [navigate, executeApiAction]);
 
-  const handleConfirm = useCallback(() => {
+  const handleConfirm = useCallback(async () => {
     if (!pendingConfirm) return;
-    executeApiAction(pendingConfirm.actionTarget);
-    setPendingConfirm(null);
+    if (await executeApiAction(pendingConfirm.actionTarget)) setPendingConfirm(null);
   }, [pendingConfirm, executeApiAction]);
+
+  const dismissConfirm = useCallback(() => {
+    setActionError(null);
+    setPendingConfirm(null);
+  }, []);
 
   // Connection / API keys
   const [showKeyForm, setShowKeyForm] = useState(false);
@@ -155,6 +161,8 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
     });
   };
 
+  const shownActions = visibleNodeActions(actions);
+
   const handleKnowledgeSubmit = useCallback(async (
     files: { file: File; name: string; description: string; dataType: string }[],
   ): Promise<boolean> => {
@@ -202,16 +210,6 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
               <p>{nodeExtension.description}</p>
             </div>
           ) : !isLoadingDetail && !aiModel && null}
-        </div>
-      </div>
-
-      {/* Training section */}
-      <div className={styles.section}>
-        <strong>Training</strong>
-        <p>Fine-tune the AI model with custom training data.</p>
-        <div className={styles.comingSoon}>
-          <span>Coming Soon</span>
-          <p>Training allows you to fine-tune your node's model with your own data for better, more specialized responses.</p>
         </div>
       </div>
 
@@ -333,12 +331,12 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
       )}
 
       {/* Actions section */}
-      {actions.length > 0 && (
+      {shownActions.length > 0 && (
         <div className={styles.section}>
           <strong>Actions</strong>
           <p>Manage and control this node.</p>
           <div className={styles.actions}>
-            {[...actions].sort((a, b) => a.order - b.order).map((action) => {
+            {shownActions.map((action) => {
               const Icon = actionIconMap[action.icon];
               return (
                 <button
@@ -353,17 +351,19 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
               );
             })}
           </div>
+          {actionError && !pendingConfirm && <p className={styles.error} role="alert">{actionError}</p>}
         </div>
       )}
 
       {/* Confirmation dialog */}
       {pendingConfirm && (
-        <div className={styles.overlay} onClick={() => setPendingConfirm(null)}>
+        <div className={styles.overlay} onClick={dismissConfirm}>
           <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
             <h2>{pendingConfirm.label}</h2>
             <p>{pendingConfirm.confirmMessage}</p>
+            {actionError && <p className={styles.error} role="alert">{actionError}</p>}
             <div className={styles.dialogActions}>
-              <button className={styles.cancelButton} onClick={() => setPendingConfirm(null)}>Cancel</button>
+              <button className={styles.cancelButton} onClick={dismissConfirm}>Cancel</button>
               <button
                 className={`${styles.confirmButton} ${pendingConfirm.isDestructive ? styles.destructive : ""}`}
                 onClick={handleConfirm}
@@ -372,17 +372,6 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
                 {actionLoading ? "Processing..." : "Confirm"}
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sheet overlay */}
-      {activeSheet && (
-        <div className={styles.overlay} onClick={() => setActiveSheet(null)}>
-          <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
-            <h2>{activeSheet === "shareNode" ? "Share Node" : activeSheet}</h2>
-            <p>Coming soon.</p>
-            <button className={styles.cancelButton} onClick={() => setActiveSheet(null)}>Close</button>
           </div>
         </div>
       )}
