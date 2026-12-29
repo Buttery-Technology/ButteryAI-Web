@@ -79,17 +79,18 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
   }
 
   async function refreshUser() {
-    try {
-      const { url, options } = GET_CURRENT_USER();
-      const response = await fetch(url, options);
-      if (!response.ok) throw new Error("Not authenticated");
-      const userData = await response.json();
-      setUser(userData);
-      setIsUserSignedIn(true);
-    } catch {
+    const { url, options } = GET_CURRENT_USER();
+    const response = await fetch(url, options).catch(() => null);
+    if (response?.status === 401) {
       setUser(null);
       setIsUserSignedIn(false);
+      return;
     }
+    if (!response?.ok) return;
+    const userData = await response.json().catch(() => null);
+    if (!userData) return;
+    setUser(userData);
+    setIsUserSignedIn(true);
   }
 
   function signInWithGoogle() {

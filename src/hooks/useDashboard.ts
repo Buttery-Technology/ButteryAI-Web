@@ -28,17 +28,17 @@ export function useDashboard() {
       if (!response.ok) throw new Error("Failed to fetch dashboard");
 
       const data = await response.json();
-      setSummaryCards(localizeCards<SummaryCard>(data.summaryCards ?? []).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
-      setValueCards(localizeCards<SummaryCard>(data.valueCards ?? []).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
-      setTrustCards(localizeCards<SummaryCard>(data.trustCards ?? []).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
+      const parsed = data.clusterStatus ? parseClusterStatus(data.clusterStatus as RawClusterStatus) : null;
+      const nodeNames = parsed?.status === "online" ? parsed.cluster.nodes.map((node) => node.name) : [];
+      setSummaryCards(localizeCards<SummaryCard>(data.summaryCards ?? [], nodeNames).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
+      setValueCards(localizeCards<SummaryCard>(data.valueCards ?? [], nodeNames).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
+      setTrustCards(localizeCards<SummaryCard>(data.trustCards ?? [], nodeNames).sort((a: SummaryCard, b: SummaryCard) => a.order - b.order));
       setExtensions(data.extensions ?? []);
       setExtensionTemplates(data.extensionTemplates ?? []);
       setTabs((data.tabs ?? []).sort((a: DashboardTab, b: DashboardTab) => a.order - b.order));
 
-      if (data.clusterStatus) {
-        const parsed = parseClusterStatus(data.clusterStatus as RawClusterStatus);
+      if (parsed) {
         setClusterStatus(parsed);
-
         if (parsed.status === "online") {
           setNodes(parsed.cluster.nodes);
         }

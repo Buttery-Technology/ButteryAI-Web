@@ -1,28 +1,22 @@
 import { useEffect, useState } from "react";
-import { GET_CLUSTER } from "../api";
+import { GET_MY_CLUSTERS } from "../api";
+import { clusterForNode, type NodeClusterMatch } from "../lib/nodeRoute";
 import { requestOrg } from "../lib/orgRequest";
-import type { NetworkInfo } from "../types/api";
 
-interface NodeCluster {
-  clusterID: string;
-  connectionInfo?: NetworkInfo;
-}
-
-export function useNodeCluster(enabled: boolean): NodeCluster | undefined {
-  const [cluster, setCluster] = useState<NodeCluster | undefined>(undefined);
+export function useNodeCluster(nodeID: string, enabled: boolean): NodeClusterMatch | undefined {
+  const [cluster, setCluster] = useState<NodeClusterMatch | undefined>(undefined);
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    requestOrg<NodeCluster>(GET_CLUSTER()).then((result) => {
-      if (!cancelled && result.ok && result.data?.clusterID) {
-        setCluster({ clusterID: result.data.clusterID, connectionInfo: result.data.connectionInfo });
-      }
+    requestOrg<unknown>(GET_MY_CLUSTERS()).then((result) => {
+      if (cancelled || !result.ok) return;
+      setCluster(clusterForNode(result.data, nodeID) ?? undefined);
     });
     return () => {
       cancelled = true;
     };
-  }, [enabled]);
+  }, [nodeID, enabled]);
 
   return cluster;
 }

@@ -244,6 +244,14 @@ export const GET_CLUSTER = () => ({
   },
 });
 
+export const GET_MY_CLUSTERS = () => ({
+  url: BUTTERY_API_URL + "/clusters/me",
+  options: {
+    method: "GET",
+    ...cookieOptions,
+  },
+});
+
 export const CREATE_CLUSTER = (body: { name: string; access: "open" }) => ({
   url: BUTTERY_API_URL + "/clusters",
   options: {

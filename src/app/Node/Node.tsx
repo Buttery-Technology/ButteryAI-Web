@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useNodeCluster } from "../../hooks/useNodeCluster";
 import { useNodeDetail } from "../../hooks/useNodeDetail";
-import { nodeLoadFailure, nodePath, parseNodeRoute, sameNodeID } from "../../lib/nodeRoute";
+import { nodeFailureDisplay, nodeInlineFailure, nodeLoadFailure, nodePath, parseNodeRoute, sameNodeID } from "../../lib/nodeRoute";
 import type { NodeResponse, NetworkInfo } from "../../types/api";
 import { Menu } from "./Menu";
 import { NodeMessage } from "./NodeMessage";
@@ -20,17 +20,19 @@ const NodeView = ({ nodeID }: { nodeID: string }) => {
   const stateNode = state?.node && sameNodeID(state.node.id, nodeID) ? state.node : null;
 
   const { node, overviewCards, valueCards, trustCards, actions, aiModel, nodeExtension, isLoading, failure, refetch } = useNodeDetail(nodeID, stateNode);
-  const cluster = useNodeCluster(!state?.clusterID);
+  const cluster = useNodeCluster(nodeID, !state?.clusterID);
   const clusterID = state?.clusterID ?? cluster?.clusterID;
   const clusterConnectionInfo = state?.clusterConnectionInfo ?? cluster?.connectionInfo;
 
-  if (failure && !node) {
+  const failureDisplay = nodeFailureDisplay(failure?.kind, Boolean(node));
+  if (failure && failureDisplay === "page") {
     return <NodeMessage {...nodeLoadFailure(failure.kind)} onRetry={refetch} />;
   }
 
   return (
     <>
       <Menu node={node} isLoading={isLoading} nodeId={nodeID} />
+      {failure && failureDisplay === "inline" && <NodeMessage {...nodeInlineFailure(failure.kind)} onRetry={refetch} inline />}
       <Routes>
         <Route path=":nodeId" element={<Navigate to={nodePath(nodeID)} replace />} />
         <Route path=":nodeId/overview" element={<Overview node={node} clusterID={clusterID} overviewCards={overviewCards} isLoadingDetail={isLoading} />} />

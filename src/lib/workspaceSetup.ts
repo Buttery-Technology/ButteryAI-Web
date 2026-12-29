@@ -42,16 +42,26 @@ export function readCreatedWorkspaceID(data: unknown): string | null {
   return typeof id === "string" && id.trim() !== "" ? id : null;
 }
 
-export function workspaceText(text: string): string {
-  return text.replace(/\bcluster(s?)\b/gi, (_match, plural: string) => "Workspace" + plural.toLowerCase());
+const rewriteClusterWord = (text: string) =>
+  text.replace(/\bcluster(s?)\b/gi, (_match, plural: string) => "Workspace" + plural.toLowerCase());
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function workspaceText(text: string, userNames: readonly string[] = []): string {
+  const names = userNames.filter((name) => name.trim() !== "").sort((a, b) => b.length - a.length);
+  if (names.length === 0) return rewriteClusterWord(text);
+  return text
+    .split(new RegExp(`(${names.map(escapeRegExp).join("|")})`))
+    .map((part, index) => (index % 2 === 1 ? part : rewriteClusterWord(part)))
+    .join("");
 }
 
-export function localizeCards<T extends { header: string; title: string; description: string }>(cards: T[]): T[] {
+export function localizeCards<T extends { header: string; title: string; description: string }>(cards: T[], userNames: readonly string[] = []): T[] {
   return cards.map((card) => ({
     ...card,
-    header: workspaceText(card.header),
-    title: workspaceText(card.title),
-    description: workspaceText(card.description),
+    header: workspaceText(card.header, userNames),
+    title: workspaceText(card.title, userNames),
+    description: workspaceText(card.description, userNames),
   }));
 }
 

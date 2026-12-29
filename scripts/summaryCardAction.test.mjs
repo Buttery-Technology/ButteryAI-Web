@@ -14,7 +14,7 @@ const transpile = async (path, imports = {}) => {
   }
   return moduleURL(outputText);
 };
-const { summaryCardAction, webPathForCardTarget } = await import(
+const { clickableCardProps, summaryCardAction, webPathForCardTarget } = await import(
   await transpile("../src/lib/summaryCardAction.ts", {
     "./nodeRoute": await transpile("../src/lib/nodeRoute.ts"),
     "./workspaceSetup": await transpile("../src/lib/workspaceSetup.ts"),
@@ -56,4 +56,29 @@ test("external cards need an https URL", () => {
 test("none and unknown action types do nothing", () => {
   assert.equal(summaryCardAction(card("none", "")), null);
   assert.equal(summaryCardAction(card("mystery", "/knowledge")), null);
+});
+
+test("clickableCardProps makes an actionable card a keyboard button", () => {
+  assert.deepEqual(clickableCardProps(null), {});
+  let calls = 0;
+  const props = clickableCardProps(() => calls++);
+  assert.equal(props.role, "button");
+  assert.equal(props.tabIndex, 0);
+  props.onClick();
+  assert.equal(calls, 1);
+  for (const key of ["Enter", " "]) {
+    let prevented = false;
+    props.onKeyDown({ key, preventDefault: () => (prevented = true) });
+    assert.equal(prevented, true, key);
+  }
+  assert.equal(calls, 3);
+  let prevented = false;
+  props.onKeyDown({ key: "Tab", preventDefault: () => (prevented = true) });
+  assert.equal(prevented, false);
+  assert.equal(calls, 3);
+});
+
+test("Settings value and trust targets resolve to web pages", () => {
+  assert.deepEqual(summaryCardAction(card("navigate", "/grades")), { kind: "navigate", path: "/dashboard/intelligence" });
+  assert.equal(summaryCardAction(card("navigate", "/mac-only-pane")), null);
 });

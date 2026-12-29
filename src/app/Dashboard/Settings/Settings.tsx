@@ -1,5 +1,7 @@
-import { useCallback, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useCardActivation } from "../../../common/SummaryCards/useCardActivation";
+import { clickableCardProps } from "../../../lib/summaryCardAction";
 import { useUserContext } from "@hooks";
 import type { SummaryCard, Extension, ExtensionTemplate } from "../../../types/api";
 import { ExtensionLogo } from "./ExtensionLogo";
@@ -34,25 +36,10 @@ const extensionFunctionLabel: Record<string, string> = {
 
 const Settings = ({ valueCards, trustCards, extensions, extensionTemplates, isLoading, onRefresh }: Props) => {
   const { signOut } = useUserContext();
-  const navigate = useNavigate();
   const [showSetupModal, setShowSetupModal] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<ExtensionTemplate | null>(null);
 
-  const handleCardClick = useCallback((card: SummaryCard) => {
-    switch (card.actionType) {
-      case "navigate":
-        if (card.actionTarget) navigate(card.actionTarget);
-        break;
-      case "sheet":
-        // Sheet handling can be added when needed
-        break;
-      case "external":
-        if (card.actionTarget) window.open(card.actionTarget, "_blank");
-        break;
-      case "none":
-        break;
-    }
-  }, [navigate]);
+  const activationFor = useCardActivation();
 
   const displayValueCards = valueCards.length > 0 ? valueCards : fallbackCards;
   const displayTrustCards = trustCards.length > 0 ? trustCards : fallbackCards;
@@ -66,17 +53,20 @@ const Settings = ({ valueCards, trustCards, extensions, extensionTemplates, isLo
       <div className={styles.sectionHeader}><strong>Knowledge Engine</strong></div>
       <p>{valueSummary?.metric != null ? `${valueSummary.title} Value Score` : "No values, knowledge, or experience learned yet."}</p>
       <ul className={styles.infoCards}>
-        {displayValueCards.map((card, i) => (
-          <li
-            key={card.header + i}
-            className={`${card.status ? styles[card.status] : ""} ${card.actionType !== "none" ? styles.clickable : styles.noAction}`}
-            onClick={card.actionType !== "none" ? () => handleCardClick(card) : undefined}
-          >
-            <h2>{card.header}</h2>
-            <h3>{isLoading ? "—" : card.title}{card.trend === "up" ? " ↑" : card.trend === "down" ? " ↓" : ""}</h3>
-            <p>{card.description}</p>
-          </li>
-        ))}
+        {displayValueCards.map((card, i) => {
+          const activate = activationFor(card);
+          return (
+            <li
+              key={card.header + i}
+              className={`${card.status ? styles[card.status] : ""} ${activate ? styles.clickable : styles.noAction}`}
+              {...clickableCardProps(activate)}
+            >
+              <h2>{card.header}</h2>
+              <h3>{isLoading ? "—" : card.title}{card.trend === "up" ? " ↑" : card.trend === "down" ? " ↓" : ""}</h3>
+              <p>{card.description}</p>
+            </li>
+          );
+        })}
       </ul>
     </div>
 
@@ -84,17 +74,20 @@ const Settings = ({ valueCards, trustCards, extensions, extensionTemplates, isLo
       <div className={styles.sectionHeader}><strong>Trust Engine</strong></div>
       <p>{trustSummary?.metric != null ? `${trustSummary.title} Trust Score` : "No trust values or scores learned yet."}</p>
       <ul className={styles.infoCards}>
-        {displayTrustCards.map((card, i) => (
-          <li
-            key={card.header + i}
-            className={`${card.status ? styles[card.status] : ""} ${card.actionType !== "none" ? styles.clickable : styles.noAction}`}
-            onClick={card.actionType !== "none" ? () => handleCardClick(card) : undefined}
-          >
-            <h2>{card.header}</h2>
-            <h3>{isLoading ? "—" : card.title}{card.trend === "up" ? " ↑" : card.trend === "down" ? " ↓" : ""}</h3>
-            <p>{card.description}</p>
-          </li>
-        ))}
+        {displayTrustCards.map((card, i) => {
+          const activate = activationFor(card);
+          return (
+            <li
+              key={card.header + i}
+              className={`${card.status ? styles[card.status] : ""} ${activate ? styles.clickable : styles.noAction}`}
+              {...clickableCardProps(activate)}
+            >
+              <h2>{card.header}</h2>
+              <h3>{isLoading ? "—" : card.title}{card.trend === "up" ? " ↑" : card.trend === "down" ? " ↓" : ""}</h3>
+              <p>{card.description}</p>
+            </li>
+          );
+        })}
       </ul>
     </div>
 
