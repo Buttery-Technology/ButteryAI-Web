@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { generateClientKeys, computeClientProof, verifyServerProof } from "./lib/srp";
-import { SRP_LOGIN, SRP_VERIFY, GET_CURRENT_USER, LOGOUT, BUTTERY_API_URL } from "./api";
+import { srpSignIn } from "./lib/srpSignIn";
+import { GET_CURRENT_USER, LOGOUT, BUTTERY_API_URL } from "./api";
 
 type ButteryUser = {
   id: string;
@@ -65,49 +65,7 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
       setError(null);
       setIsLoading(true);
 
-      // Step 1: Generate client keys
-      const { publicKey, privateKey } = generateClientKeys();
-
-      // Step 2: Send email + public key to server
-      const loginReq = SRP_LOGIN(email, publicKey);
-      const loginRes = await fetch(loginReq.url, loginReq.options);
-      if (!loginRes.ok) {
-        const body = await loginRes.json().catch(() => null);
-        throw new Error(body?.reason || "Login failed. Please check your credentials.");
-      }
-      const { B, salt } = await loginRes.json();
-
-      // Step 3: Compute client proof
-      const { proof, sharedSecret } = await computeClientProof(
-        privateKey,
-        publicKey,
-        B,
-        salt,
-        email,
-        password,
-      );
-
-      // Step 4: Verify with server
-      const verifyReq = SRP_VERIFY(proof);
-      const verifyRes = await fetch(verifyReq.url, verifyReq.options);
-      if (!verifyRes.ok) {
-        throw new Error("Authentication failed. Please check your credentials.");
-      }
-      const verifyData = await verifyRes.json();
-
-      // Step 5: Verify server proof
-      const serverValid = await verifyServerProof(
-        publicKey,
-        proof,
-        sharedSecret,
-        verifyData.proof,
-      );
-      if (!serverValid) {
-        throw new Error("Server verification failed.");
-      }
-
-      // Step 6: Set user state and navigate
-      setUser(verifyData.user);
+      setUser(await srpSignIn<ButteryUser>(email, password));
       setIsUserSignedIn(true);
       navigate("/dashboard");
     } catch (error) {

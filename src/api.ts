@@ -8,22 +8,22 @@ const cookieOptions = {
 };
 
 // SRP Auth
-export const SRP_LOGIN = (email: string, A: string) => ({
+export const SRP_LOGIN = (email: string, clientPublicKey: string) => ({
   url: BUTTERY_API_URL + "/srp/login",
   options: {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, A }),
+    body: JSON.stringify({ email, clientPublicKey }),
     ...cookieOptions,
   },
 });
 
-export const SRP_VERIFY = (proof: string) => ({
+export const SRP_VERIFY = (clientProof: string) => ({
   url: BUTTERY_API_URL + "/srp/verify",
   options: {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ proof }),
+    body: JSON.stringify({ clientProof }),
     ...cookieOptions,
   },
 });
