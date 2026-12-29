@@ -14,6 +14,7 @@ import KnowledgeIcon from "@assets/icons/book.svg?react";
 import ApprovalsIcon from "@assets/icons/padlock.svg?react";
 import { planLabel } from "../../../lib/plan";
 import type { DashboardTab } from "../../../types/api";
+import type { WorkspacesState } from "../../../hooks/useWorkspaces";
 import { useTeamInvitations } from "../Team/TeamInvitationsContext";
 import styles from "./Menu.module.scss";
 
@@ -65,9 +66,10 @@ function useActiveTab(tabs: DashboardTab[]): string {
 
 interface Props {
   tabs?: DashboardTab[];
+  workspaces?: WorkspacesState;
 }
 
-export const Menu = ({ tabs }: Props) => {
+export const Menu = ({ tabs, workspaces }: Props) => {
   const { user, refreshUser } = useUserContext();
   const workflowTab: DashboardTab = { id: "workflows", label: "Workflows", icon: "workflow", route: "/dashboard/workflows", order: 5 };
   const skillsTab: DashboardTab = { id: "skills", label: "Skills", icon: "skills", route: "/dashboard/skills", order: 6 };
@@ -109,7 +111,28 @@ export const Menu = ({ tabs }: Props) => {
       <div className={styles.wrapper}>
         <p className={styles.status}>{isOnline ? "Online" : "Offline"}</p>
         <Link to="/dashboard/billing" className={styles.plan} title="Plans & Billing">{planLabel(user)}</Link>
+        {workspaces && workspaces.workspaces.length > 1 && (
+          <label className={styles.workspace} title="Switch workspace">
+            <span className={styles.srOnly}>Workspace</span>
+            <select value={workspaces.selectedID ?? ""} onChange={(event) => workspaces.select(event.target.value)}>
+              {workspaces.workspaces.map((workspace) => (
+                <option key={workspace.clusterID} value={workspace.clusterID}>
+                  {workspace.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
+      {workspaces?.unavailable && (
+        <div role="status" className={styles.notice}>
+          <strong>Team workspace unavailable</strong>
+          <span>Check your connection or ask the team owner to confirm your access.</span>
+          <button type="button" onClick={workspaces.dismissUnavailable}>
+            Dismiss
+          </button>
+        </div>
+      )}
       <ul className={styles.tabList}>
         {activeTabs.map((tab) => {
           const Icon = iconMap[tab.icon];

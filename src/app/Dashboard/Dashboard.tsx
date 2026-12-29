@@ -1,5 +1,8 @@
 import { Route, Routes } from "react-router-dom";
 import { useDashboard } from "../../hooks/useDashboard";
+import { useWorkspaces } from "../../hooks/useWorkspaces";
+import { useUserContext } from "@hooks";
+import { workspaceNodes } from "../../lib/workspaceSelection";
 import { Menu } from "./Menu";
 import { Cluster } from "./Cluster";
 import { Chat } from "./Chat";
@@ -29,25 +32,31 @@ const Dashboard = () => {
       ? dashboard.clusterStatus.cluster.connectionInfo
       : undefined;
 
+  const { user } = useUserContext();
+  const workspaces = useWorkspaces(user?.id, clusterID ?? user?.clusterID);
+  const teamWorkspace = workspaces.isDefault ? undefined : workspaces.selected;
+  const activeClusterID = teamWorkspace ? teamWorkspace.clusterID : clusterID;
+  const nodes = teamWorkspace ? workspaceNodes(teamWorkspace.nodes) : dashboard.nodes;
+
   return (
     <TeamInvitationsProvider>
-      <Menu tabs={dashboard.tabs} />
+      <Menu tabs={dashboard.tabs} workspaces={workspaces} />
       <TeamInvitationsBanner />
-      <Routes>
-        <Route path="/" element={<Cluster summaryCards={dashboard.summaryCards} nodes={dashboard.nodes} isLoading={dashboard.isLoading} clusterConnectionInfo={clusterConnectionInfo} clusterID={clusterID} />} />
-        <Route path="chat" element={<Chat clusterID={clusterID} />} />
+      <Routes key={teamWorkspace?.clusterID ?? "default"}>
+        <Route path="/" element={<Cluster summaryCards={dashboard.summaryCards} nodes={nodes} isLoading={dashboard.isLoading} clusterConnectionInfo={teamWorkspace ? undefined : clusterConnectionInfo} clusterID={activeClusterID} hideSummary={!!teamWorkspace} />} />
+        <Route path="chat" element={<Chat clusterID={activeClusterID} />} />
         <Route path="intelligence" element={<Intelligence summaryCards={dashboard.summaryCards} isLoading={dashboard.isLoading} />} />
         <Route path="workflows" element={<Workflows />} />
         <Route path="skills" element={<Skills />} />
         <Route path="team" element={<Team />} />
         <Route path="usage" element={<Usage />} />
-        <Route path="knowledge" element={<Knowledge clusterID={clusterID} />} />
+        <Route path="knowledge" element={<Knowledge clusterID={activeClusterID} />} />
         <Route path="governance" element={<Governance />} />
         <Route path="billing" element={<Billing />} />
-        <Route path="workspace" element={<Workspace />} />
+        <Route path="workspace" element={<Workspace clusterID={activeClusterID} />} />
         {/* <Route path="training" element={<Training />} /> */}
         <Route path="settings" element={<Settings valueCards={dashboard.valueCards} trustCards={dashboard.trustCards} extensions={dashboard.extensions} extensionTemplates={dashboard.extensionTemplates} isLoading={dashboard.isLoading} onRefresh={dashboard.refetch} />} />
-        <Route path="api-keys" element={<APIKeys clusterID={clusterID} />} />
+        <Route path="api-keys" element={<APIKeys clusterID={activeClusterID} />} />
       </Routes>
     </TeamInvitationsProvider>
   );
