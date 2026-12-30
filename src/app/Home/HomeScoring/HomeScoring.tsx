@@ -29,8 +29,8 @@ const FLAT = ["M2 6h8"];
 const EVENTS: { tone: Tone; label: string; icon: string[]; text: string }[] = [
   { tone: "gray", label: "Scoring", icon: PULSE, text: "Each billing answer is scored and added to this line." },
   { tone: "red", label: "Slipping", icon: DOWN, text: "Billing answers dip right after the new billing policy." },
-  { tone: "blue", label: "Routing updated", icon: ROUTE, text: "Billing questions now go to Finance. It scores best." },
-  { tone: "green", label: "Back on track", icon: CHECK, text: "Billing answers score well again, now with Finance." },
+  { tone: "blue", label: "Routing updated", icon: ROUTE, text: "Billing questions now go to Finance AI. It scores best." },
+  { tone: "green", label: "Back on track", icon: CHECK, text: "Billing answers score well again, now with Finance AI." },
 ];
 
 const TAGS: Record<TagKey, { tone: Tone; label: string; icon: string[] }> = {

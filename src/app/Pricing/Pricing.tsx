@@ -44,7 +44,7 @@ const PLANS: Plan[] = [
     popular: true,
     highlights: [
       "Everything in Free, plus:",
-      "Knowledge you create, linked to your specialists",
+      "Knowledge you create, linked to your AI systems",
       "15,000 credits / month",
       "Top-up packs",
       "Email support (48h)",
@@ -102,7 +102,7 @@ const COMPARISON: Group[] = [
     rows: [
       { label: "Encryption — transport", cells: ["TLS to server", "TLS to server", "TLS to server", "TLS to server"] },
       { label: "Permissions & RBAC", cells: ["—", "—", "Owner, admin, member, viewer", "+ custom roles"] },
-      { label: "Access per resource", cells: ["—", "—", "Per specialist, knowledge, skill or workflow", "Per specialist, knowledge, skill or workflow"] },
+      { label: "Access per resource", cells: ["—", "—", "Per AI system, knowledge set, skill or workflow", "Per AI system, knowledge set, skill or workflow"] },
       { label: "Governance", cells: ["—", "Basic policy gates", "Per-org custom policies", "+ compliance reporting + export"] },
       { label: "Organization audit history", cells: ["—", "—", "Included", "Included"] },
     ],

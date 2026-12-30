@@ -35,14 +35,14 @@ const PROOF = [
   },
   {
     tone: "caught",
-    lead: "Unsupported claims flagged.",
-    text: "Claims your sources don’t back up get flagged.",
+    lead: "Optional source check.",
+    text: "Turn it on and unsupported claims get flagged.",
     icon: ["M5 17.4V3.4", "M5 4h9.4l-2.3 3.7 2.3 3.7H5"],
   },
   {
     tone: "retry",
-    lead: "Retried or re-routed.",
-    text: "Weak answers go back with new guidance, or to a better-fit AI.",
+    lead: "Retries, if you want.",
+    text: "Add an output check to send weak answers back with new guidance.",
     icon: [
       "M2.5 10h5c2 0 2.6-.8 3.6-2.6L12 6h5M7.5 10c2 0 2.6.8 3.6 2.6L12 14h5",
       "M14.6 3.6 17 6l-2.4 2.4M14.6 11.6 17 14l-2.4 2.4",
@@ -130,8 +130,8 @@ const HomeStakes = () => {
         </h2>
         <p className={styles.subtitle}>
           A confident wrong answer in a contract, a quote or a support reply costs real money. ButteryAI scores every
-          answer, and the source check compares an AI’s answers with your files and flags the claims they don’t
-          back up.
+          answer. With the source check on, it compares an AI’s answers with your files and flags the claims they
+          don’t back up.
         </p>
       </header>
 

@@ -17,8 +17,8 @@ const Guides = () => {
             <p className={styles.eyebrow}>Guides</p>
             <h1 className={styles.title}>Get more out of ButteryAI</h1>
             <p className={styles.subtitle}>
-              Step-by-step guides for working with your team, your knowledge and your AI specialists. The app calls
-              specialists nodes, and the guides use the names you see on screen.
+              Step-by-step guides for working with your team, your knowledge and the AI you build. The app calls
+              each AI a node, and the guides use the names you see on screen.
             </p>
           </header>
           <ul className={styles.cards}>

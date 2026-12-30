@@ -168,7 +168,7 @@ const PRODUCT_CHIPS = ["Dashboard", "Chat", "Workflows"];
 
 const RetryLabel = () => (
   <span>
-    Weak answers are retried or <span className={styles.nowrap}>re-routed</span>
+    Your checks can send weak <span className={styles.nowrap}>answers back</span>
   </span>
 );
 
