@@ -39,8 +39,8 @@ const Home = () => {
       <NavBar />
       <HomeHero />
       <ScrollCue />
-      <HomeFeatures />
       <HomeSystem />
+      <HomeFeatures />
       <HomeSpecialists />
       <HomeStakes />
       <HomeScoring />
