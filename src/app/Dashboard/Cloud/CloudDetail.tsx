@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { STOP_CLOUD_DEPLOYMENT } from "../../../api";
 import {
   canChat,
@@ -28,6 +28,7 @@ interface Props {
   permissions: readonly string[] | undefined;
   keyAccess: KeyAccess;
   creditsEnforced: boolean;
+  onBusy: (busy: boolean) => void;
   onChanged: () => void;
   onStopped: () => void;
 }
@@ -44,7 +45,7 @@ function parseTarget(value: string): CloudTarget | null {
   return null;
 }
 
-const CloudDetail = ({ deployment, permissions, keyAccess, creditsEnforced, onChanged, onStopped }: Props) => {
+const CloudDetail = ({ deployment, permissions, keyAccess, creditsEnforced, onBusy, onChanged, onStopped }: Props) => {
   const first = deployment.nodes[0];
   const [target, setTarget] = useState<CloudTarget | null>(first ? { kind: "node", id: first.id } : null);
   const [consult, setConsult] = useState<string | null>(null);
@@ -59,6 +60,11 @@ const CloudDetail = ({ deployment, permissions, keyAccess, creditsEnforced, onCh
   const chain = member ? chainPath(deployment, member, consult) : [];
   const workflow = target?.kind === "workflow" ? deployment.workflows?.find((w) => w.id === target.id) : undefined;
   const locked = busy || stopping;
+
+  useEffect(() => {
+    onBusy(locked);
+    return () => onBusy(false);
+  }, [locked, onBusy]);
 
   const stop = async () => {
     setIssue(null);

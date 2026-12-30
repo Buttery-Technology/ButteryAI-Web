@@ -1,3 +1,5 @@
+import type { OrgResult } from "./orgRequest";
+
 export interface CloudModel {
   model: string;
   provider: string;
@@ -124,6 +126,12 @@ export function cloudErrorMessage(failure: CloudFailure): string {
   }
 }
 
+export function listingFailure(result: OrgResult<CloudListing> | null): CloudFailure | null {
+  if (!result) return null;
+  if (!result.ok) return result.kind === "network" ? "network" : result.status;
+  return result.data ? null : "bad-response";
+}
+
 export const sameID = (a: string | undefined | null, b: string | undefined | null): boolean =>
   !!a && !!b && a.toLowerCase() === b.toLowerCase();
 
@@ -220,6 +228,10 @@ export function keyAccess(entitlements: Entitlements, permissions: readonly stri
 
 const byteLength = (value: string) => new TextEncoder().encode(value).length;
 const blank = (value: string) => value.trim() === "";
+
+export const MAX_QUERY_BYTES = 32768;
+
+export const queryTooLong = (query: string): boolean => byteLength(query) > MAX_QUERY_BYTES;
 
 export function splitTerms(value: string): string[] {
   const seen = new Set<string>();
