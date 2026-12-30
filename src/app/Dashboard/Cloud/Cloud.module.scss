@@ -26,8 +26,13 @@
   background: none;
   color: #272d31;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background-color: #f0f3f6;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
   }
 }
 

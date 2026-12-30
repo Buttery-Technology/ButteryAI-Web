@@ -273,3 +273,23 @@ test("query: fetch failure and HTTP errors map to the Mac copy", async () => {
   assert.equal(cloud.cloudErrorMessage(404), "This cluster or deployment is unavailable to your account.");
   assert.equal(cloud.cloudErrorMessage("network"), "Couldn’t reach Buttery Cloud. Refresh to check the deployment before retrying.");
 });
+
+test("queryTooLong: counts UTF-8 bytes against the Server's 32,768-byte cap", () => {
+  assert.equal(cloud.MAX_QUERY_BYTES, 32768);
+  assert.equal(cloud.queryTooLong("a".repeat(32768)), false);
+  assert.equal(cloud.queryTooLong("a".repeat(32769)), true);
+  assert.equal(cloud.queryTooLong("€".repeat(10922)), false);
+  assert.equal(cloud.queryTooLong("€".repeat(10923)), true);
+  const emoji = "😀".repeat(8193);
+  assert.ok(emoji.length < cloud.MAX_QUERY_BYTES);
+  assert.equal(cloud.queryTooLong(emoji), true);
+});
+
+test("listingFailure: maps a listing result to the failure to show", () => {
+  const listing = { models: [], deployments: [] };
+  assert.equal(cloud.listingFailure(null), null);
+  assert.equal(cloud.listingFailure({ ok: true, status: 200, data: listing }), null);
+  assert.equal(cloud.listingFailure({ ok: true, status: 200, data: null }), "bad-response");
+  assert.equal(cloud.listingFailure({ ok: false, status: 0, kind: "network", message: "x" }), "network");
+  assert.equal(cloud.listingFailure({ ok: false, status: 429, kind: "rate-limited", message: "x" }), 429);
+});

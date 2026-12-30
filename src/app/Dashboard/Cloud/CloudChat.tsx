@@ -3,7 +3,9 @@ import { QUERY_CLOUD } from "../../../api";
 import {
   nodeName,
   newProgress,
+  MAX_QUERY_BYTES,
   queryBody,
+  queryTooLong,
   runCloudQuery,
   runUsage,
   stepCountLabel,
@@ -18,8 +20,6 @@ import {
 } from "../../../lib/cloud";
 import team from "../Team/Team.module.scss";
 import styles from "./Cloud.module.scss";
-
-const MAX_QUERY = 32768;
 
 interface Message {
   id: number;
@@ -72,10 +72,11 @@ const CloudChat = ({ deployment, target, consult, ready, creditsEnforced, onBusy
   }, []);
 
   const workflowName = target?.kind === "workflow" ? deployment.workflows?.find((w) => w.id === target.id)?.name : undefined;
+  const tooLong = queryTooLong(input.trim());
 
   const send = async () => {
     const prompt = input.trim();
-    if (!ready || busy || !target || !prompt) return;
+    if (!ready || busy || !target || !prompt || queryTooLong(prompt)) return;
     const userMessage: Message = { id: nextID.current++, user: true, text: prompt, time: new Date(), finished: [] };
     setIssue(null);
     setBusy(true);
@@ -171,7 +172,7 @@ const CloudChat = ({ deployment, target, consult, ready, creditsEnforced, onBusy
           id="cloudMessage"
           className={styles.textarea}
           rows={3}
-          maxLength={MAX_QUERY}
+          maxLength={MAX_QUERY_BYTES}
           placeholder="Message this deployment"
           value={input}
           disabled={busy}
@@ -179,8 +180,9 @@ const CloudChat = ({ deployment, target, consult, ready, creditsEnforced, onBusy
           onKeyDown={onKeyDown}
         />
       </div>
+      {tooLong && <p className={team.errorInline}>This message is too long. Shorten it to send.</p>}
       <div className={team.formActions}>
-        <button type="button" className={team.primaryButton} disabled={!ready || busy || !target || !input.trim()} onClick={() => void send()}>
+        <button type="button" className={team.primaryButton} disabled={!ready || busy || !target || !input.trim() || tooLong} onClick={() => void send()}>
           Send
         </button>
       </div>
