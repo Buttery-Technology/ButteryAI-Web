@@ -22,18 +22,18 @@ const JOBS = [
   },
 ];
 
-const GENERAL_TAGS = ["Generic", "Unchecked", "Generic", "Unchecked"];
+const GENERAL_TAGS = ["Generic", "No score", "Generic", "No score"];
 
 const GENERAL = [
-  "Knows a little about everything.",
-  "Handles every job the same way, simple or hard.",
-  "Hard to check. Hard to govern.",
+  "One prompt for every job.",
+  "One model for simple and hard work.",
+  "Hard to check. One change hits every job.",
 ];
 
 const SPECIALISTS = [
-  "Know their jobs deeply. Sharper answers.",
-  "Do only the work each job needs. Less waste.",
-  "One clear job each. Easy to check and govern.",
+  "Its own knowledge, tools and rules.",
+  "A model that fits the job, big or small.",
+  "Easy to check. Change one job without touching the rest.",
 ];
 
 const TIMING: Record<Kind, { start: (i: number) => number; travel: number; hold: number; cycle: number }> = {
@@ -80,8 +80,8 @@ const Mini = ({ d }: { d: string }) => (
 
 const TAG_ICON: Record<string, string> = {
   Generic: "M3.2 6h5.6",
-  Unchecked: "M6 2.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2z",
-  Checked: "M2.8 6.2 5 8.4l4.2-4.6",
+  "No score": "M6 2.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2z",
+  Scored: "M3 9.2V7M6 9.2V4.6M9 9.2V2.8",
 };
 
 const Flow = ({ kind, revealed, active }: { kind: Kind; revealed: boolean; active: boolean }) => {
@@ -327,7 +327,7 @@ const Flow = ({ kind, revealed, active }: { kind: Kind; revealed: boolean; activ
       )}
 
       {JOBS.map((job, i) => {
-        const label = general ? GENERAL_TAGS[i] : "Checked";
+        const label = general ? GENERAL_TAGS[i] : "Scored";
         return (
           <span
             key={job.name}
@@ -365,13 +365,13 @@ const HomeSpecialists = () => {
   return (
     <section className={styles.root} data-section="specialists" id="specialists">
       <div className={styles.header}>
-        <span className={styles.eyebrow}>The specialist difference</span>
+        <span className={styles.eyebrow}>Job by job</span>
         <h2 className={styles.title}>
-          A specialist for <span>every job</span>.
+          Give each job <span>its own AI</span>.
         </h2>
         <p className={styles.subtitle}>
-          Most companies run every job through one general model. It’s fine at a lot and great at little. Great teams
-          don’t work that way. They’re built from specialists. Your AI should be too.
+          Most companies send every request to one general model. With ButteryAI, you set up an AI for each job, and
+          each request goes to the one that scores best at that kind of work.
         </p>
       </div>
 
@@ -381,7 +381,7 @@ const HomeSpecialists = () => {
           <Flow kind="general" revealed={revealed || reduced} active={active} />
           <p className={styles.srOnly}>
             Example: contract, cash forecast, support and hiring requests all wait in one queue for a single general
-            model, and every answer comes back generic and unchecked.
+            model, and every answer comes back generic, with no score.
           </p>
           <ul className={styles.list}>
             {GENERAL.map((line, i) => (
@@ -396,11 +396,11 @@ const HomeSpecialists = () => {
         </article>
 
         <article className={styles.side} data-kind="specialists">
-          <h3 className={styles.sideTitle}>AI specialists</h3>
+          <h3 className={styles.sideTitle}>One AI per job</h3>
           <Flow kind="specialists" revealed={revealed || reduced} active={active} />
           <p className={styles.srOnly}>
-            Example: each request goes straight to its own specialist, Contracts, Finance, Support or HR, and every
-            answer comes back checked.
+            Example: each request goes to the AI that scores best at its kind of work, Contracts, Finance, Support or
+            HR, and every answer comes back scored.
           </p>
           <ul className={styles.list}>
             {SPECIALISTS.map((line, i) => (

@@ -67,7 +67,7 @@ const FEATURES = [
 ] as const;
 
 const ALT =
-  "Example: a ButteryAI window for a new-customer onboarding system. Intake, Setup and Review pass a new account along until the task is done. A model switches between local and cloud, a capacity bar grows as new accounts queue up and eases back as they clear, and a note shows that local work adds no usage charge. A step trail lists who took each step, why it went there and how it scored. Three teammates share the same system, and a rule one of them adds shows up for all, with a list of who can use it.";
+  "Example: a ButteryAI window for a new-customer onboarding system. Intake, Setup and Welcome pass a new account along until the task is done. A model switches between local and cloud, a capacity bar grows as new accounts queue up and eases back as they clear, and a note shows that local work adds no usage charge. A step trail lists who took each step, why it went there and how it scored. Three teammates share the same system, and a rule one of them adds shows up for all, with a list of who can use it.";
 
 const SCENES = [
   { crumb: "System", steps: [600, 1000, 1000, 1000], hold: 2400 },
@@ -87,24 +87,24 @@ const TEAM = [
   },
   {
     name: "Setup",
-    role: "Does the work",
+    role: "Sets up the account",
     color: "#755CBA",
     glyph: ["M7.6 9.6h5.2M15.6 9.6h.8", "M14.2 8.2v2.8", "M7.6 14.4h1.2M11.6 14.4h4.8", "M10.2 13v2.8"],
   },
   {
-    name: "Review",
-    role: "Checks it",
+    name: "Welcome",
+    role: "Drafts the email",
     color: "#0F9B81",
-    glyph: ["M7.8 12.3l2.7 2.7 5.7-6"],
+    glyph: ["M7.4 8.6h9.2v6.8H7.4z", "M7.6 9 12 12.4 16.4 9"],
   },
 ] as const;
 
 const PARTS = ["Rules", "Knowledge", "Tools", "Approvals"];
 
 const TRAIL = [
-  { did: "Took the request", why: "Chosen because new accounts start here" },
-  { did: "Set up the account", retry: "Retried once", why: "The first pass missed the billing contact" },
-  { did: "Checked the setup", why: "Chosen because its setup checks score best" },
+  { did: "Took the request", why: "Chosen because it scores best on new accounts" },
+  { did: "Set up the account", retry: "Retried once", why: "Your check caught a missing billing contact" },
+  { did: "Drafted the welcome email", why: "Chosen because its welcome emails score best" },
 ];
 
 const PEOPLE = [
@@ -208,7 +208,7 @@ const SystemScene = ({ s }: { s: number }) => (
 
 const RunScene = ({ s }: { s: number }) => (
   <>
-    <span className={styles.label}>Model for each job</span>
+    <span className={styles.label}>Model for each step</span>
     <div className={styles.models}>
       {TEAM.map((t, k) => {
         const cloud = k === 1 && s >= 1;
@@ -422,8 +422,8 @@ const HomeFeatures = () => {
           <span>See it. Share it.</span>
         </h2>
         <p className={styles.subtitle}>
-          Most AI tools make you choose: easy to build, or something you can control and trust. ButteryAI gives you
-          both, so your team builds whole AI systems and keeps a hand on every part.
+          For customer onboarding, you build an AI system that takes the request, sets up the account and drafts the
+          welcome email. You set its rules and models, see every step and share it with your team.
         </p>
       </header>
 
