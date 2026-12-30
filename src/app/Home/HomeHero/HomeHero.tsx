@@ -9,6 +9,7 @@ const HomeHero = () => (
       <h1 className={styles.title}>
         Build AI you can <span>control and trust</span>
       </h1>
+      <p className={styles.subtitle}>A tangle of AI tools is hard to trust. ButteryAI gives you one system instead.</p>
 
       <div className={styles.visual}>
         <StackUntangle

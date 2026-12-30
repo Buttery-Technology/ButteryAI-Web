@@ -246,7 +246,7 @@ const HomeFeatures = () => {
           <br />
           <span>You decide how.</span>
         </h2>
-        <p className={styles.subtitle}>An AI system works through a job step by step. Here’s one that onboards a new customer.</p>
+        <p className={styles.subtitle}>Here’s an example: an AI system that onboards a new customer.</p>
       </header>
 
       <ol ref={ref} className={styles.grid} data-in={reduced || entered ? "1" : "0"}>
