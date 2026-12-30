@@ -21,7 +21,7 @@ const STEPS = [
     title: "Describe the job",
     text: "Say what your AI is for and what it needs to do.",
     summary:
-      "Example: typing “Review supplier contracts and flag risky terms” gives the specialist three capabilities: read contracts, cite the clause and flag risky terms.",
+      "Example: typing “Review supplier contracts and flag risky terms” gives the new AI system three capabilities: read contracts, cite the clause and flag risky terms.",
   },
   {
     title: "Give it what it knows",
@@ -31,8 +31,8 @@ const STEPS = [
   },
   {
     title: "Publish and share",
-    text: "Put it to work for your team. You decide who can use each specialist, knowledge set, skill or workflow.",
-    summary: "Example: the Contracts Specialist is published. Legal and Sales can use it, and Partners ask first.",
+    text: "Put it to work for your team. You decide who can use each AI system, knowledge set, skill or workflow.",
+    summary: "Example: Contracts AI is published. Legal and Sales can use it, and Partners ask first.",
   },
 ];
 
@@ -107,7 +107,7 @@ const Describe = ({ s, typed }: { s: number; typed: number }) => (
   <div className={styles.window}>
     <div className={styles.head}>
       <GhostHex />
-      <span>New specialist</span>
+      <span>New AI system</span>
     </div>
     <div className={styles.field} data-focus={on(s === 1)}>
       <span className={styles.fieldText}>
@@ -172,7 +172,7 @@ const Publish = ({ s }: { s: number }) => (
     <div className={styles.specHead}>
       <ContractsMark />
       <span className={styles.specInfo}>
-        <span className={styles.specName}>{CONTRACTS.name} Specialist</span>
+        <span className={styles.specName}>{CONTRACTS.name} AI</span>
         <span className={styles.publish}>
           <span className={styles.publishBtn} data-press={on(s === 1)} data-gone={on(s >= 2)}>
             Publish
