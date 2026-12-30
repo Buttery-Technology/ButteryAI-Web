@@ -53,6 +53,12 @@
   }
 }
 
+.subtitle {
+  @include storySubtitle;
+  margin: 14px auto 0;
+  text-wrap: balance;
+}
+
 .visual {
   margin-top: 28px;
   margin-inline: calc((100% - min(1440px, 100vw - 64px)) / 2);
