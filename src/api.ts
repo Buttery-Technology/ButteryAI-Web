@@ -76,22 +76,22 @@ export const LOGOUT = () => ({
   },
 });
 
-// Waitlist
-export const CHECK_WAITLIST_APPROVAL = (email: string) => ({
-  url: BUTTERY_API_URL + "/waitlist/check",
+// Terms
+export const GET_TERMS_STATUS = () => ({
+  url: BUTTERY_API_URL + "/users/me/terms",
   options: {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
+    method: "GET",
+    ...cookieOptions,
   },
 });
 
-export const JOIN_WAITLIST = (name: string, email: string, buildDescription?: string) => ({
-  url: BUTTERY_API_URL + "/waitlist/join",
+export const ACCEPT_TERMS = (version: string) => ({
+  url: BUTTERY_API_URL + "/users/me/terms",
   options: {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, email, buildDescription }),
+    body: JSON.stringify({ version }),
+    ...cookieOptions,
   },
 });
 

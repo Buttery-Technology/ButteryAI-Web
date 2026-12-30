@@ -24,13 +24,6 @@ const PAGES = [
       "Compare ButteryAI plans for individuals, teams and enterprises. Local models and your own keys are free on every plan.",
   },
   {
-    path: "/waiting-list",
-    file: "waiting-list.html",
-    title: "Request access – ButteryAI",
-    ogTitle: "Request access to ButteryAI",
-    description: "Request access to ButteryAI. Tell us a bit about you, your team and what you want to build.",
-  },
-  {
     path: "/about",
     file: "about.html",
     title: "About – ButteryAI",

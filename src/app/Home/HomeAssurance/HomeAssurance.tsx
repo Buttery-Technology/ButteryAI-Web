@@ -111,9 +111,6 @@ const SecurityVisual = ({ base }: { base: number }) => (
         </li>
       ))}
     </ul>
-    <span className={`${styles.soc} ${styles.reveal}`} style={at(base + 1)}>
-      SOC 2 — coming 2027
-    </span>
   </div>
 );
 
@@ -130,7 +127,7 @@ const COLUMNS: { eyebrow: string; title: string; text: string; summary: string; 
     eyebrow: "Security",
     title: "Secure by default.",
     text: "Encryption, access roles, policies and a record of every step, built in.",
-    summary: "Built in: encryption, access roles, policies and an audit record. SOC 2 — coming 2027.",
+    summary: "Built in: encryption, access roles, policies and an audit record.",
     visual: (base) => <SecurityVisual base={base} />,
   },
 ];

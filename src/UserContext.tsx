@@ -1,7 +1,8 @@
 import { createContext, type ReactNode, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { srpSignIn } from "./lib/srpSignIn";
-import { GET_CURRENT_USER, LOGOUT, BUTTERY_API_URL } from "./api";
+import { GET_CURRENT_USER, LOGOUT, BUTTERY_API_URL, GET_TERMS_STATUS, ACCEPT_TERMS } from "./api";
+import { acceptTermsOnGoogleReturn, clearTermsPending, retryUnsavedTerms, type TermsDeps } from "./lib/signInHandoff";
 
 type ButteryUser = {
   id: string;
@@ -30,9 +31,25 @@ type TUserContext = {
   signInWithGoogle: () => void;
   signOut: () => void;
   refreshUser: () => Promise<void>;
+  retryTerms: () => Promise<void>;
 };
 
 export const UserContext = createContext<TUserContext | null>(null);
+
+const termsDeps = (): TermsDeps => ({
+  store: window.sessionStorage,
+  getStatus: async () => {
+    const { url, options } = GET_TERMS_STATUS();
+    const response = await fetch(url, options);
+    if (!response.ok) throw new Error("Terms status unavailable");
+    return response.json();
+  },
+  accept: async (version) => {
+    const { url, options } = ACCEPT_TERMS(version);
+    const response = await fetch(url, options);
+    return response.ok;
+  },
+});
 
 export const UserContextProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<ButteryUser | null>(null);
@@ -56,7 +73,9 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
       const userData = await response.json();
       setUser(userData);
       setIsUserSignedIn(true);
+      await acceptTermsOnGoogleReturn(termsDeps());
     } catch {
+      clearTermsPending(window.sessionStorage);
       setUser(null);
       setIsUserSignedIn(false);
     } finally {
@@ -65,6 +84,7 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
   }
 
   async function signIn(email: string, password: string) {
+    clearTermsPending(window.sessionStorage);
     try {
       setError(null);
       setIsLoading(true);
@@ -97,11 +117,18 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
     setIsUserSignedIn(true);
   }
 
+  async function retryTerms() {
+    setIsLoading(true);
+    await retryUnsavedTerms(termsDeps());
+    setIsLoading(false);
+  }
+
   function signInWithGoogle() {
     window.location.href = BUTTERY_API_URL + "/sso/google/authorize";
   }
 
   async function signOut() {
+    clearTermsPending(window.sessionStorage);
     try {
       const { url, options } = LOGOUT();
       await fetch(url, options);
@@ -128,6 +155,7 @@ export const UserContextProvider = ({ children }: { children: ReactNode }) => {
         signInWithGoogle,
         signOut,
         refreshUser,
+        retryTerms,
       }}
     >
       {children}

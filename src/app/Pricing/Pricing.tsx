@@ -63,7 +63,6 @@ const PLANS: Plan[] = [
       "Shared organization with roles",
       "25,000 credits / seat / month, shared",
       "Organization audit history",
-      "SOC 2 — coming 2027",
       "Email support (8h business)",
     ],
   },
@@ -91,11 +90,11 @@ const COMPARISON: Group[] = [
   {
     category: "Intelligence",
     rows: [
-      { label: "Routing engine", cells: ["Local-only", "Hybrid + intelligent", "+ multi-cluster within org", "+ federated cross-org"] },
+      { label: "Routing engine", cells: ["Local-only", "Hybrid", "Hybrid", "Hybrid"] },
       { label: "Management engine", cells: ["Basic — single tool", "Multi-step + verification", "Parallel multi-node + allowlists", "BYO orchestration LLM, on-prem"] },
       { label: "KnowledgeIntelligence", cells: ["—", "Auto-extract + scoring", "+ custom criteria, multi-source", "+ domain scoring models"] },
-      { label: "TrustIntelligence", cells: ["Self-monitoring only", "Full per-entity scoring", "+ cross-cluster aggregation", "+ federated trust across orgs"] },
-      { label: "Knowledge & RAG", cells: ["Local files + BM25", "+ remote embeddings, vector search", "+ multi-cluster sync", "+ BYO embeddings, federated graph"] },
+      { label: "TrustIntelligence", cells: ["Self-monitoring only", "Full per-entity scoring", "Full per-entity scoring", "Full per-entity scoring"] },
+      { label: "Knowledge & RAG", cells: ["Local files + BM25", "+ remote embeddings, vector search", "+ remote embeddings, vector search", "+ remote embeddings, vector search"] },
     ],
   },
   {
@@ -106,7 +105,6 @@ const COMPARISON: Group[] = [
       { label: "Access per resource", cells: ["—", "—", "Per specialist, knowledge, skill or workflow", "Per specialist, knowledge, skill or workflow"] },
       { label: "Governance", cells: ["—", "Basic policy gates", "Per-org custom policies", "+ compliance reporting + export"] },
       { label: "Organization audit history", cells: ["—", "—", "Included", "Included"] },
-      { label: "Compliance posture", cells: ["—", "—", "SOC 2 — coming 2027", "SOC 2 — coming 2027"] },
     ],
   },
   {

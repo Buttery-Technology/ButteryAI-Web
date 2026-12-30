@@ -1,10 +1,9 @@
 import { ReactNode, useLayoutEffect } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { UserContextProvider } from "./UserContext";
 import { Home } from "./app/Home";
 import { Login } from "./app/Login";
-import { WaitingList } from "./app/WaitingList";
 import { Pricing } from "./app/Pricing";
 import { Download } from "./app/Download";
 import { About } from "./app/About";
@@ -38,8 +37,9 @@ const App = () => {
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/download" element={<Download />} />
             <Route path="/about" element={<About />} />
-            <Route path="/waiting-list" element={<WaitingList />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/waiting-list" element={<Navigate to="/login?error=signups_closed" replace />} />
+            <Route path="/login" element={<Login mode="login" />} />
+            <Route path="/signup" element={<Login mode="signup" />} />
             <Route
               path="/setup/*"
               element={
