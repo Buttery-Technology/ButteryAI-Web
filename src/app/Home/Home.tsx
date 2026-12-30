@@ -4,6 +4,7 @@ import { useDocumentTitle } from "@hooks";
 import { NavBar } from "../NavBar";
 import { HomeHero } from "./HomeHero";
 import { HomeFeatures } from "./HomeFeatures";
+import { HomeSystem } from "./HomeSystem";
 import { HomeSpecialists } from "./HomeSpecialists";
 import { HomeStakes } from "./HomeStakes";
 import { HomeSteps } from "./HomeSteps";
@@ -39,6 +40,7 @@ const Home = () => {
       <HomeHero />
       <ScrollCue />
       <HomeFeatures />
+      <HomeSystem />
       <HomeSpecialists />
       <HomeStakes />
       <HomeScoring />

@@ -7,8 +7,8 @@ import styles from "./HomeFeatures.module.scss";
 const FEATURES = [
   {
     tag: "Build",
-    title: "Build the whole system.",
-    text: "Build a whole AI system, not a one-off bot: AI specialists that work together to finish a task.",
+    title: "Get whole tasks done.",
+    text: "Build AI specialists that work together and use your tools to finish a task.",
     points: [
       ["Built from your parts.", "Your rules, knowledge, tools and approvals go into one system you can see."],
       [
