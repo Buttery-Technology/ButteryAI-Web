@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useState, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import butteryaiLogo from "@assets/logos/ButteryAI-Logo.svg";
 import { HEX_PATH, HEX_VIEWBOX, prefersReducedMotion, scrollToEnterprise, useInView } from "../shared";
@@ -67,13 +67,13 @@ const FEATURES = [
 ] as const;
 
 const ALT =
-  "Example: a ButteryAI window for a new-customer onboarding system. Intake, Setup and Welcome pass a new account along until the task is done. A model switches between local and cloud, a capacity bar grows as new accounts queue up and eases back as they clear, and a note shows that local work adds no usage charge. A step trail lists who took each step, why it went there and how it scored. Three teammates share the same system, and a rule one of them adds shows up for all, with a list of who can use it.";
+  "Example: a ButteryAI window for a customer onboarding AI system with three steps: Intake, Setup and Welcome. The steps check off one by one until the task is done. Each step has a Local or Cloud switch, and you switch Setup to the cloud. A record shows why Intake and Welcome were chosen, that your check sent Setup back for one revision to fix a missing billing contact, and the answer’s score. One teammate adds a rule, another adds knowledge and a third gives another team access.";
 
 const SCENES = [
-  { crumb: "System", steps: [600, 1000, 1000, 1000], hold: 2400 },
-  { crumb: "Run", steps: [800, 1100, 1800], hold: 2200 },
-  { crumb: "Record", steps: [500, 900, 900, 900], hold: 2600 },
-  { crumb: "Team", steps: [600, 800, 1000], hold: 2600 },
+  { crumb: "System", steps: [600, 900, 900, 900], hold: 2400 },
+  { crumb: "Models", steps: [1000], hold: 2800 },
+  { crumb: "Record", steps: [500, 800, 800, 900], hold: 2600 },
+  { crumb: "Team", steps: [500, 800, 800], hold: 2600 },
 ];
 const FINAL = SCENES.map((s) => s.steps.length);
 const RESET_AFTER = 600;
@@ -82,41 +82,35 @@ const TEAM = [
   {
     name: "Intake",
     role: "Takes the request",
+    why: "Chosen for its scores on new accounts",
     color: "#288ED2",
     glyph: ["M7.5 12.6h2.4l.9 1.4h2.4l.9-1.4h2.4", "M8.8 8h6.4l1.3 4.6v3.4h-9v-3.4z"],
   },
   {
     name: "Setup",
     role: "Sets up the account",
+    why: "Your check caught a missing billing contact",
     color: "#755CBA",
     glyph: ["M7.6 9.6h5.2M15.6 9.6h.8", "M14.2 8.2v2.8", "M7.6 14.4h1.2M11.6 14.4h4.8", "M10.2 13v2.8"],
   },
   {
     name: "Welcome",
-    role: "Drafts the email",
+    role: "Drafts the welcome email",
+    why: "Chosen for its scores on welcome emails",
     color: "#0F9B81",
     glyph: ["M7.4 8.6h9.2v6.8H7.4z", "M7.6 9 12 12.4 16.4 9"],
   },
 ] as const;
 
-const PARTS = ["Rules", "Knowledge", "Tools", "Approvals"];
-
-const TRAIL = [
-  { did: "Took the request", why: "Chosen because it scores best on new accounts" },
-  { did: "Set up the account", retry: "Retried once", why: "Your check caught a missing billing contact" },
-  { did: "Drafted the welcome email", why: "Chosen because its welcome emails score best" },
-];
-
 const PEOPLE = [
-  { initial: "M", tone: "blue" },
-  { initial: "D", tone: "violet" },
-  { initial: "A", tone: "green" },
+  { initial: "M", tone: "blue", did: "Maya added a rule", what: "Confirm the billing contact" },
+  { initial: "D", tone: "violet", did: "Diego added knowledge", what: "Onboarding checklist" },
+  { initial: "A", tone: "green", did: "Ana gave access", what: "Customer success can use this system" },
 ] as const;
-
-const ACCESS = ["Account managers", "Customer success", "Billing team"];
 
 const on = (v: boolean) => (v ? "1" : "0");
 const vars = (v: Record<string, number>) => v as CSSProperties;
+const stepState = (s: number, k: number) => (s > k + 1 ? "done" : s === k + 1 ? "active" : "idle");
 
 const Icon = ({ d, viewBox, className, weight = 1.6 }: { d: string[]; viewBox: string; className?: string; weight?: number }) => (
   <svg
@@ -138,7 +132,6 @@ const Icon = ({ d, viewBox, className, weight = 1.6 }: { d: string[]; viewBox: s
 const CHECK = ["M2.8 6.2 5 8.4l4.2-4.6"];
 const CHEVRON = ["M4.5 2.5 8 6l-3.5 3.5"];
 const ARROW_DOWN = ["M6 2.5v7M3 6.6 6 9.6l3-3"];
-const SHIELD = ["M10 2.4l6 2.3v4.7c0 3.9-2.6 6.7-6 8.2-3.4-1.5-6-4.3-6-8.2V4.7z", "M7.4 10l1.8 1.8 3.4-3.6"];
 
 const Mark = ({ k, className }: { k: number; className?: string }) => (
   <svg className={className} viewBox={HEX_VIEWBOX} aria-hidden="true">
@@ -158,22 +151,27 @@ const Mark = ({ k, className }: { k: number; className?: string }) => (
   </svg>
 );
 
-const Avatar = ({ k, small, live }: { k: number; small?: boolean; live?: boolean }) => (
-  <span
-    className={`${styles.avatar} ${small ? styles.avatarSmall : ""}`}
-    data-tone={PEOPLE[k].tone}
-    data-on={live === undefined ? undefined : on(live)}
-    style={vars({ "--k": k })}
-  >
+const Avatar = ({ k, className }: { k: number; className?: string }) => (
+  <span className={`${styles.avatar} ${className ?? ""}`} data-tone={PEOPLE[k].tone}>
     {PEOPLE[k].initial}
   </span>
 );
 
+const Row = ({ lead, title, note, end, state }: { lead: ReactNode; title: ReactNode; note: ReactNode; end?: ReactNode; state: string }) => (
+  <div className={styles.row} data-state={state}>
+    {lead}
+    <span className={styles.rowMain}>
+      <span className={styles.rowTitle}>{title}</span>
+      <span className={styles.rowNote}>{note}</span>
+    </span>
+    {end && <span className={styles.rowEnd}>{end}</span>}
+  </div>
+);
+
 const SystemScene = ({ s }: { s: number }) => (
   <>
-    <div className={styles.task}>
-      <span className={styles.label}>Task</span>
-      <span className={styles.taskText}>Onboard a new customer</span>
+    <div className={styles.top}>
+      <span className={styles.topText}>Onboard a new customer</span>
       <span className={styles.status}>
         <span className={styles.chip} data-tone="blue" data-on={on(s < 4)}>
           Working
@@ -184,23 +182,20 @@ const SystemScene = ({ s }: { s: number }) => (
         </span>
       </span>
     </div>
-    <div className={styles.tiles} style={vars({ "--at": Math.max(0, Math.min(s, 3) - 1) })}>
-      <span className={styles.highlight} data-on={on(s >= 1 && s <= 3)} />
+    <div className={styles.rows}>
       {TEAM.map((t, k) => (
-        <div key={t.name} className={styles.tile} data-state={s > k + 1 ? "done" : s === k + 1 ? "active" : "idle"}>
-          <Mark k={k} className={styles.tileMark} />
-          <span className={styles.tileName}>{t.name}</span>
-          <span className={styles.tileRole}>{t.role}</span>
-          <Icon d={CHECK} viewBox="0 0 12 12" className={styles.tileCheck} weight={1.8} />
-        </div>
-      ))}
-    </div>
-    <div className={styles.parts}>
-      <span className={styles.label}>Built from</span>
-      {PARTS.map((p) => (
-        <span key={p} className={styles.part}>
-          {p}
-        </span>
+        <Row
+          key={t.name}
+          state={stepState(s, k)}
+          lead={<Mark k={k} className={styles.rowMark} />}
+          title={t.name}
+          note={t.role}
+          end={
+            <span className={styles.state}>
+              <Icon d={CHECK} viewBox="0 0 12 12" weight={1.8} />
+            </span>
+          }
+        />
       ))}
     </div>
   </>
@@ -208,134 +203,90 @@ const SystemScene = ({ s }: { s: number }) => (
 
 const RunScene = ({ s }: { s: number }) => (
   <>
-    <span className={styles.label}>Model for each step</span>
-    <div className={styles.models}>
+    <div className={styles.top}>
+      <span className={styles.topText}>You choose where each step runs</span>
+    </div>
+    <div className={styles.rows}>
       {TEAM.map((t, k) => {
         const cloud = k === 1 && s >= 1;
         return (
-          <div key={t.name} className={styles.modelRow}>
-            <Mark k={k} className={styles.rowMark} />
-            <span className={styles.modelName}>{t.name}</span>
-            <span className={styles.switch} data-cloud={on(cloud)}>
-              <span className={styles.thumb} />
-              <span className={styles.switchLocal}>Local</span>
-              <span className={styles.switchCloud}>Cloud</span>
-            </span>
-            <span className={styles.free} data-on={on(!cloud)}>
-              No usage charge
-            </span>
-          </div>
+          <Row
+            key={t.name}
+            state="on"
+            lead={<Mark k={k} className={styles.rowMark} />}
+            title={t.name}
+            note={
+              <span className={styles.swap}>
+                <span data-on={on(!cloud)}>Uses no credits</span>
+                <span data-on={on(cloud)}>Scales on demand</span>
+              </span>
+            }
+            end={
+              <span className={styles.switch} data-cloud={on(cloud)}>
+                <span className={styles.thumb} />
+                <span className={styles.switchLocal}>Local</span>
+                <span className={styles.switchCloud}>Cloud</span>
+              </span>
+            }
+          />
         );
       })}
-    </div>
-    <div className={styles.capacity}>
-      <div className={styles.capacityHead}>
-        <span className={styles.label}>Capacity</span>
-        <span className={styles.queue}>
-          {Array.from({ length: 6 }, (_, k) => (
-            <i key={k} data-on={on(s === 2)} style={vars({ "--k": k })} />
-          ))}
-        </span>
-      </div>
-      <span className={styles.track}>
-        <span className={styles.fill} data-high={on(s === 2)} />
-      </span>
-      <span className={styles.capacityNote}>Grows as work queues up, then eases back</span>
     </div>
   </>
 );
 
 const RecordScene = ({ s }: { s: number }) => (
   <>
-    <div className={styles.request}>
-      <span className={styles.label}>
-        Asked by <span className={styles.labelMeta}>Account manager</span>
+    <div className={styles.top}>
+      <span className={styles.topText}>Why each step ran</span>
+      <span className={styles.score} data-on={on(s >= 4)}>
+        Score
+        <span className={styles.chip} data-tone="green" data-on="1">
+          Strong
+        </span>
       </span>
-      <span className={styles.requestText}>Onboard a new customer</span>
     </div>
-    <dl className={styles.trail}>
-      {TRAIL.map((row, k) => (
-        <div key={row.did} className={styles.trailRow} data-state={s > k + 1 ? "done" : s === k + 1 ? "active" : "idle"}>
-          <dt className={styles.trailWho}>
-            <Mark k={k} className={styles.rowMark} />
-            {TEAM[k].name}
-          </dt>
-          <dd className={styles.trailWhat}>
-            <span className={styles.strong}>{row.did}</span>
-            {"retry" in row && (
-              <span className={styles.chip} data-tone="neutral" data-on="1">
-                {row.retry}
+    <div className={styles.rows}>
+      {TEAM.map((t, k) => (
+        <Row
+          key={t.name}
+          state={s > k ? "on" : "idle"}
+          lead={<Mark k={k} className={styles.rowMark} />}
+          title={t.name}
+          note={t.why}
+          end={
+            k === 1 && (
+              <span className={styles.chip} data-tone="neutral" data-on={on(s >= 2)}>
+                Revised once
               </span>
-            )}
-            <span className={styles.note}>{row.why}</span>
-          </dd>
-        </div>
+            )
+          }
+        />
       ))}
-      <div className={styles.trailRow} data-state={s >= 4 ? "done" : "idle"}>
-        <dt className={styles.trailWho}>Score</dt>
-        <dd className={styles.trailWhat}>
-          <span className={styles.meter} data-on={on(s >= 4)}>
-            <span />
-          </span>
-          <span className={styles.chip} data-tone="green" data-on={on(s >= 4)}>
-            Strong
-          </span>
-        </dd>
-      </div>
-    </dl>
+    </div>
   </>
 );
 
 const TeamScene = ({ s }: { s: number }) => (
   <>
-    <div className={styles.builders}>
-      <span className={styles.label}>Built by</span>
+    <div className={styles.top}>
+      <span className={styles.topText}>Shared with your team</span>
       <span className={styles.people}>
         {PEOPLE.map((p, k) => (
           <Avatar key={p.initial} k={k} />
         ))}
       </span>
     </div>
-    <div className={styles.teamGrid}>
-      <div>
-        <span className={styles.label}>Rules</span>
-        <div className={styles.rules}>
-          <div className={styles.ruleRow}>
-            <Icon d={SHIELD} viewBox="0 0 20 20" className={styles.ruleIcon} />
-            <span className={styles.ruleText}>Use the onboarding checklist</span>
-            <span className={styles.seen}>
-              {PEOPLE.map((p, k) => (
-                <Avatar key={p.initial} k={k} small />
-              ))}
-            </span>
-          </div>
-          <div className={styles.ruleRow} data-new="1" data-on={on(s >= 1)}>
-            <Icon d={SHIELD} viewBox="0 0 20 20" className={styles.ruleIcon} />
-            <span className={styles.ruleText}>
-              Confirm the billing contact
-              <span className={styles.ruleMeta}>Added by M</span>
-            </span>
-            <span className={styles.seen}>
-              {PEOPLE.map((p, k) => (
-                <Avatar key={p.initial} k={k} small live={k === 0 ? s >= 1 : s >= 2} />
-              ))}
-            </span>
-          </div>
-        </div>
-      </div>
-      <div>
-        <span className={styles.label}>Who can use it</span>
-        <div className={styles.access}>
-          {ACCESS.map((a, k) => (
-            <div key={a} className={styles.accessRow}>
-              <span className={styles.accessName}>{a}</span>
-              <span className={styles.chip} data-tone="green" data-on={on(s >= 3)} style={vars({ "--k": k })}>
-                Can use
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className={styles.rows}>
+      {PEOPLE.map((p, k) => (
+        <Row
+          key={p.initial}
+          state={s > k ? "on" : "off"}
+          lead={<Avatar k={k} className={styles.rowAvatar} />}
+          title={p.did}
+          note={p.what}
+        />
+      ))}
     </div>
   </>
 );
