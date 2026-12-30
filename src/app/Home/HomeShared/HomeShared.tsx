@@ -51,7 +51,7 @@ const PLUS_GRID = ["M3.5 3.5h5v5h-5zM11.5 3.5h5v5h-5zM3.5 11.5h5v5h-5z", "M14 11
 const SHIELD = ["M10 2.4l6 2.3v4.7c0 3.9-2.6 6.7-6 8.2-3.4-1.5-6-4.3-6-8.2V4.7z", "M7.4 10l1.8 1.8 3.4-3.6"];
 
 const POINTS = [
-  { title: "Publish", text: "Share a whole AI system or one part with your team, your partners or everyone.", icon: UPLOAD },
+  { title: "Publish", text: "Share a whole AI system or one part with everyone.", icon: UPLOAD },
   { title: "Use", text: "See how others built theirs, talk it through, and put it to work right away.", icon: PLUS_GRID },
   { title: "Stay secure", text: "Each one runs under your rules, and your data stays yours.", icon: SHIELD },
 ];
@@ -156,7 +156,7 @@ const Library = ({ stage }: { stage: number }) => (
         </div>
         <span className={styles.tileName}>Build your own</span>
         <span className={styles.publisher}>A system or one part</span>
-        <span className={styles.job}>Publish it to your team or beyond</span>
+        <span className={styles.job}>Publish it for everyone</span>
       </div>
     </div>
   </div>
@@ -171,17 +171,14 @@ const HomeShared = () => {
   return (
     <section className={styles.root} data-section="shared" id="shared">
       <header className={styles.header}>
-        <div className={styles.eyebrowRow}>
-          <span className={styles.eyebrow}>Where AI is going</span>
-          <span id="shared-soon" className={styles.soon}>Coming soon</span>
-        </div>
-        <h2 className={styles.title} aria-describedby="shared-soon">
+        <span className={styles.eyebrow}>Where AI is going</span>
+        <h2 className={styles.title}>
           Publish your AI. <span>Use everyone else&apos;s.</span>
         </h2>
         <p className={styles.subtitle}>
           Companies publish the AI they build, whole systems or single parts. Others can see how each one works,
-          discuss it, use it and pay for it. Each one runs inside ButteryAI, so your data stays protected and each
-          answer is still scored.
+          discuss it and add it to their ButteryAI workspace for free. Each one runs inside ButteryAI, so your data
+          stays protected and each answer is still scored.
         </p>
       </header>
 

@@ -5,12 +5,10 @@ import { Download } from "./app/Download";
 import { EvaluationMetrics } from "./app/EvaluationMetrics";
 import { GUIDES, GuidePage, Guides, guidePath, guideTitle } from "./app/Guides";
 import { Pricing } from "./app/Pricing";
-import { WaitingList } from "./app/WaitingList";
 
 const PAGES = {
   "/download": Download,
   "/pricing": Pricing,
-  "/waiting-list": WaitingList,
   "/about": About,
   "/evaluation-metrics": EvaluationMetrics,
 };

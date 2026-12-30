@@ -71,10 +71,10 @@ const HomeTransparency = () => {
       <div className={styles.header}>
         <span className={styles.eyebrow}>Inside every answer</span>
         <h2 id="transparency-title" className={styles.title}>
-          Revolutionary transparency, <span>answers you can trust</span>.
+          Built-in transparency, <span>answers you can trust</span>.
         </h2>
         <p className={styles.subtitle}>
-          Every answer from your AI specialists leaves a record your team can open. You see how
+          Every answer from your AI specialists leaves a record you can open. You see how
           each one came together, and every score feeds back in, so routing and sources keep improving.
         </p>
       </div>

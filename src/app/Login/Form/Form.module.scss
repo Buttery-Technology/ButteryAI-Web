@@ -29,6 +29,11 @@
   &:hover {
     background-color: #efefef;
   }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .divider {
@@ -133,4 +138,45 @@
   text-align: center;
   font-size: 14px;
   color: #d12a89;
+}
+
+.terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 0 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #576773;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    accent-color: #288ed2;
+  }
+}
+
+.termsLink {
+  color: #288ed2;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.switch {
+  font-size: 14px;
+  color: #576773;
+
+  a {
+    color: #288ed2;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
