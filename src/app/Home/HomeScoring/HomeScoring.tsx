@@ -61,7 +61,7 @@ const ROWS: { label: string; who: SpecialistName; line?: string; end?: string; t
 const POINTS = [
   {
     title: "Metrics at every level",
-    text: "Scores roll up live by specialist, kind of work, route and knowledge source.",
+    text: "Scores roll up live for each AI, kind of work, route and knowledge source.",
     color: "#288ed2",
     icon: ["M4 19.5h16", "M7 16v-5", "M12 16V6.5", "M17 16v-8"],
   },
@@ -73,7 +73,7 @@ const POINTS = [
   },
   {
     title: "Routing that learns",
-    text: "Each kind of work goes to the specialist that scores best on it. When the results change, the route does too.",
+    text: "Each kind of work goes to the AI that scores best on it. When the results change, the route does too.",
     color: "#755cba",
     icon: [
       "M3 12h5c2.4 0 3.1-1 4.3-3.1L13.5 7H20",
@@ -192,7 +192,7 @@ const HomeScoring = () => {
                   Kind of work
                   <Icon className={styles.tabChevron} d={["M3 4.5 6 7.5l3-3"]} viewBox="0 0 12 12" />
                 </span>
-                <span className={styles.tab}>Specialist</span>
+                <span className={styles.tab}>AI system</span>
                 <span className={styles.tab}>Route</span>
                 <span className={styles.tab}>Source</span>
               </span>
@@ -211,8 +211,8 @@ const HomeScoring = () => {
                     <SpecialistMark name="Finance" className={styles.mark} />
                   </span>
                   <span className={styles.who} data-moved={moved}>
-                    <span>Support Specialist</span>
-                    <span>Finance Specialist</span>
+                    <span>Support AI</span>
+                    <span>Finance AI</span>
                   </span>
                 </span>
               </div>
@@ -303,13 +303,13 @@ const HomeScoring = () => {
             </div>
           </div>
           <p className={styles.srOnly}>
-            Example: a live Metrics view in ButteryAI, shown by kind of work, with tabs to view it by specialist, route
+            Example: a live Metrics view in ButteryAI, shown by kind of work, with tabs to view it by AI system, route
             or source, and a running count of answers scored today. A trend line tracks how billing answers score from
             launch to now, next to a flat dashed line for the test run before launch. Right after a new billing policy,
             the live line dips and billing questions are marked slipping, while the test before launch still looks
-            fine. From then on, billing questions go to the Finance Specialist, which scores best on them, instead of
-            the Support Specialist, and the line climbs back on track. Below, order tracking with the Support
-            Specialist holds steady and market updates with the Research Specialist keep improving.
+            fine. From then on, billing questions go to Finance AI, which scores best on them, instead of
+            Support AI, and the line climbs back on track. Below, order tracking with
+            Support AI holds steady and market updates with Research AI keep improving.
           </p>
         </div>
 

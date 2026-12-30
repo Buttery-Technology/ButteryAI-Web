@@ -20,7 +20,7 @@ const CHIP_ICON: Record<Tone, string[]> = {
 };
 
 const STEPS = [
-  { label: "Routed", caption: "Sent to the specialist that fits" },
+  { label: "Routed", caption: "Sent to the AI that fits" },
   { label: "Checked", caption: "Scored, and compared with your files if the check is on" },
   { label: "Retried", caption: "Sent back with new guidance" },
   { label: "Shown", caption: "Then it reaches your team" },
@@ -42,7 +42,7 @@ const PROOF = [
   {
     tone: "retry",
     lead: "Retried or re-routed.",
-    text: "Weak answers go back with new guidance, or to a better-fit specialist.",
+    text: "Weak answers go back with new guidance, or to a better-fit AI.",
     icon: [
       "M2.5 10h5c2 0 2.6-.8 3.6-2.6L12 6h5M7.5 10c2 0 2.6.8 3.6 2.6L12 14h5",
       "M14.6 3.6 17 6l-2.4 2.4M14.6 11.6 17 14l-2.4 2.4",
@@ -130,7 +130,7 @@ const HomeStakes = () => {
         </h2>
         <p className={styles.subtitle}>
           A confident wrong answer in a contract, a quote or a support reply costs real money. ButteryAI scores every
-          answer, and the source check compares a specialist’s answers with your files and flags the claims they don’t
+          answer, and the source check compares an AI’s answers with your files and flags the claims they don’t
           back up.
         </p>
       </header>
@@ -176,7 +176,7 @@ const HomeStakes = () => {
                 <img className={styles.logo} src={butteryaiLogo} alt="" />
                 <span className={styles.brand}>ButteryAI</span>
                 <Icon className={styles.chevron} d={["M4.5 2.5 8 6l-3.5 3.5"]} viewBox="0 0 12 12" />
-                <span className={styles.crumbSpec}>Contracts Specialist</span>
+                <span className={styles.crumbSpec}>Contracts AI</span>
               </span>
               <button type="button" className={styles.replay} onClick={replay} aria-label="Replay the example">
                 <Icon d={["M4.2 10a5.8 5.8 0 1 0 1.9-4.3", "M4 3.4v3.4h3.4"]} viewBox="0 0 20 20" />
@@ -196,7 +196,7 @@ const HomeStakes = () => {
                 <div className={styles.body}>
                   <div className={styles.meta} data-on={on(1)}>
                     <HexMark className={styles.metaHex} />
-                    <span className={styles.who}>{CONTRACTS.name} Specialist</span>
+                    <span className={styles.who}>{CONTRACTS.name} AI</span>
                     <Chip tone="routed">Routed</Chip>
                   </div>
 
@@ -264,7 +264,7 @@ const HomeStakes = () => {
         </p>
 
         <p className={styles.srOnly}>
-          Example: asked how much notice ends the supply agreement, the Contracts Specialist’s first draft said 30
+          Example: asked how much notice ends the supply agreement, Contracts AI’s first draft said 30
           days’ notice. ButteryAI flagged it because no source backs it up, sent it back with new guidance to quote the
           termination clause, and returned 60 days’ notice, sourced to Supply Agreement §9.2 and marked trusted.
         </p>

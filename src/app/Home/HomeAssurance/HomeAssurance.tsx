@@ -60,7 +60,7 @@ const ControlVisual = ({ base }: { base: number }) => (
     <div className={styles.panelHead}>
       <ContractsMark />
       <span className={styles.headText}>
-        <span className={styles.headTitle}>Contracts Specialist</span>
+        <span className={styles.headTitle}>Contracts AI</span>
         <span className={styles.headSub}>Permissions</span>
       </span>
     </div>
@@ -118,9 +118,9 @@ const COLUMNS: { eyebrow: string; title: string; text: string; summary: string; 
   {
     eyebrow: "Control",
     title: "You set the rules.",
-    text: "Choose the models, the knowledge and what each specialist can do. Your policies apply to every request.",
+    text: "Choose the models, the knowledge and what each AI can do. Your policies apply to every request.",
     summary:
-      "Example: the Contracts Specialist is allowed to read contracts and draft replies, and sending email needs approval.",
+      "Example: Contracts AI is allowed to read contracts and draft replies, and sending email needs approval.",
     visual: (base) => <ControlVisual base={base} />,
   },
   {
