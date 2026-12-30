@@ -32,6 +32,7 @@ const ShieldIcon = () => (
 
 const AuditBar = ({ audit }: Props) => {
   const [open, setOpen] = useState<Open>(null);
+  const [scoreButton, setScoreButton] = useState<HTMLButtonElement | null>(null);
   const close = useCallback(() => setOpen(null), []);
   const score = displayScore(audit);
   const tier = score ? scoreTier(scorePercent(score.score)) : null;
@@ -48,8 +49,9 @@ const AuditBar = ({ audit }: Props) => {
         </span>
       )}
       {score && tier && (
-        <span className={styles.anchor}>
+        <>
           <button
+            ref={setScoreButton}
             type="button"
             className={`${styles.score} ${styles[tier]}`}
             title={METRIC_NAMES[score.metric]}
@@ -59,8 +61,8 @@ const AuditBar = ({ audit }: Props) => {
           >
             {formatPercent(score.score)}
           </button>
-          {open === "scores" && <ScorePopover audit={audit} canViewTrail={hasVisualTrail(audit)} onViewTrail={() => setOpen("trail")} onClose={close} />}
-        </span>
+          {open === "scores" && <ScorePopover anchor={scoreButton} audit={audit} canViewTrail={hasVisualTrail(audit)} onViewTrail={() => setOpen("trail")} onClose={close} />}
+        </>
       )}
       {audit.permissionGrantCount > 0 && (
         <span className={styles.permissions} title={permissionCountHelp(audit.permissionGrantCount)}>
