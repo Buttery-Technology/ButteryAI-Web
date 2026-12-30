@@ -1,4 +1,5 @@
 import type { ConversationSummary, MessageSummary } from "../types/api";
+import { parseAuditMetadata, type AuditInfo } from "./auditMetadata";
 
 export const CONVERSATION_PAGE_SIZE = 50;
 export const CONVERSATION_MAX_PAGE = 200;
@@ -10,6 +11,7 @@ export interface ChatEntry {
   text: string;
   id?: string;
   queryID?: string;
+  audit?: AuditInfo;
 }
 
 export function mergeConversations(current: ConversationSummary[], incoming: ConversationSummary[]): ConversationSummary[] {
@@ -57,6 +59,10 @@ export function chatEntryFromMessage(message: MessageSummary): ChatEntry {
   const entry: ChatEntry = { sender: message.authorType === "user" ? "user" : "ai", text: message.content, id: message.id };
   const raw = message.metadata?.queryId ?? message.metadata?.queryID;
   if (entry.sender === "ai" && typeof raw === "string" && QUERY_ID.test(raw.trim())) entry.queryID = raw.trim();
+  if (entry.sender === "ai") {
+    const audit = parseAuditMetadata(message.metadata);
+    if (audit) entry.audit = audit;
+  }
   return entry;
 }
 
