@@ -60,7 +60,7 @@ const POINTS = [
   },
   {
     title: "Caught by your checks",
-    text: "Set a bar for a specialist, and answers that fall under it are reported or revised before they go out.",
+    text: "Set a bar for an AI, and answers that fall under it are reported or revised before they go out.",
     icon: SHIELD,
   },
   {
@@ -76,7 +76,7 @@ const POINTS = [
 ];
 
 const SUMMARY =
-  "Example: the Sales Specialist’s evaluation settings. Two built-in checks, stays on topic and clear, friendly tone, are joined by two of your own: quotes the current price list, and discounts over 15% need a sales lead, which must pass. The bar is raised to strict. A customer asks for 20% off a two-year plan. The draft says yes. The built-in checks pass it, but your checks catch it, and the specialist retries. The new answer offers 15% off and says the sales lead has been asked about going further, quoting Price list 2026, and passes your checks.";
+  "Example: Sales AI’s evaluation settings. Two built-in checks, stays on topic and clear, friendly tone, are joined by two of your own: quotes the current price list, and discounts over 15% need a sales lead, which must pass. The bar is raised to strict. A customer asks for 20% off a two-year plan. The draft says yes. The built-in checks pass it, but your checks catch it, and the AI retries. The new answer offers 15% off and says the sales lead has been asked about going further, quoting Price list 2026, and passes your checks.";
 
 const builtInFor = (s: number): Status => (s < 4 ? "hidden" : s === 4 ? "checking" : "passed");
 const yoursFor = (s: number): Status =>
@@ -153,7 +153,7 @@ const Answer = ({ s, answerRef }: { s: number; answerRef: RefObject<HTMLDivEleme
       <div className={styles.reply} data-on={on(s >= 4)}>
         <SpecialistMark name="Sales" className={styles.mark} />
         <span className={styles.replyBody}>
-          <span className={styles.who}>Sales Specialist</span>
+          <span className={styles.who}>Sales AI</span>
           <span className={styles.swap}>
             <span className={styles.draft} data-state={yours}>
               Yes, we can do <span className={styles.flagged}>20% off</span> on a two-year plan.
@@ -206,7 +206,7 @@ const HomeEvaluation = () => {
         </h2>
         <p className={styles.subtitle}>
           Generic checks only catch generic mistakes. Your business has its own rules: the discounts you can offer, the
-          price list to quote, the tone to use. Choose what each specialist is scored on and how high the bar is.
+          price list to quote, the tone to use. Choose what each AI is scored on and how high the bar is.
         </p>
       </div>
 
@@ -222,7 +222,7 @@ const HomeEvaluation = () => {
               <img className={styles.logo} src={butteryaiLogo} alt="" />
               <span className={styles.brand}>ButteryAI</span>
               <Icon className={styles.chevron} d={["M4.5 2.5 8 6l-3.5 3.5"]} viewBox="0 0 12 12" />
-              <span className={`${styles.crumbText} ${styles.wideOnly}`}>Sales Specialist</span>
+              <span className={`${styles.crumbText} ${styles.wideOnly}`}>Sales AI</span>
               <Icon className={`${styles.chevron} ${styles.wideOnly}`} d={["M4.5 2.5 8 6l-3.5 3.5"]} viewBox="0 0 12 12" />
               <span className={styles.crumbText}>Evaluation</span>
             </span>

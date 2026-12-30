@@ -124,7 +124,7 @@ const STATIONS: Station[] = [
   {
     key: "route",
     name: "Route it",
-    desc: "Sends it to the right specialist with the knowledge it needs.",
+    desc: "Sends it to the right AI with the knowledge it needs.",
     color: "#f9c000",
     Icon: RouteIcon,
     dark: true,
@@ -142,7 +142,7 @@ const STATIONS: Station[] = [
   {
     key: "run",
     name: "Run it",
-    desc: "Runs one specialist, or several at once.",
+    desc: "Runs one AI, or several at once.",
     color: "#288ed2",
     Icon: PlayIcon,
     kind: "run",
@@ -164,7 +164,7 @@ const STATIONS: Station[] = [
 
 const RUNNERS = ["Contracts", "Support", "Sales"].map((name) => SPECIALISTS.find((s) => s.name === name)!);
 
-const PRODUCT_CHIPS = ["Specialists", "Chat", "Workflows"];
+const PRODUCT_CHIPS = ["Dashboard", "Chat", "Workflows"];
 
 const RetryLabel = () => (
   <span>

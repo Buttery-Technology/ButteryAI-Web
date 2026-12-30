@@ -33,7 +33,7 @@ const TREND = ["M2.8 14.6 7.6 9.8l3 3 6.6-6.6", "M12.8 6.2h4.4v4.4"];
 const POINTS = [
   {
     title: "Open any answer",
-    text: "See who asked, which specialist took the request and why ButteryAI routed it there.",
+    text: "See who asked, which AI took the request and why ButteryAI routed it there.",
     icon: EYE,
   },
   {
@@ -48,13 +48,13 @@ const POINTS = [
   },
   {
     title: "Better over time",
-    text: "Requests go to the specialists whose answers score best, and the knowledge behind weak answers gets used less. Every answer helps the next one.",
+    text: "Each request goes to the AI that scores best at that kind of work, and the knowledge behind weak answers gets used less. Every answer helps the next one.",
     icon: TREND,
   },
 ];
 
 const SUMMARY =
-  "Example: an answer record in ButteryAI. The operations lead asked, “Are we over budget on software this quarter?” The answer: yes, once pending invoices are counted. ButteryAI routed the question to the Finance Specialist because its budget answers score best. The answer drew on the software budget spreadsheet, vendor invoices and card transactions, and earned a strong score. That score helps route the next budget question. The answer was retried once because the first draft left out pending invoices, and it was not re-routed. An updated software forecast is waiting for approval. Answers like this keep scoring stronger over time.";
+  "Example: an answer record in ButteryAI. The operations lead asked, “Are we over budget on software this quarter?” The answer: yes, once pending invoices are counted. ButteryAI routed the question to Finance AI because its budget answers score best. The answer drew on the software budget spreadsheet, vendor invoices and card transactions, and earned a strong score. That score helps route the next budget question. The answer was retried once because the first draft left out pending invoices, and it was not re-routed. An updated software forecast is waiting for approval. Answers like this keep scoring stronger over time.";
 
 const HomeTransparency = () => {
   const [reduced] = useState(prefersReducedMotion);

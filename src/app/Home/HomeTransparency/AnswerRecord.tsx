@@ -35,7 +35,7 @@ const ROWS = [
     value: (
       <>
         <SpecialistMark name="Finance" className={styles.mark} />
-        <span className={styles.strong}>Finance Specialist</span>
+        <span className={styles.strong}>Finance AI</span>
         <span className={`${styles.note} ${styles.wide}`}>Chosen because its budget answers score best</span>
       </>
     ),
