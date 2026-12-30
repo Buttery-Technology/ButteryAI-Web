@@ -28,8 +28,8 @@ const About = () => {
           conversationTitle="Return Window Question"
           userMessage="a customer wants to return a jacket after 40 days. can they?"
           metrics={[
-            { label: "specialist", value: "Support Specialist", tone: "blue" },
-            { label: "route", value: "Re-routed", tone: "muted" },
+            { label: "ai", value: "Support AI", tone: "blue" },
+            { label: "route", value: "Routed", tone: "muted" },
             { label: "trust", value: "Trusted", tone: "good" },
           ]}
         >
@@ -51,9 +51,9 @@ const About = () => {
             pile. Bring almost any model. We handle the orchestration, routing, trust and knowledge.
           </p>
           <p>
-            Inside, our real-time metric system tracks and scores every answer. It catches hallucinations and makes the
-            AI retry under new guidance, or re-routes the work to a better-fit specialist. The more your AI works,
-            the smarter it gets. And you can publish and share it securely.
+            Inside, our real-time metric system tracks and scores every answer. Each request goes to the AI that
+            scores best at that kind of work. With output checks on, a weak answer is flagged or revised. The more
+            your AI works, the smarter it gets. And you can publish and share it securely.
           </p>
         </div>
       </section>

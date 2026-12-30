@@ -20,7 +20,7 @@ export const guidePages = [
     title: "Guides – ButteryAI",
     ogTitle: "ButteryAI guides",
     description:
-      "Step-by-step guides for working with your team, your knowledge and your AI specialists in ButteryAI.",
+      "Step-by-step guides for working with your team, your knowledge and the AI you build in ButteryAI.",
   },
   ...GUIDES.map((guide) => ({
     path: guidePath(guide.slug),
