@@ -65,7 +65,7 @@ const POINTS = [
   },
   {
     title: "Better at your work",
-    text: "Every score feeds our real-time metric system, so specialists improve at what matters to you.",
+    text: "Every score feeds our real-time metric system, so your AI improves at what matters to you.",
     icon: GROW,
   },
   {

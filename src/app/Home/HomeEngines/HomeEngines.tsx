@@ -304,7 +304,7 @@ const HomeEngines = () => {
         </h2>
         <p className={styles.subtitle}>
           Routing, knowledge, evals, guardrails and monitoring work as one. Every request runs through it automatically,
-          so your team builds AI specialists instead of wiring tools together.
+          so your team builds AI systems instead of wiring tools together.
         </p>
       </div>
 
@@ -313,7 +313,7 @@ const HomeEngines = () => {
           <img src={butteryaiLogo} alt="" className={styles.productLogo} />
           <div className={styles.productText}>
             <span className={styles.productName}>ButteryAI</span>
-            <span className={styles.productTag}>The operating system for AI specialists</span>
+            <span className={styles.productTag}>The operating system for your AI</span>
           </div>
           <div className={styles.productChips}>
             {PRODUCT_CHIPS.map((c) => (
@@ -472,7 +472,7 @@ const HomeEngines = () => {
               <LoopIcon />
             </span>
             <p>
-              Every scored answer feeds back. <b>The more your specialists work, the smarter they get.</b>
+              Every scored answer feeds back. <b>The more your AI works, the smarter it gets.</b>
             </p>
           </div>
         </div>

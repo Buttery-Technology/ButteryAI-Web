@@ -74,7 +74,7 @@ const HomeTransparency = () => {
           Built-in transparency, <span>answers you can trust</span>.
         </h2>
         <p className={styles.subtitle}>
-          Every answer from your AI specialists leaves a record you can open. You see how
+          Every answer from your AI leaves a record you can open. You see how
           each one came together, and every score feeds back in, so routing and sources keep improving.
         </p>
       </div>

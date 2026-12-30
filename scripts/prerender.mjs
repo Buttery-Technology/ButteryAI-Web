@@ -13,7 +13,7 @@ const PAGES = [
     title: "Download for Mac – ButteryAI",
     ogTitle: "Download ButteryAI for Mac",
     description:
-      "Download ButteryAI for Mac and build AI specialists on your Mac. Requires a Mac with Apple silicon and macOS 26 or later.",
+      "Download ButteryAI for Mac and build AI systems from your knowledge, tools and rules. Requires a Mac with Apple silicon and macOS 26 or later.",
   },
   {
     path: "/pricing",
@@ -29,7 +29,7 @@ const PAGES = [
     title: "About – ButteryAI",
     ogTitle: "About ButteryAI",
     description:
-      "ButteryAI is the operating system for AI specialists. Build, deploy and share your own AI specialists on almost any model.",
+      "ButteryAI is the operating system for your AI. Build, deploy and share your own AI on almost any model.",
   },
   {
     path: "/evaluation-metrics",

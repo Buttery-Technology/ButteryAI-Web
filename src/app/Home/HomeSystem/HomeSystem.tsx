@@ -43,7 +43,7 @@ const HomeSystem = () => {
         </h2>
         <p className={styles.subtitle}>
           Build a system around the model: your knowledge, tools, rules and approvals, with a record of each answer.
-          Your specialists do the work, as far on their own as you allow.
+          The system does the work, as far on its own as you allow.
         </p>
       </header>
 

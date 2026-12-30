@@ -792,7 +792,7 @@ const StackUntangle = ({ outro }: { outro?: ReactNode }) => {
                       <path d={HEX_ICON} className={styles.ghostHex} />
                       <path d="M12 8.4v7.2M8.4 12h7.2" className={styles.ghostPlus} />
                     </svg>
-                    <span className={styles.specName}>Your specialist</span>
+                    <span className={styles.specName}>Add your own</span>
                   </div>
                 );
               }
@@ -809,7 +809,6 @@ const StackUntangle = ({ outro }: { outro?: ReactNode }) => {
                   <span className={styles.specText}>
                     <span className={styles.specName}>
                       {spec.name}
-                      {!narrow && " specialist"}
                     </span>
                     <span key={statuses[s]} className={styles.chip} data-status={statuses[s]}>
                       <Line viewBox="0 0 12 12">
@@ -831,7 +830,8 @@ const StackUntangle = ({ outro }: { outro?: ReactNode }) => {
       </div>
       <p className={styles.srOnly}>
         Illustration: separate AI tools wired together in a tangle, with open issues like timeouts, retry loops and cost
-        spikes, become one ButteryAI system, with AI specialists around it whose answers are routed, scored and trusted.
+        spikes, become one ButteryAI system, with AI you build for research, contracts, support, sales and finance, and
+        answers routed, scored and trusted.
       </p>
     </div>
   );

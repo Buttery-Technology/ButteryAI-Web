@@ -156,7 +156,7 @@ const HomeScoring = () => {
         </h2>
         <p className={styles.subtitle}>
           A test before launch is a snapshot. It goes stale as your policies, documents and models change. Our
-          real-time metric system scores every answer, action and route while your AI specialists work. You see
+          real-time metric system scores every answer, action and route while your AI works. You see
           what’s working and what’s slipping, and routing follows the results.
         </p>
       </div>

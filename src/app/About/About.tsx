@@ -14,11 +14,11 @@ const About = () => {
 
       <header className={styles.hero}>
         <h1 className={styles.title}>
-          We make AI specialists <span>easy</span>.
+          We make building AI <span>easy</span>.
         </h1>
         <p className={styles.intro}>
-          ButteryAI is the operating system for AI specialists. We collapsed the AI tech stack into one system, so any
-          company can build, deploy and share its own AI specialists on almost any model.
+          ButteryAI is the operating system for your AI. We collapsed the AI tech stack into one system, so any
+          company can build, deploy and share its own AI on almost any model.
         </p>
       </header>
 
@@ -42,8 +42,8 @@ const About = () => {
         <h2 className={styles.infoHeading}>The future of AI is specialized. We built the system for it.</h2>
         <div className={styles.infoBody}>
           <p>
-            Companies don&apos;t need one AI that does everything. They need AI specialists, each built for its job and
-            grounded in what the company knows.
+            Companies don&apos;t need one AI that does everything. They need AI built for each job and grounded in
+            what the company knows.
           </p>
           <p>
             Building AI usually means stitching together a pile of tools: vector databases, orchestration frameworks,
@@ -52,8 +52,8 @@ const About = () => {
           </p>
           <p>
             Inside, our real-time metric system tracks and scores every answer. It catches hallucinations and makes the
-            AI retry under new guidance, or re-routes the work to a better-fit specialist. The more your specialists
-            work, the smarter they get. And you can publish and share them securely.
+            AI retry under new guidance, or re-routes the work to a better-fit specialist. The more your AI works,
+            the smarter it gets. And you can publish and share it securely.
           </p>
         </div>
       </section>

@@ -143,7 +143,7 @@ const HomeAssurance = () => {
           Your rules. Your record. <span>Your call.</span>
         </h2>
         <p className={styles.subtitle}>
-          Security and governance come standard, so you can put AI specialists in front of your team and your customers
+          Security and governance come standard, so you can put your AI in front of your team and your customers
           with confidence.
         </p>
       </div>

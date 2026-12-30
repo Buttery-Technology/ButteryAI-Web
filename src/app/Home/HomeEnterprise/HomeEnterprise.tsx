@@ -33,12 +33,12 @@ const OFFERINGS = [
   },
   {
     title: "Engineering services",
-    text: "Our engineers build alongside yours: AI specialists, integrations with your systems and the evals that show they work.",
+    text: "Our engineers build alongside yours: AI systems, integrations with your tools and the evals that show it all works.",
     icon: ["M8.5 7 3.5 12l5 5", "M15.5 7l5 5-5 5", "M13.6 4.6 10.4 19.4"],
   },
   {
-    title: "From first specialist to launch",
-    text: "We help you get your first specialists to market, then keep improving them after go-live.",
+    title: "From first build to launch",
+    text: "We help you get your first AI systems to market, then keep improving them after go-live.",
     icon: ["M5.5 20.5V4", "M5.5 4.5h12.3l-2.6 4.2 2.6 4.2H5.5"],
   },
 ];
@@ -161,7 +161,7 @@ const HomeEnterprise = () => {
         </h2>
         <p className={styles.subtitle}>
           ButteryAI runs in your cloud or on your own hardware. Our engineers work with your team to tune the stack you
-          already have and ship your AI specialists.
+          already have and ship your AI systems.
         </p>
       </header>
 

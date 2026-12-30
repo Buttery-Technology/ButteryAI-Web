@@ -18,7 +18,7 @@ const HomeHero = () => (
                 Easy to build and <span>yours to control</span>
               </h2>
               <p className={styles.outroText}>
-                Build AI specialists that know your work and do it with your tools, on models you choose.
+                Build AI systems that know your work and do it with your tools, on models you choose.
               </p>
               <div className={styles.actions}>
                 <Link to="/download" className={styles.btnPrimary}>
