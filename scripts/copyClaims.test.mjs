@@ -12,6 +12,7 @@ const FILES = [
   "src/app/Login/Header/Header.tsx",
   "src/app/Home/HomeShared/HomeShared.tsx",
   "src/app/Home/HomeTransparency/HomeTransparency.tsx",
+  "src/app/Home/HomeSystem/HomeSystem.tsx",
 ];
 const BANNED = [
   /soc 2/i, /coming (soon|2027)/i, /federated/i, /multi-cluster/i, /intelligent/i, /request access/i,

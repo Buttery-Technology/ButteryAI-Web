@@ -18,8 +18,7 @@ const HomeHero = () => (
                 Easy to build and <span>yours to control</span>
               </h2>
               <p className={styles.outroText}>
-                Build AI from parts you can see: your rules, data, tools, models and approvals. It’s easy enough for
-                anyone on your team to build with.
+                Build AI specialists that know your work and do it with your tools, on models you choose.
               </p>
               <div className={styles.actions}>
                 <Link to="/download" className={styles.btnPrimary}>
