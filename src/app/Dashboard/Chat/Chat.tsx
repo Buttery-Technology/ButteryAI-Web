@@ -4,6 +4,7 @@ import { useClusterConnection } from "@hooks";
 import { useConversationList } from "../../../hooks/useConversationList";
 import { chatEntryFromMessage, MESSAGE_PAGE_SIZE, messagesPageURL } from "../../../lib/chatList";
 import { requestOrg } from "../../../lib/orgRequest";
+import type { AuditInfo } from "../../../lib/auditMetadata";
 import type { ConversationSummary, MessageListResponse } from "../../../types/api";
 import { ConversationList } from "./ConversationList";
 import { History } from "./History";
@@ -21,6 +22,7 @@ export type Message = {
   text: string;
   id?: string;
   queryID?: string;
+  audit?: AuditInfo;
 };
 
 interface Props {

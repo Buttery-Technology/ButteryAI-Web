@@ -3,6 +3,7 @@ import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { type Message } from "../Chat";
 import { AnswerFeedback } from "../AnswerFeedback";
+import { AuditBar } from "../AuditBar";
 import { ButterAnimation } from "../ButterAnimation";
 import styles from "./Messages.module.scss";
 
@@ -41,6 +42,7 @@ const Messages = ({ messages, isThinking, conversationId }: MessagesProps) => {
           {msg.sender === "ai" ? (
             <>
               <MarkdownMessage text={msg.text} />
+              {msg.audit && msg.text && <AuditBar audit={msg.audit} />}
               {conversationId && msg.queryID && msg.text && (
                 <AnswerFeedback key={msg.queryID} conversationID={conversationId} queryID={msg.queryID} />
               )}
