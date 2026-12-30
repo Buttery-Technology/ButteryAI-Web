@@ -902,3 +902,13 @@ export const QUERY_CLOUD = (clusterID: string, deploymentID: string, body: Cloud
   url: cloudQueryURL(clusterID, deploymentID),
   options: { ...withJSON("POST", body), headers: { ...jsonHeaders, Accept: "application/x-ndjson" } },
 });
+
+export const GET_AUDIT_LEDGER = (query: Record<string, string | number | undefined | null>) => ({
+  url: api(`/governance/audit/ledger${queryString(query)}`),
+  options: getOptions,
+});
+
+export const VERIFY_AUDIT_CHAIN = (organizationId?: string) => ({
+  url: api(`/governance/audit/verify${queryString({ organizationId: organizationId?.toLowerCase() })}`),
+  options: getOptions,
+});

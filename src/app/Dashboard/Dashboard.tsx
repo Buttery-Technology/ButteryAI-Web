@@ -18,6 +18,7 @@ import { Governance } from "./Governance";
 import { Billing } from "./Billing";
 import { Workspace } from "./Workspace";
 import { Cloud } from "./Cloud";
+import { Activity } from "./Activity";
 // import { Training } from "./Training";
 
 const Dashboard = () => {
@@ -53,6 +54,7 @@ const Dashboard = () => {
         <Route path="usage" element={<Usage />} />
         <Route path="knowledge" element={<Knowledge clusterID={activeClusterID} />} />
         <Route path="governance" element={<Governance />} />
+        <Route path="activity" element={<Activity />} />
         <Route path="billing" element={<Billing />} />
         <Route path="workspace" element={<Workspace clusterID={activeClusterID} list={workspaces} />} />
         {/* <Route path="training" element={<Training />} /> */}
