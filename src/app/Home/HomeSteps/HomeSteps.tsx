@@ -19,7 +19,7 @@ const CONTRACTS = SPECIALISTS[0];
 const STEPS = [
   {
     title: "Describe the job",
-    text: "Say what the specialist is for and what it needs to do.",
+    text: "Say what your AI is for and what it needs to do.",
     summary:
       "Example: typing “Review supplier contracts and flag risky terms” gives the specialist three capabilities: read contracts, cite the clause and flag risky terms.",
   },
@@ -259,7 +259,7 @@ const HomeSteps = () => {
       <header className={styles.header}>
         <span className={styles.eyebrow}>How it works</span>
         <h2 className={styles.title}>
-          From idea to AI specialist, <span>in three steps</span>.
+          From idea to working AI, <span>in three steps</span>.
         </h2>
         <p className={styles.subtitle}>
           You bring the job and the knowledge. ButteryAI runs everything in between.

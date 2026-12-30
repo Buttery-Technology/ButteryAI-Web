@@ -77,7 +77,7 @@ const Download = () => {
           <h1 className={styles.title}>
             Download <span>ButteryAI</span> for Mac
           </h1>
-          <p className={styles.subtitle}>Build AI specialists on your Mac and grow your own AI tech stack.</p>
+          <p className={styles.subtitle}>Build AI systems from your knowledge, tools and rules on your Mac.</p>
 
           <div className={styles.action} data-cta="download" data-state={state.status}>
             {state.status === "invite" ? (

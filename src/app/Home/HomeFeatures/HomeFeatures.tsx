@@ -8,34 +8,25 @@ const FEATURES = [
   {
     tag: "Build",
     title: "Get whole tasks done.",
-    text: "Build AI specialists that work together and use your tools to finish a task.",
+    text: "Build AI systems that use your tools to finish the job.",
     points: [
-      ["Built from your parts.", "Your rules, knowledge, tools and approvals go into one system you can see."],
+      ["Built from your parts.", "Your knowledge, tools, rules and approvals, in one system you can see."],
       [
         "Hand work along.",
-        "Connect one specialist to another and it can hand its answer along. You choose whether each hand-off runs on its own or waits for your approval.",
+        "Link one step to the next. You choose whether each hand-off runs on its own or waits for your approval.",
       ],
-      ["Easy to start.", "Describe the job and add what it needs to know, and ButteryAI runs the infrastructure."],
+      ["Easy to start.", "Describe the job and add what your AI needs to know. ButteryAI runs the rest."],
     ],
     links: [{ to: "engines", label: "What ButteryAI handles" }],
   },
   {
     tag: "Control",
     title: "Scale up. Stay in charge.",
-    text: "Set every part, run local or cloud models and add capacity as work grows, without the big bill.",
+    text: "Add capacity as work grows, without the big bill.",
     points: [
-      [
-        "Control every layer.",
-        "Set the rules, knowledge, tools, how much it does on its own and the model for each job.",
-      ],
-      [
-        "Local or cloud, on demand.",
-        "Run models on your own hardware or in the cloud, add capacity as the work grows and change models anytime.",
-      ],
-      [
-        "Costs you steer.",
-        "Local models and your own keys never use credits. Credits cover the models Buttery runs for you, and a top-up pack adds more when you need it.",
-      ],
+      ["Control every layer.", "Set the knowledge, tools, rules, the model for each job and what needs your approval."],
+      ["Local or cloud, on demand.", "Run models on your own hardware or in the cloud, and switch anytime."],
+      ["Costs you steer.", "Credits only cover models Buttery runs for you. Local models and your own keys use none."],
     ],
     links: [
       { to: "assurance", label: "Control and trust" },
@@ -45,16 +36,13 @@ const FEATURES = [
   {
     tag: "Transparency",
     title: "See every step.",
-    text: "See what your AI is doing and why, so you can stand behind every answer.",
+    text: "See what your AI does and why, so you can stand behind every answer.",
     points: [
       ["Follow the work.", "Trace a task from request to answer, one hand-off at a time."],
-      [
-        "Know why.",
-        "See who took each step, why it went there and how it scored. Select a phrase in your request to follow its path through the steps and the answer.",
-      ],
+      ["Know why.", "Who took each step, why it went there and how it scored."],
       [
         "Checks you set.",
-        "Add output checks to a specialist and choose to be told about a weak answer or let it revise itself, up to three times. Each revision stays in the record.",
+        "Add checks and choose: get told about a weak answer, or let your AI revise it. Each revision stays in the record.",
       ],
     ],
     links: [{ to: "transparency", label: "Inside every answer" }],
@@ -67,11 +55,11 @@ const FEATURES = [
       ["Build side by side.", "Teammates add knowledge, rules and tools to the same AI system."],
       [
         "Choose who gets in.",
-        "Give each teammate a role, then grant access to a single specialist, knowledge set, skill or workflow. Enterprise adds custom roles.",
+        "Give each teammate a role, then grant access by AI system, knowledge set, skill or workflow. Enterprise adds custom roles.",
       ],
       [
         "A record of changes.",
-        "Owners and admins can open the organization's audit history and export it, so nobody has to guess who changed what.",
+        "Owners and admins can open and export your organization’s audit history, so nobody has to guess who changed what.",
       ],
     ],
     links: [{ to: "how", label: "How it works" }],
