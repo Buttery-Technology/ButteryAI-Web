@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties } from "react";
 import butteryaiLogo from "@assets/logos/ButteryAI-Logo.svg";
 import { prefersReducedMotion, useInView } from "../shared";
 import SpecialistMark from "../HomeShared/SpecialistMark";
@@ -6,74 +6,42 @@ import { useStageLoop } from "../HomeShared/useStageLoop";
 import type { SpecialistName } from "../HomeShared/specialists";
 import styles from "./HomeScoring.module.scss";
 
-type Tone = "gray" | "red" | "blue" | "green";
-type TagKey = "steady" | "slipping" | "recovered" | "improving";
+type Tone = "gray" | "blue" | "green" | "amber";
 
-const TIMING = [900, 1100, 1200, 1300, 1300, 1400, 1300];
+const TIMING = [1100, 2300, 1100, 2300, 1100];
 const HOLD = 3400;
-const CLIP_RIGHT = ["42%", "34%", "28%", "20%", "16%", "13%", "3%", "3%"];
-const HEAD_Y = ["29.5%", "31%", "32.5%", "75%", "73.5%", "72.5%", "21.5%", "21.5%"];
-const SCORED_TODAY = [18402, 18406, 18411, 18417, 18420, 18426, 18431, 18437];
-const PING_ROW = [-1, 1, 2, 0, 1, 2, 0, 1];
-
-const HISTORY = "0,13 6,13.8 12,12.4 18,13.2 24,12 30,12.8 36,11.6 42,12.5 48,11.4 54,12.2 58,11.8";
-const RECENT = "58,11.8 66,12.4 72,13 80,30 84,29.4 87,29 97,8.6";
 
 const PULSE = ["M1.5 6h2.2l1.3-3.2 2 6.4 1.3-3.2h2.2"];
-const DOWN = ["M2 3.5l3.2 3.2 2-2L10 7.5", "M10 4.8v2.7H7.3"];
-const UP = ["M2 8.5l3.2-3.2 2 2L10 4.5", "M7.3 4.5H10v2.7"];
-const ROUTE = ["M2.2 6h6.6M6.6 3.6 9 6 6.6 8.4"];
 const CHECK = ["M2.8 6.2 5 8.4l4.2-4.6"];
-const FLAT = ["M2 6h8"];
 
-const EVENTS: { tone: Tone; label: string; icon: string[]; text: string }[] = [
-  { tone: "gray", label: "Scoring", icon: PULSE, text: "Each billing answer is scored and added to this line." },
-  { tone: "red", label: "Slipping", icon: DOWN, text: "Billing answers dip right after the new billing policy." },
-  { tone: "blue", label: "Routing updated", icon: ROUTE, text: "Billing questions now go to Finance AI. It scores best." },
-  { tone: "green", label: "Back on track", icon: CHECK, text: "Billing answers score well again, now with Finance AI." },
+const ANSWERS: { ask: string; who: SpecialistName; tier: string; tone: Tone; value: number; trust: number }[] = [
+  { ask: "Why was I charged twice this month?", who: "Support", tier: "Good", tone: "blue", value: 84, trust: 86 },
+  { ask: "What changed in our market this week?", who: "Research", tier: "Excellent", tone: "green", value: 93, trust: 91 },
+  { ask: "Summarize the March invoices.", who: "Finance", tier: "Moderate", tone: "amber", value: 70, trust: 64 },
 ];
 
-const TAGS: Record<TagKey, { tone: Tone; label: string; icon: string[] }> = {
-  steady: { tone: "gray", label: "Steady", icon: FLAT },
-  slipping: { tone: "red", label: "Slipping", icon: DOWN },
-  recovered: { tone: "green", label: "Recovered", icon: CHECK },
-  improving: { tone: "green", label: "Improving", icon: UP },
-};
-
-const ROWS: { label: string; who: SpecialistName; line?: string; end?: string; tags: TagKey[] }[] = [
-  { label: "Billing questions", who: "Support", tags: ["steady", "slipping", "recovered"] },
-  {
-    label: "Order tracking",
-    who: "Support",
-    line: "0,21 12.5,19 25,22 37.5,20 50,21 62.5,19 75,20.5 87.5,19.5 96,20",
-    end: "50%",
-    tags: ["steady"],
-  },
-  {
-    label: "Market updates",
-    who: "Research",
-    line: "0,30 12.5,28 25,27 37.5,24 50,22.5 62.5,20 75,17.5 87.5,15 96,13",
-    end: "32.5%",
-    tags: ["improving"],
-  },
+const GRADES: { who: SpecialistName; label: string; tone: Tone; before: number; after: number }[] = [
+  { who: "Support", label: "Good", tone: "green", before: 84, after: 85 },
+  { who: "Research", label: "Good", tone: "green", before: 88, after: 89 },
+  { who: "Finance", label: "Fair", tone: "amber", before: 78, after: 77 },
 ];
 
 const POINTS = [
   {
-    title: "Metrics at every level",
-    text: "Scores roll up live for each AI, kind of work, route and knowledge source.",
+    title: "Every answer is scored",
+    text: "Each answer gets a value score and a trust score as soon as it’s done.",
     color: "#288ed2",
     icon: ["M4 19.5h16", "M7 16v-5", "M12 16V6.5", "M17 16v-8"],
   },
   {
-    title: "No quarterly surprises",
-    text: "After a policy update, new documents or a model swap, you see what’s slipping the day it starts.",
-    color: "#d22839",
-    icon: ["M3 7l6 6 4-4 8 8", "M21 12.5V17h-4.5"],
+    title: "Scores roll up for each AI",
+    text: "Each AI gets a grade from the answers it has given, so you can see which ones do well.",
+    color: "#0f9b81",
+    icon: ["M12 3.5l7 3.5v5c0 4.2-3 7.4-7 8.5-4-1.1-7-4.3-7-8.5V7z", "M9 12.2l2.1 2.1L15.2 10"],
   },
   {
-    title: "Routing that learns",
-    text: "Each kind of work goes to the AI that scores best on it. When the results change, the route does too.",
+    title: "Scores help routing",
+    text: "Each request goes to the AI set up for that kind of work. When two AIs fit, past scores help pick one.",
     color: "#755cba",
     icon: [
       "M3 12h5c2.4 0 3.1-1 4.3-3.1L13.5 7H20",
@@ -84,17 +52,15 @@ const POINTS = [
   },
   {
     title: "No eval pipeline to build",
-    text: "Live metrics come built in. No scoring code to write, no answers to spot-check by hand.",
-    color: "#0f9b81",
+    text: "Scoring comes built in, with no scoring code to write. After you change a model, document or rule, open a new answer to see its sources and scores.",
+    color: "#d22839",
     icon: ["M8.5 8 4.5 12l4 4", "M15.5 8l4 4-4 4"],
   },
 ];
 
+const POINT_OF = [0, 1, 2, 2, 3, 3];
+
 const on = (v: boolean) => (v ? "1" : "0");
-const tone = (s: number): Tone => (s <= 2 ? "blue" : s <= 5 ? "red" : "green");
-const billingTag = (s: number): TagKey => (s < 3 ? "steady" : s < 6 ? "slipping" : "recovered");
-const eventOf = (s: number) => (s <= 2 ? 0 : s <= 4 ? 1 : s === 5 ? 2 : 3);
-const pointOf = (s: number) => (s <= 2 ? 0 : s <= 4 ? 1 : s <= 6 ? 2 : 3);
 
 const Icon = ({ d, viewBox = "0 0 24 24", className }: { d: string[]; viewBox?: string; className?: string }) => (
   <svg
@@ -112,29 +78,6 @@ const Icon = ({ d, viewBox = "0 0 24 24", className }: { d: string[]; viewBox?: 
   </svg>
 );
 
-const Tag = ({ k, active }: { k: TagKey; active?: boolean }) => (
-  <span className={styles.tag} data-tone={TAGS[k].tone} data-on={on(active !== false)}>
-    <Icon d={TAGS[k].icon} viewBox="0 0 12 12" />
-    {TAGS[k].label}
-  </span>
-);
-
-const Line = ({ points, className, children }: { points: string; className: string; children?: ReactNode }) => (
-  <svg
-    className={className}
-    viewBox="0 0 100 40"
-    preserveAspectRatio="none"
-    fill="none"
-    stroke="url(#hs-live-grad)"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    {children}
-    <polyline points={points} vectorEffect="non-scaling-stroke" />
-  </svg>
-);
-
 const HomeScoring = () => {
   const [reduced] = useState(prefersReducedMotion);
   const [revealRef, revealed] = useInView<HTMLDivElement>();
@@ -142,10 +85,10 @@ const HomeScoring = () => {
   const active = revealed && inView;
   const s = useStageLoop(TIMING, HOLD, active, reduced);
 
-  const point = reduced ? -1 : pointOf(s);
-  const event = eventOf(s);
-  const moved = on(s >= 5);
-  const ping = (i: number) => PING_ROW[s] === i && active && !reduced && <i key={s} className={styles.ping} />;
+  const point = reduced ? -1 : POINT_OF[s];
+  const current = Math.floor(s / 2);
+  const scored = s % 2 === 1 || s === TIMING.length;
+  const done = (i: number) => i < current || (i === current && scored);
 
   return (
     <section className={styles.root} data-section="scoring" id="technology">
@@ -156,20 +99,14 @@ const HomeScoring = () => {
         </h2>
         <p className={styles.subtitle}>
           A test before launch is a snapshot. It goes stale as your policies, documents and models change. Our
-          real-time metric system scores every answer, action and route while your AI works. You see
-          what’s working and what’s slipping, and routing follows the results.
+          real-time metric system scores every answer while your AI works. You see how each answer and each AI
+          scores, and past scores help choose between AIs that fit a request.
         </p>
       </div>
 
       <div ref={revealRef} className={styles.body} data-play={on(revealed || reduced)}>
         <div className={styles.stage}>
-          <div
-            className={styles.panel}
-            aria-hidden="true"
-            data-s={s}
-            data-loop={on(active && !reduced)}
-            style={{ "--r": CLIP_RIGHT[s], "--y": HEAD_Y[s] } as CSSProperties}
-          >
+          <div className={styles.panel} aria-hidden="true" data-s={s} data-loop={on(active && !reduced)}>
             <div className={styles.bar}>
               <span className={styles.lights}>
                 <span />
@@ -179,123 +116,70 @@ const HomeScoring = () => {
               <img className={styles.logo} src={butteryaiLogo} alt="" />
               <span className={styles.brand}>ButteryAI</span>
               <Icon className={styles.chevron} d={["M4.5 2.5 8 6l-3.5 3.5"]} viewBox="0 0 12 12" />
-              <span className={styles.crumb}>Metrics</span>
-              <span className={styles.live}>
-                <span className={styles.liveDot} />
-                Live
-              </span>
+              <span className={styles.crumb}>AI systems</span>
             </div>
 
-            <div className={styles.toolbar}>
-              <span className={styles.tabs}>
-                <span className={styles.tab} data-on="1">
-                  Kind of work
-                  <Icon className={styles.tabChevron} d={["M3 4.5 6 7.5l3-3"]} viewBox="0 0 12 12" />
-                </span>
-                <span className={styles.tab}>AI system</span>
-                <span className={styles.tab}>Route</span>
-                <span className={styles.tab}>Source</span>
-              </span>
-              <span className={styles.count}>
-                <b key={s}>{SCORED_TODAY[s].toLocaleString("en-US")}</b> scored today
-              </span>
-            </div>
-
-            <div className={styles.chart}>
-              <div className={styles.chartHead}>
-                <span className={styles.kind}>Billing questions</span>
-                <span className={styles.by}>
-                  <span className={styles.byLabel}>Answered by</span>
-                  <span className={`${styles.marks} ${styles.headMarks}`} data-moved={moved}>
-                    <SpecialistMark name="Support" className={styles.mark} />
-                    <SpecialistMark name="Finance" className={styles.mark} />
-                  </span>
-                  <span className={styles.who} data-moved={moved}>
-                    <span>Support AI</span>
-                    <span>Finance AI</span>
-                  </span>
-                </span>
+            <div ref={loopRef} className={styles.latest}>
+              <span className={styles.label}>Latest answer</span>
+              <div className={styles.answers}>
+                {ANSWERS.map((a, i) => {
+                  const shown = current === i;
+                  const ready = shown && scored;
+                  return (
+                    <div key={a.ask} className={styles.answer} data-on={on(shown)} data-scored={on(ready)}>
+                      <span className={styles.ask}>{a.ask}</span>
+                      <span className={styles.by}>
+                        <span className={styles.byLabel}>Answered by</span>
+                        <SpecialistMark name={a.who} className={`${styles.mark} ${styles.headMark}`} />
+                        <span className={styles.who}>{a.who} AI</span>
+                      </span>
+                      <span className={styles.scoreLine}>
+                        <span className={styles.state}>
+                          <span className={styles.tag} data-tone="gray" data-on={on(!ready)}>
+                            <Icon d={PULSE} viewBox="0 0 12 12" />
+                            Scoring
+                          </span>
+                          <span className={styles.tag} data-tone={a.tone} data-on={on(ready)}>
+                            <Icon d={CHECK} viewBox="0 0 12 12" />
+                            {a.tier}
+                          </span>
+                        </span>
+                        {(["Value", "Trust"] as const).map((name) => {
+                          const v = name === "Value" ? a.value : a.trust;
+                          return (
+                            <span key={name} className={styles.metric}>
+                              <span className={styles.metricHead}>
+                                {name}
+                                <b>{v}%</b>
+                              </span>
+                              <span className={styles.meter} style={{ "--v": v / 100 } as CSSProperties}>
+                                <i />
+                              </span>
+                            </span>
+                          );
+                        })}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
-
-              <div className={styles.plot}>
-                <span className={styles.test} />
-                <span className={styles.testDot} />
-                <span className={styles.testLabel}>
-                  Test before launch
-                  <span className={styles.fine} data-on={on(s >= 4)}>
-                    Still looks fine
-                  </span>
-                </span>
-                <span className={styles.marker} data-on={on(s >= 2)} />
-                <Line points={HISTORY} className={styles.history}>
-                  <defs>
-                    <linearGradient id="hs-live-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">
-                      <stop offset="0" stopColor="#288ed2" />
-                      <stop offset="0.72" stopColor="#288ed2" />
-                      <stop offset="0.72" stopColor="#d22839" />
-                      <stop offset="0.87" stopColor="#d22839" />
-                      <stop offset="0.87" stopColor="#0f9b81" />
-                      <stop offset="1" stopColor="#0f9b81" />
-                    </linearGradient>
-                  </defs>
-                </Line>
-                <Line points={RECENT} className={styles.recent} />
-                <span className={styles.head} data-tone={tone(s)} />
-              </div>
-
-              <div className={styles.axis}>
-                <span className={styles.launch}>Launch</span>
-                <span className={styles.policy} data-on={on(s >= 2)}>
-                  New billing policy
-                </span>
-                <span className={styles.now}>Now</span>
-              </div>
-            </div>
-
-            <div ref={loopRef} className={styles.events}>
-              {EVENTS.map((e, i) => (
-                <span key={e.label} className={styles.event} data-on={on(event === i)}>
-                  <span className={styles.tag} data-tone={e.tone}>
-                    <Icon d={e.icon} viewBox="0 0 12 12" />
-                    {e.label}
-                  </span>
-                  <span className={styles.etext}>{e.text}</span>
-                </span>
-              ))}
             </div>
 
             <div className={styles.kinds}>
-              <span className={styles.kindsLabel}>By kind of work</span>
+              <span className={styles.kindsLabel}>By AI system</span>
               <ul className={styles.rows}>
-                {ROWS.map((row, i) => (
-                  <li key={row.label} className={styles.row} data-sel={on(i === 0)}>
-                    <span className={`${styles.marks} ${styles.rowMarks}`} data-moved={i === 0 ? moved : "0"}>
-                      <SpecialistMark name={row.who} className={styles.mark} />
-                      {i === 0 && <SpecialistMark name="Finance" className={styles.mark} />}
-                    </span>
-                    <span className={styles.rowLabel}>{row.label}</span>
-                    <div className={styles.spark}>
-                      {row.line ? (
-                        <>
-                          <Line points={row.line} className={styles.sparkLine} />
-                          <span className={styles.dot} style={{ top: row.end }}>
-                            {ping(i)}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Line points={HISTORY} className={styles.history} />
-                          <Line points={RECENT} className={styles.recent} />
-                          <span className={`${styles.head} ${styles.headSm}`} data-tone={tone(s)}>
-                            {ping(i)}
-                          </span>
-                        </>
-                      )}
-                    </div>
+                {GRADES.map((g, i) => (
+                  <li key={g.who} className={styles.row} data-sel={on(current === i)}>
+                    <SpecialistMark name={g.who} className={`${styles.mark} ${styles.rowMark}`} />
+                    <span className={styles.rowLabel}>{g.who} AI</span>
                     <span className={styles.rowTags}>
-                      {row.tags.map((k) => (
-                        <Tag key={k} k={k} active={i === 0 ? billingTag(s) === k : true} />
-                      ))}
+                      <span className={styles.tag} data-tone={g.tone} data-on={on(!done(i))}>
+                        {g.label} · {g.before}%
+                      </span>
+                      <span className={styles.tag} data-tone={g.tone} data-on={on(done(i))}>
+                        {g.label} · {g.after}%
+                      </span>
+                      {current === i && scored && active && !reduced && <i key={s} className={styles.ping} />}
                     </span>
                   </li>
                 ))}
@@ -303,13 +187,10 @@ const HomeScoring = () => {
             </div>
           </div>
           <p className={styles.srOnly}>
-            Example: a live Metrics view in ButteryAI, shown by kind of work, with tabs to view it by AI system, route
-            or source, and a running count of answers scored today. A trend line tracks how billing answers score from
-            launch to now, next to a flat dashed line for the test run before launch. Right after a new billing policy,
-            the live line dips and billing questions are marked slipping, while the test before launch still looks
-            fine. From then on, billing questions go to Finance AI, which scores best on them, instead of
-            Support AI, and the line climbs back on track. Below, order tracking with
-            Support AI holds steady and market updates with Research AI keep improving.
+            Example: new answers arrive one at a time and each is scored. A billing question to Support AI is scored
+            Good, with value 84% and trust 86%. A market question to Research AI is scored Excellent. An
+            invoice summary from Finance AI is scored Moderate. After each answer, that AI’s grade in the list below
+            updates: Support AI Good at 85%, Research AI Good at 89%, and Finance AI Fair at 77%.
           </p>
         </div>
 

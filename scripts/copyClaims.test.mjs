@@ -13,6 +13,17 @@ const FILES = [
   "src/app/Home/HomeShared/HomeShared.tsx",
   "src/app/Home/HomeTransparency/HomeTransparency.tsx",
   "src/app/Home/HomeSystem/HomeSystem.tsx",
+  "src/app/Home/HomeScoring/HomeScoring.tsx",
+  "src/app/Home/HomeEvaluation/HomeEvaluation.tsx",
+  "src/app/Home/HomeKnowledge/HomeKnowledge.tsx",
+  "src/app/Home/HomeTransparency/AnswerRecord.tsx",
+  "src/app/Home/HomeFeatures/HomeFeatures.tsx",
+  "src/app/Home/HomeSteps/HomeSteps.tsx",
+  "src/app/Home/HomeStakes/HomeStakes.tsx",
+  "src/app/Home/HomeEngines/HomeEngines.tsx",
+  "src/app/Home/HomeSpecialists/HomeSpecialists.tsx",
+  "src/app/Home/HomeHero/StackUntangle/StackUntangle.tsx",
+  "src/app/About/About.tsx",
 ];
 const BANNED = [
   /soc 2/i, /coming (soon|2027)/i, /federated/i, /multi-cluster/i, /intelligent/i, /request access/i,
@@ -20,6 +31,9 @@ const BANNED = [
   /hipaa/i, /\bbaa\b/i, /e2ee/i, /passkey/i, /mtls/i, /founder/i,
   /your partners/i, /team or beyond/i, /pay for it/i, /record your team can/i,
   /seamless|cutting-edge|revolutionary|empower|unlock|black box|next-gen|game-changing|first-class|trustworthy ai/i,
+  /fact-?check/i, /\baccuracy\b/i, /marked trusted/i, /fading out/i, /\breliability\b/i, /smarter it gets/i,
+  /scores best/i, /management engine/i, /cross-region/i, /re-routed/i, /must pass/i, /send email/i,
+  /sent the welcome email/i, /email through your/i, /price list/i, /paid plans add policies and (team access )?roles/i,
 ];
 
 test("marketing and sign-in copy carries no removed promise", async () => {

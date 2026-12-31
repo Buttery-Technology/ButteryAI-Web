@@ -94,7 +94,6 @@ const D = {
   retry: "M9.1 6.2A3.1 3.1 0 1 1 8.2 4M8.6 1.9v2.3H6.3",
   trusted: "M2.8 6.2 5 8.4l4.2-4.6",
   tracked: "M1.8 6.4h2l1.3-2.9 1.8 5 1.3-2.1h2",
-  improved: "M2.4 8.6 5 6l1.7 1.6 3-3.3M7.6 4.3h2.1v2.1",
 };
 
 type Tone = "routed" | "scored" | "trusted" | "retry";
@@ -115,7 +114,7 @@ const STATIONS: Station[] = [
   {
     key: "screen",
     name: "Screen it",
-    desc: "Checks each request against your policies.",
+    desc: "Checks actions against your policies before they run.",
     color: "#d1495b",
     Icon: ShieldIcon,
     kind: "chips",
@@ -157,7 +156,6 @@ const STATIONS: Station[] = [
     chips: [
       { label: "Tracked", tone: "routed", d: D.tracked },
       { label: "Scored", tone: "scored", d: D.scored },
-      { label: "Improved", tone: "trusted", d: D.improved },
     ],
   },
 ];
@@ -168,7 +166,7 @@ const PRODUCT_CHIPS = ["Dashboard", "Chat", "Workflows"];
 
 const RetryLabel = () => (
   <span>
-    Your checks can send weak <span className={styles.nowrap}>answers back</span>
+    Checks you add can send <span className={styles.nowrap}>answers back</span>
   </span>
 );
 
@@ -303,8 +301,8 @@ const HomeEngines = () => {
           The AI tech stack, <span>collapsed into one system</span>.
         </h2>
         <p className={styles.subtitle}>
-          Routing, knowledge, evals, guardrails and monitoring work as one. Every request runs through it automatically,
-          so your team builds AI systems instead of wiring tools together.
+          Routing, knowledge and scoring work as one on every request. Add checks where you want them, and your team
+          builds AI systems instead of wiring tools together.
         </p>
       </div>
 
@@ -461,7 +459,7 @@ const HomeEngines = () => {
               <LockIcon />
             </span>
             <p>
-              <b>Logged at every step,</b> so you can always see what happened.
+              <b>Each completed answer keeps a record</b> of its steps, so you can see what happened.
             </p>
           </div>
           <div className={styles.band}>
@@ -472,7 +470,7 @@ const HomeEngines = () => {
               <LoopIcon />
             </span>
             <p>
-              Every scored answer feeds back. <b>The more your AI works, the smarter it gets.</b>
+              Every answer is scored. <b>The more you use it, the more knowledge ButteryAI has to draw on.</b>
             </p>
           </div>
         </div>

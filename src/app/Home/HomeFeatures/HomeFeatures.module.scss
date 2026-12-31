@@ -327,6 +327,18 @@ $hairline: #eef2f5;
   margin-left: auto;
 }
 
+@include mq(400) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .rowEnd:has(> .chip) {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-left: 34px;
+  }
+}
+
 .tick {
   display: grid;
   place-items: center;

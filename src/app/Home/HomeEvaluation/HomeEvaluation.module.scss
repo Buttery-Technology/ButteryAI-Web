@@ -12,7 +12,6 @@ $amber-ink: #8a6106;
 $amber-bg: #fdf4dc;
 $gray-bg: #f0f3f5;
 $gray-ink: #5e6a73;
-$track: #edf1f4;
 
 .root {
   @include sectionShell;
@@ -305,17 +304,17 @@ $track: #edf1f4;
   line-height: 1;
   white-space: nowrap;
 
-  &[data-tone="builtin"] {
+  &[data-tone="advisory"] {
     background: $gray-bg;
     color: $gray-ink;
   }
 
-  &[data-tone="yours"] {
+  &[data-tone="revise"] {
     background: $blue-bg;
     color: $blue-ink;
   }
 
-  &[data-tone="must"] {
+  &[data-tone="blocking"] {
     background: $amber-bg;
     color: $amber-ink;
   }
@@ -388,52 +387,20 @@ $track: #edf1f4;
     color: $blue-ink;
   }
 
-  .bar2[data-strict="1"] & > :first-child {
+  .bar2[data-set="1"] & > :first-child {
     opacity: 0;
   }
 
-  .bar2[data-strict="1"] & > :nth-child(2) {
+  .bar2[data-set="1"] & > :nth-child(2) {
     opacity: 1;
   }
 }
 
-.track {
-  --pos: 0.45;
-
-  position: relative;
+.barHint {
   display: block;
-  height: 6px;
-  border-radius: 6px;
-  background: $track;
-
-  .bar2[data-strict="1"] & {
-    --pos: 0.8;
-  }
-
-  i {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--buttery-blue);
-    transform: scaleX(var(--pos));
-    transform-origin: left center;
-    transition: transform 0.8s $ease;
-  }
-
-  b {
-    position: absolute;
-    top: 50%;
-    left: calc(var(--pos) * 100%);
-    width: 18px;
-    height: 18px;
-    margin: -9px 0 0 -9px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow:
-      0 0 0 1px rgba(5, 17, 34, 0.08),
-      0 2px 6px rgba(5, 17, 34, 0.18);
-    transition: left 0.8s $ease;
-  }
+  font-size: 12px;
+  line-height: 1.3;
+  color: $gray-ink;
 }
 
 .request {
@@ -671,8 +638,7 @@ $track: #edf1f4;
   }
 }
 
-.note,
-.source {
+.note {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -700,22 +666,6 @@ $track: #edf1f4;
 
   &[data-tone="retry"] {
     color: $blue-ink;
-  }
-}
-
-.source {
-  height: 22px;
-  padding: 0 8px 0 6px;
-  border-radius: 6px;
-  background: $gray-bg;
-  font-weight: 500;
-  color: $gray-ink;
-
-  svg {
-    flex: none;
-    width: 12px;
-    height: 12px;
-    stroke-width: 1.4;
   }
 }
 
@@ -847,8 +797,6 @@ $track: #edf1f4;
   .toggle::after,
   .add,
   .barValue > span,
-  .track i,
-  .track b,
   .request,
   .reply,
   .draft,
@@ -857,7 +805,6 @@ $track: #edf1f4;
   .scores,
   .chip,
   .note,
-  .source,
   .tension {
     transition: none !important;
   }

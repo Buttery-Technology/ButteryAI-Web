@@ -4,7 +4,6 @@ import { prefersReducedMotion, useInView } from "../shared";
 import styles from "./HomeKnowledge.module.scss";
 
 type Kind = "doc" | "page" | "scan";
-type Tone = "good" | "warn" | "bad";
 
 const at = (seconds: number) => ({ "--d": `${seconds}s` }) as CSSProperties;
 const on = (v: boolean) => (v ? "1" : "0");
@@ -34,12 +33,12 @@ const LOOKUP = [
   "M15.5 15.5l2.1 2.1",
 ];
 const GAUGE = ["M3 14a7 7 0 0 1 14 0", "M10 14l3.4-3.8", "M10 12.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"];
-const FADE = ["M2.8 5.8l5 5 3-3 6.2 6.2", "M17 9.7V14h-4.3"];
+const TRASH = ["M4.2 6h11.6", "M8 6V4.2h4V6", "M5.8 6l.8 10.6h6.8l.8-10.6"];
 const LOCK = ["M4.8 8.8h10.4v8.4H4.8z", "M7 8.8V6.4a3 3 0 0 1 6 0v2.4", "M10 12v1.6"];
 
 const TEXT_FILE = ["M4.5 2.5h4.6L11.8 5.2v8.3H4.5z", "M9 2.6v2.8h2.7", "M6.6 8.4h3M6.6 10.8h3"];
 const FOLDER = ["M2.5 4.4h3.6l1.4 1.5h6v6.6h-11z"];
-const LESS = ["M2.3 3.8l3 3 1.5-1.5 2.9 2.9", "M9.7 5.6v2.6H7.1"];
+const REMOVE = ["M2.4 3.6h7.2", "M4.8 3.6V2.4h2.4v1.2", "M3.4 3.6l.5 6h4.2l.5-6"];
 const SOURCE_ICON: Record<Kind, string[]> = {
   doc: ["M3.3 1.8h3.5l2 2v6.4H3.3z", "M4.9 6.3h2.3M4.9 8.1h2.3"],
   page: [
@@ -53,71 +52,39 @@ const SOURCE_ICON: Record<Kind, string[]> = {
 const NOTES: { text: string; flag?: { text: string; tone: "warn" | "bad"; delay: number } }[] = [
   { text: "Refund window is 30 days" },
   { text: "Support: weekdays, 9 to 5" },
-  { text: "Returns: old warehouse address", flag: { text: "out of date?", tone: "warn", delay: 0.95 } },
+  { text: "Returns: old warehouse address", flag: { text: "where from?", tone: "warn", delay: 0.95 } },
   { text: "Invoices: card or bank transfer" },
   { text: "" },
-  { text: "Refunds up to 60 days, no receipt", flag: { text: "contradicts line 1", tone: "bad", delay: 1.2 } },
+  { text: "Refunds up to 60 days, no receipt", flag: { text: "which is right?", tone: "bad", delay: 1.2 } },
 ];
 
-const FACTS: { fact: string; source: string; kind: Kind; uses: number; level: number; weak?: boolean }[] = [
-  {
-    fact: "Refunds are accepted within 30 days of delivery.",
-    source: "Refund policy 2026.pdf",
-    kind: "doc",
-    uses: 1284,
-    level: 94,
-  },
-  { fact: "Support is open on weekdays, 9 to 5.", source: "Support handbook.docx", kind: "doc", uses: 962, level: 91 },
-  { fact: "Returns go to the returns center.", source: "Help center: Returns", kind: "page", uses: 418, level: 88 },
-  {
-    fact: "Invoices can be paid by card or bank transfer.",
-    source: "Scanned invoice.pdf",
-    kind: "scan",
-    uses: 237,
-    level: 90,
-  },
-  { fact: "Refunds are accepted up to 60 days.", source: "Old FAQ draft.docx", kind: "doc", uses: 31, level: 60, weak: true },
+const FACTS: { fact: string; source: string; kind: Kind; uses: number; weak?: boolean }[] = [
+  { fact: "Refunds are accepted within 30 days of delivery.", source: "Refund policy 2026.pdf", kind: "doc", uses: 1284 },
+  { fact: "Support is open on weekdays, 9 to 5.", source: "Support handbook.docx", kind: "doc", uses: 962 },
+  { fact: "Returns go to the returns center.", source: "Help center: Returns", kind: "page", uses: 418 },
+  { fact: "Invoices can be paid by card or bank transfer.", source: "Scanned invoice.pdf", kind: "scan", uses: 237 },
+  { fact: "Refunds are accepted up to 60 days.", source: "Old FAQ draft.docx", kind: "doc", uses: 31, weak: true },
 ];
 
-const WEAK = FACTS.findIndex((f) => f.weak);
-const WEAK_TICKS = [2, 4, 6];
-const WEAK_LEVELS = [42, 24, 12];
-const HEALTHY_ORDER = [0, 1, 2, 0, 3, 1, 2, 0, 1, 3];
-const WOBBLE = [2, -3, 1, 3, -2, -1, 3, -3, 2, -2, 1, -1];
+const ORDER = [0, 4, 1, 2, 0, 3, 1, 4, 2, 0, 1, 3];
 const TICK_MS = 1400;
 const FIRST_MS = 2400;
 const RESUME_MS = 900;
 
-type Live = { uses: number[]; levels: number[]; hits: number[]; faded: boolean };
+type Live = { uses: number[]; hits: number[] };
 
 const startState = (): Live => ({
   uses: FACTS.map((f) => f.uses),
-  levels: FACTS.map((f) => f.level),
   hits: FACTS.map(() => 0),
-  faded: false,
-});
-
-const endState = (): Live => ({
-  ...startState(),
-  levels: FACTS.map((f) => (f.weak ? WEAK_LEVELS[WEAK_LEVELS.length - 1] : f.level)),
-  faded: true,
 });
 
 const advance = (s: Live, n: number): Live => {
-  const drop = WEAK_TICKS.indexOf(n);
-  const h = n - 1 - WEAK_TICKS.filter((t) => t < n).length;
-  const row = drop >= 0 ? WEAK : HEALTHY_ORDER[h % HEALTHY_ORDER.length];
-  const level =
-    drop >= 0 ? WEAK_LEVELS[drop] : Math.min(97, Math.max(85, s.levels[row] + WOBBLE[h % WOBBLE.length]));
+  const row = ORDER[(n - 1) % ORDER.length];
   return {
     uses: s.uses.map((v, i) => (i === row ? v + 1 : v)),
-    levels: s.levels.map((v, i) => (i === row ? level : v)),
     hits: s.hits.map((v, i) => (i === row ? v + 1 : v)),
-    faded: s.faded || drop === WEAK_TICKS.length - 1,
   };
 };
-
-const toneOf = (weak: boolean, level: number): Tone => (!weak ? "good" : level >= 50 ? "warn" : "bad");
 
 const POINTS = [
   { title: "Bring any document", text: "PDFs, scans, Office files and whole folders.", icon: FILES },
@@ -132,14 +99,14 @@ const POINTS = [
     icon: LOOKUP,
   },
   {
-    title: "Scored every time it’s used",
-    text: "Each time a source feeds an answer, our real-time metric system scores the answer and updates the source’s usage and reliability on the spot.",
+    title: "Counted every time it’s used",
+    text: "Each time a source feeds an answer, its use is counted and the answer is scored.",
     icon: GAUGE,
   },
   {
-    title: "Weak sources fade out",
-    text: "Sources earn their reliability score from how their answers scored. Ones that keep scoring badly get used less.",
-    icon: FADE,
+    title: "Remove what’s wrong",
+    text: "See which sources each answer used, and delete the ones that are wrong.",
+    icon: TRASH,
   },
   {
     title: "Yours to keep",
@@ -149,7 +116,7 @@ const POINTS = [
 ];
 
 const SUMMARY =
-  "Example: in most AI tools today, a plain knowledge.txt file says the refund window is 30 days in one line and 60 days in another, with nothing to say where either came from. With ButteryAI, the same facts each carry a source tag, a count of how often they have been used and a reliability meter that updates as their answers are scored. The 60-day line comes from Old FAQ draft.docx; its reliability falls and it is marked fading out.";
+  "Example: in most AI tools today, a plain knowledge.txt file says the refund window is 30 days in one line and 60 days in another, with nothing to say where either came from. With ButteryAI, the same facts each carry a source tag and a count of how often they have been used. The 60-day line comes from Old FAQ draft.docx, so you can see where it came from and remove it.";
 
 const Lights = () => (
   <span className={styles.lights}>
@@ -213,8 +180,6 @@ const Knowledge = ({ live, weakRef }: { live: Live; weakRef: RefObject<HTMLLIEle
             key={f.source}
             ref={f.weak ? weakRef : undefined}
             className={styles.fact}
-            data-tone={toneOf(!!f.weak, live.levels[i])}
-            data-faded={on(!!f.weak && live.faded)}
             style={at(0.45 + i * 0.12)}
           >
             <span className={styles.factText}>{f.fact}</span>
@@ -226,8 +191,8 @@ const Knowledge = ({ live, weakRef }: { live: Live; weakRef: RefObject<HTMLLIEle
                 </span>
                 {f.weak && (
                   <span className={styles.less}>
-                    <Icon d={LESS} viewBox="0 0 12 12" />
-                    Fading out
+                    <Icon d={REMOVE} viewBox="0 0 12 12" />
+                    Remove
                   </span>
                 )}
               </span>
@@ -237,12 +202,6 @@ const Knowledge = ({ live, weakRef }: { live: Live; weakRef: RefObject<HTMLLIEle
                   {live.uses[i].toLocaleString("en-US")}
                 </b>{" "}
                 times
-              </span>
-              <span className={styles.meter}>
-                <span className={styles.meterLabel}>Reliability</span>
-                <span className={styles.track}>
-                  <i style={{ "--v": live.levels[i] / 100 } as CSSProperties} />
-                </span>
               </span>
             </span>
           </li>
@@ -256,7 +215,7 @@ const HomeKnowledge = () => {
   const [reduced] = useState(prefersReducedMotion);
   const [ref, revealed] = useInView<HTMLDivElement>();
   const [liveRef, onScreen] = useInView<HTMLLIElement>("0px 0px -20% 0px", false);
-  const [live, setLive] = useState<Live>(() => (reduced ? endState() : startState()));
+  const [live, setLive] = useState<Live>(startState);
   const tickRef = useRef(0);
   const revealedAt = useRef(0);
   const running = !reduced && revealed && onScreen;
@@ -293,8 +252,8 @@ const HomeKnowledge = () => {
         </h2>
         <p className={styles.subtitle}>
           Most AI tools keep what they know in a plain text file. The model reads all of it, nothing says where a fact
-          came from, and a bad source keeps showing up in answers. ButteryAI scores your knowledge in real time, every
-          time it’s used.
+          came from, and a bad source keeps showing up in answers. ButteryAI records where each piece of knowledge came
+          from and which answers used it.
         </p>
       </div>
 

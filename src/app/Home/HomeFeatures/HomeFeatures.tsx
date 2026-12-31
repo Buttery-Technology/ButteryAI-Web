@@ -24,16 +24,16 @@ const STEPS = [
     name: "Welcome",
     color: "#0F9B81",
     glyph: ["M7.4 8.6h9.2v6.8H7.4z", "M7.6 9 12 12.4 16.4 9"],
-    runs: "Sends the welcome email",
+    runs: "Drafts the welcome email for you to send",
     mode: { label: "Needs your OK", tone: "green" },
-    did: "Sent the welcome email",
+    did: "Drafted the welcome email",
   },
 ] as const;
 
 const PEOPLE = [
-  { initial: "M", tone: "blue", did: "Maya added knowledge", what: "Pricing page" },
-  { initial: "D", tone: "violet", did: "Diego added knowledge", what: "Onboarding checklist" },
-  { initial: "A", tone: "green", did: "Ana gave Sam access", what: "Sam can use the Intake step" },
+  { initial: "M", tone: "blue", did: "Maya shared knowledge", what: "Pricing page" },
+  { initial: "D", tone: "violet", did: "Diego shared knowledge", what: "Onboarding checklist" },
+  { initial: "A", tone: "green", did: "Ana gave Sam access", what: "Sam can use the onboarding workflow" },
 ] as const;
 
 const CHECK = ["M2.8 6.2 5 8.4l4.2-4.6"];
@@ -124,7 +124,7 @@ const BuildView = () => (
     <div className={styles.field}>
       <span className={styles.fieldLabel}>Its job</span>
       <span className={styles.input}>
-        Send each new customer a friendly welcome email.
+        Draft a friendly welcome email for each new customer.
         <span className={styles.caret} aria-hidden="true" />
       </span>
     </div>
@@ -210,25 +210,25 @@ const FEATURES = [
   {
     key: "build",
     title: "Build it in plain language.",
-    text: "Describe the job and add what it needs to know. ButteryAI runs the rest.",
+    text: "Describe the job and add what it needs to know. ButteryAI routes and runs the work.",
     View: BuildView,
   },
   {
     key: "run",
     title: "Run it your way.",
-    text: "Add checks and choose which steps wait for your OK.",
+    text: "Add checks, and choose whether plans and handoffs wait for your OK.",
     View: RunView,
   },
   {
     key: "see",
     title: "See what it did.",
-    text: "Every step goes in the record, with what your checks caught.",
+    text: "Each completed answer keeps a record of its steps, including what your checks caught.",
     View: RecordView,
   },
   {
     key: "share",
     title: "Share it with your team.",
-    text: "Your team adds knowledge, and you choose who can use each step.",
+    text: "Share knowledge with your team, and choose who can use each AI system, workflow, knowledge set or skill.",
     View: TeamView,
   },
 ];
