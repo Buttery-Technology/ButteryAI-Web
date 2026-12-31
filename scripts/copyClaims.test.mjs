@@ -62,3 +62,10 @@ test("the marketplace section keeps its title and drops the Coming soon pill", a
   assert.doesNotMatch(text, /shared-soon|styles\.soon/);
   assert.match(text, /ButteryAI workspace/);
 });
+
+test("Pricing keeps chat sync off Free and names no phone feature", async () => {
+  const text = await readFile(new URL("../src/app/Pricing/Pricing.tsx", import.meta.url), "utf8");
+  assert.match(text, /label: "Chat sync", cells: \["—", "Included", "Included", "Included"\]/);
+  assert.match(text, /stored on your Mac/);
+  assert.doesNotMatch(text, /iphone|phone access/i);
+});
