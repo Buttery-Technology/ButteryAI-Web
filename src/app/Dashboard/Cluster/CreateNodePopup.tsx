@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUserContext } from "@hooks";
+import { usePlanGate } from "../../../hooks/usePlanGate";
 import { CREATE_NODE, GET_CLUSTER, GET_USER_EXTENSION_CONFIG, SAVE_USER_EXTENSION_CONFIG } from "../../../api";
 import { orgCan } from "../../../lib/dashboardAccess";
 import { providerKey, type CatalogModel } from "../../../lib/modelPicker";
@@ -35,7 +36,8 @@ const EMPTY_CONFIG: ExtensionConfig = { apiKey: "", organizationID: "", projectI
 const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => {
   const navigate = useNavigate();
   const { user } = useUserContext();
-  const canLinkKnowledge = orgCan(user?.orgPermissions, "knowledge.view");
+  const linkAccess = usePlanGate("knowledge.link");
+  const canLinkKnowledge = orgCan(user?.orgPermissions, "knowledge.view") && linkAccess === "allowed";
   const [step, setStep] = useState<WizardStep>("compact");
   const [name, setName] = useState("");
   const [functionality, setFunctionality] = useState("");

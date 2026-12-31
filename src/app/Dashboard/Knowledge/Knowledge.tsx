@@ -171,7 +171,7 @@ const Knowledge = (_props: { clusterID?: string }) => {
       ) : isEmpty ? (
         <div className={styles.emptyState}>
           <p><strong>No knowledge yet</strong></p>
-          <p>Ingest a file or add notes so this cluster has something to work with.</p>
+          {showAdd && <p>Ingest a file or add notes so this cluster has something to work with.</p>}
           {showAdd && !adding && (
             <div className={local.emptyAction}>
               <button type="button" className={styles.primaryButton} onClick={openAdd}>Add Knowledge</button>
