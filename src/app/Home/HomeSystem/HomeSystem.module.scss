@@ -458,16 +458,6 @@ $rail-color: rgba(40, 142, 210, 0.45);
     color: #0b7a66;
   }
 
-  &[data-tone="neutral"] {
-    background: #f0f3f5;
-    color: #5f6b74;
-  }
-
-  &[data-tone="amber"] {
-    background: #fbf1df;
-    color: #8a5a00;
-  }
-
   @include mq(480) {
     height: 18px;
     padding: 0 7px;
