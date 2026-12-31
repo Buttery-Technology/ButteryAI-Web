@@ -20,23 +20,23 @@ const PARTS = [
   {
     ask: "What did it do?",
     name: "A record per answer",
-    status: "See its steps",
-    tone: "neutral",
+    status: "Always on",
+    tone: "green",
     color: "#755CBA",
     glyph: ["M10.6 8.6h5.4M10.6 12h5.4M10.6 15.4h5.4", "M8 8.6h.01M8 12h.01M8 15.4h.01"],
   },
   {
     ask: "Did it follow your rules?",
     name: "Rules you add",
-    status: "Pass or fail",
-    tone: "neutral",
+    status: "Off by default",
+    tone: "blue",
     color: "#0F9B81",
     glyph: ["M12 6.6l4.4 1.7v3.4c0 2.9-1.9 5-4.4 5.9-2.5-.9-4.4-3-4.4-5.9V8.3z", "M10.1 11.9l1.4 1.4 2.5-2.7"],
   },
   {
     ask: "Does it match its sources?",
     name: "Source check",
-    status: "You turn it on",
+    status: "Off by default",
     tone: "blue",
     color: "#288ED2",
     glyph: ["M8.6 7h4.6l2.4 2.4V17H8.6z", "M13.2 7v2.4h2.4", "M10.4 12.4h3.4M10.4 14.6h3.4"],
@@ -44,8 +44,8 @@ const PARTS = [
   {
     ask: "Will it ask before a plan runs?",
     name: "Your OK before a plan runs",
-    status: "Waiting for you",
-    tone: "amber",
+    status: "On by default",
+    tone: "green",
     color: "#D12A89",
     glyph: ["M12 11.4a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z", "M8 17c.6-2.2 2.1-3.3 4-3.3s3.4 1.1 4 3.3"],
   },
@@ -158,7 +158,7 @@ const HomeSystem = () => {
           </div>
         </div>
       </div>
-      <p className={styles.note}>In the ButteryAI Mac app. Rules and source check run only when you set them up.</p>
+      <p className={styles.note}>In the ButteryAI Mac app. Rules and source check stay off until you set them up.</p>
     </section>
   );
 };
