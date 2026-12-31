@@ -29,6 +29,7 @@ const PLANS: Plan[] = [
     cta: "Start free",
     highlights: [
       "Local models and your own keys: always free",
+      "Your own knowledge, kept on your Mac",
       "1,000 credits / month",
       "Scores and a record for each answer",
       "Community support",
@@ -44,7 +45,7 @@ const PLANS: Plan[] = [
     popular: true,
     highlights: [
       "Everything in Free, plus:",
-      "Knowledge you create, linked to your AI systems",
+      "Knowledge linked to your AI systems, on your Mac or hosted",
       "15,000 credits / month",
       "Top-up packs",
       "Email support (48h)",
@@ -91,6 +92,7 @@ const COMPARISON: Group[] = [
     category: "Intelligence",
     rows: [
       { label: "Where clusters run", cells: ["Your Mac", "Your Mac or hosted", "Your Mac or hosted", "Your Mac or hosted"] },
+      { label: "Where your knowledge lives", cells: ["Your Mac only", "Your Mac or hosted", "Your Mac or hosted", "Your Mac or hosted"] },
       { label: "Knowledge summaries", cells: ["Local clusters", "Automatic", "Automatic", "Automatic"] },
       { label: "Answer scores", cells: ["Value and trust", "Value and trust", "Value and trust", "Value and trust"] },
       { label: "Knowledge search", cells: ["Included", "Included", "Included", "Included"] },
