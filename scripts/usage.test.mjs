@@ -76,7 +76,7 @@ test("credits format as whole numbers with separators", () => {
 test("top-up packs match the server pack ids and sizes", () => {
   assert.deepEqual(
     usage.TOP_UP_PACKS.map((p) => [p.id, p.credits, p.price]),
-    [["usd10", 4000, "$10"], ["usd25", 10000, "$25"], ["usd100", 40000, "$100"]],
+    [["usd12", 4000, "$12"], ["usd30", 10000, "$30"], ["usd120", 40000, "$120"]],
   );
 });
 
@@ -108,13 +108,13 @@ test("usage helpers target the pinned routes with the session cookie", () => {
   assert.equal(summary.options.method, "GET");
   assert.equal(summary.options.credentials, "include");
 
-  const checkout = api.CREATE_TOP_UP_CHECKOUT("usd25", "https://butteryai.com/dashboard/usage", "https://butteryai.com/dashboard/usage");
+  const checkout = api.CREATE_TOP_UP_CHECKOUT("usd30", "https://butteryai.com/dashboard/usage", "https://butteryai.com/dashboard/usage");
   assert.equal(checkout.url, "/api/subscriptions/topup");
   assert.equal(checkout.options.method, "POST");
   assert.equal(checkout.options.credentials, "include");
   assert.deepEqual(checkout.options.headers, { "Content-Type": "application/json" });
   assert.deepEqual(JSON.parse(checkout.options.body), {
-    pack: "usd25",
+    pack: "usd30",
     successURL: "https://butteryai.com/dashboard/usage",
     cancelURL: "https://butteryai.com/dashboard/usage",
   });

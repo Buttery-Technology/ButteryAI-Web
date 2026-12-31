@@ -70,8 +70,7 @@ const PLANS: Plan[] = [
     tier: "enterprise",
     name: "Enterprise",
     tagline: "For regulated production",
-    price: "From $3,000",
-    unit: "/ mo",
+    price: "Custom",
     meta: "Contact sales",
     cta: "Talk to sales",
     highlights: [
@@ -119,7 +118,7 @@ const COMPARISON: Group[] = [
     category: "Usage",
     rows: [
       { label: "Included credits / mo", cells: ["1,000", "15,000", "25,000 / seat, shared", "500,000+, shared"] },
-      { label: "Top-up packs", cells: ["—", "$10 · $25 · $100", "$10 · $25 · $100", "—"] },
+      { label: "Top-up packs", cells: ["—", "$12 · $30 · $120", "$12 · $30 · $120", "—"] },
       { label: "Local models and your own keys", cells: ["No credits used", "No credits used", "No credits used", "No credits used"] },
     ],
   },
@@ -232,7 +231,7 @@ const Pricing = () => {
         <p className={styles.footnote}>
           Every plan includes local-first inference and a step-by-step record of every answer. Prices in USD.
           Team requires a 3-seat minimum and shares its credits across the organization. Top-up packs of 4,000, 10,000
-          or 40,000 credits are $10, $25 and $100 on Pro and Team. There are no overage charges: when credits run
+          or 40,000 credits are $12, $30 and $120 on Pro and Team. There are no overage charges: when credits run
           out, ButteryAI stops using them until you top up, upgrade or add your own keys.
         </p>
       </main>

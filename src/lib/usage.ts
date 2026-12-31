@@ -13,9 +13,9 @@ export interface CreditsView {
 export const CLOUD_CREDITS_NOTE = "Cloud calls on ButteryAI use credits. Your own keys and local models are free.";
 
 export const TOP_UP_PACKS: { id: TopUpPack; credits: number; price: string }[] = [
-  { id: "usd10", credits: 4000, price: "$10" },
-  { id: "usd25", credits: 10000, price: "$25" },
-  { id: "usd100", credits: 40000, price: "$100" },
+  { id: "usd12", credits: 4000, price: "$12" },
+  { id: "usd30", credits: 10000, price: "$30" },
+  { id: "usd120", credits: 40000, price: "$120" },
 ];
 
 function parseCredits(value: unknown): number | null {
