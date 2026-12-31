@@ -1,7 +1,9 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CREATE_CONVERSATION, CREATE_MESSAGE, GET_MESSAGES } from "../../../api";
 import { useClusterConnection } from "@hooks";
+import { UpgradeNote } from "@common";
 import { useConversationList } from "../../../hooks/useConversationList";
+import { usePlanGate } from "../../../hooks/usePlanGate";
 import { chatEntryFromMessage, MESSAGE_PAGE_SIZE, messagesPageURL } from "../../../lib/chatList";
 import { requestOrg } from "../../../lib/orgRequest";
 import type { AuditInfo } from "../../../lib/auditMetadata";
@@ -54,12 +56,15 @@ const Chat = ({ clusterID }: Props) => {
   }, [chatEnded]);
   const list = useConversationList();
   const { refresh: refreshList } = list;
+  const syncAccess = usePlanGate("conversation.sync");
+  const savesChats = syncAccess !== "upgrade";
 
   // Direct cluster connection via ConnectRPC
   const { sendQuery, isConnected: clusterConnected } = useClusterConnection(clusterID);
 
   /** Ensure a cluster conversation exists, creating one if needed. */
   const ensureConversation = useCallback(async (): Promise<string | null> => {
+    if (!savesChats) return null;
     if (conversationId) return conversationId;
 
     try {
@@ -74,17 +79,18 @@ const Chat = ({ clusterID }: Props) => {
       // Non-blocking
     }
     return null;
-  }, [conversationId]);
+  }, [conversationId, savesChats]);
 
   /** Persist a message to the conversation API (fire-and-forget). */
   const saveMessage = useCallback(async (convId: string, content: string, authorType?: string) => {
+    if (!savesChats) return;
     try {
       const req = CREATE_MESSAGE(convId, content, authorType);
       await fetch(req.url, req.options);
     } catch {
       // Non-blocking — don't interrupt the UX if saving fails
     }
-  }, []);
+  }, [savesChats]);
 
   const openConversation = useCallback(async (id: string, options: { keepOnError?: boolean } = {}) => {
     const sequence = ++openSequence.current;
@@ -284,6 +290,9 @@ const Chat = ({ clusterID }: Props) => {
           <>
             <Messages messages={messages} isThinking={isThinking} conversationId={conversationId} />
             <div ref={composerRef} className={styles.formWrapper}>
+              {syncAccess === "upgrade" && (
+                <UpgradeNote>Chats on the web aren’t saved on Free. Pro and up save and sync them.</UpgradeNote>
+              )}
               <Form inputValue={inputValue} handleSubmit={handleSubmit} handleChange={handleChange} inputRef={inputRef} disabled={isSending} />
             </div>
           </>
