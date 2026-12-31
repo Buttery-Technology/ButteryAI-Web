@@ -12,7 +12,7 @@ const FILES = [
 const ACCESS = [
   { team: "Legal", level: "Can use", status: "trusted", tone: "blue" },
   { team: "Sales", level: "Can use", status: "trusted", tone: "violet" },
-  { team: "Partners", level: "Ask first", status: "routed", tone: "green" },
+  { team: "Partners", level: "No access", status: "scored", tone: "green" },
 ] as const;
 const CONTRACTS = SPECIALISTS[0];
 
@@ -25,14 +25,14 @@ const STEPS = [
   },
   {
     title: "Give it what it knows",
-    text: "Add your documents, data and rules. Pick the model that fits, in the cloud or on your own hardware, and swap it anytime.",
+    text: "Add your documents and, in a local cluster, your rules. Pick the model that fits, in the cloud or on your own hardware, and swap it anytime.",
     summary:
       "Example: supply agreements, a legal playbook and a vendor list are added, the rule “Always quote the source” is on, and a best-fit model runs in the cloud or on your hardware.",
   },
   {
     title: "Publish and share",
-    text: "Put it to work for your team. You decide who can use each AI system, knowledge set, skill or workflow.",
-    summary: "Example: Contracts AI is published. Legal and Sales can use it, and Partners ask first.",
+    text: "Put it to work for your team. On team plans, choose who can see or use each AI system, knowledge set, skill or workflow.",
+    summary: "Example: Contracts AI is published. Legal and Sales can use it, and Partners have no access.",
   },
 ];
 

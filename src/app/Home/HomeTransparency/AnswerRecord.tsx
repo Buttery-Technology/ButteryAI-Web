@@ -36,7 +36,7 @@ const ROWS = [
       <>
         <SpecialistMark name="Finance" className={styles.mark} />
         <span className={styles.strong}>Finance AI</span>
-        <span className={`${styles.note} ${styles.wide}`}>Chosen because its budget answers score best</span>
+        <span className={`${styles.note} ${styles.wide}`}>Its specialties match this request</span>
       </>
     ),
   },
@@ -56,8 +56,8 @@ const ROWS = [
         <span className={styles.meter}>
           <span />
         </span>
-        <span className={styles.strong}>Strong</span>
-        <span className={`${styles.note} ${styles.wide}`}>This score helps route the next budget question</span>
+        <span className={styles.strong}>Good</span>
+        <span className={`${styles.note} ${styles.wide}`}>Value 84%, trust 86%</span>
       </>
     ),
   },
@@ -68,20 +68,16 @@ const ROWS = [
         <span className={styles.tag} data-tone="neutral">
           Once
         </span>
-        <span className={styles.note}>The first draft left out pending invoices</span>
+        <span className={styles.note}>Your rule caught missing pending invoices</span>
       </>
     ),
   },
   {
-    label: "Re-routed",
-    value: <span className={styles.note}>No</span>,
-  },
-  {
-    label: "Changes",
+    label: "Actions",
     value: (
       <>
         <span className={styles.strong}>Updated software forecast</span>
-        <span className={styles.note}>Waiting for approval</span>
+        <span className={styles.note}>Done</span>
       </>
     ),
   },
@@ -104,9 +100,9 @@ const AnswerRecord = ({ play }: { play: boolean }) => (
     <div className={styles.body}>
       <div className={styles.top}>
         <span className={styles.label}>
-          Asked by <span className={styles.labelMeta}>Operations lead</span>
+          Request <span className={styles.labelMeta}>Today at 9:41 AM</span>
         </span>
-        <span className={styles.requestText}>Are we over budget on software this quarter?</span>
+        <span className={styles.requestText}>Are we over budget on software this quarter? Update the forecast.</span>
         <span className={`${styles.label} ${styles.answerLabel}`}>Answer</span>
         <span className={styles.answerText}>Yes, once pending invoices are counted.</span>
       </div>
@@ -119,15 +115,6 @@ const AnswerRecord = ({ play }: { play: boolean }) => (
           </div>
         ))}
       </dl>
-    </div>
-
-    <div className={styles.footer}>
-      <span className={styles.footLabel}>Answers like this</span>
-      <svg className={styles.trend} viewBox="0 0 88 24" fill="none">
-        <path className={styles.trendLine} d="M2 20L14 17L26 18L38 13L50 14L62 9L74 8L86 4" pathLength={1} />
-        <circle className={styles.trendDot} cx="86" cy="4" r="2.5" />
-      </svg>
-      <span className={styles.footStatus}>Scoring stronger over time</span>
     </div>
   </div>
 );

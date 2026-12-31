@@ -21,8 +21,8 @@ const CHIP_ICON: Record<Tone, string[]> = {
 
 const STEPS = [
   { label: "Routed", caption: "Sent to the AI that fits" },
-  { label: "Checked", caption: "Scored, and compared with your files if the check is on" },
-  { label: "Retried", caption: "Sent back with new guidance" },
+  { label: "Checked", caption: "Scored, and compared with its sources if the check is on" },
+  { label: "Fixed", caption: "Rewritten, or sent back to try again" },
   { label: "Shown", caption: "Then it reaches your team" },
 ];
 
@@ -30,19 +30,19 @@ const PROOF = [
   {
     tone: "scored",
     lead: "Tracked and scored.",
-    text: "Every answer, as it happens.",
+    text: "Every completed answer.",
     icon: ["M2 10.5h3.4l2-5.2 3.6 9.4 2-5.4H18"],
   },
   {
     tone: "caught",
     lead: "Optional source check.",
-    text: "Turn it on and unsupported claims get flagged.",
+    text: "Turn it on in a local cluster (one that runs on your Mac), and claims your sources don’t back are marked, rewritten or removed.",
     icon: ["M5 17.4V3.4", "M5 4h9.4l-2.3 3.7 2.3 3.7H5"],
   },
   {
     tone: "retry",
     lead: "Retries, if you want.",
-    text: "Add an output check to send weak answers back with new guidance.",
+    text: "With a rule of your own in a local cluster, a failing answer goes back with what it missed.",
     icon: [
       "M2.5 10h5c2 0 2.6-.8 3.6-2.6L12 6h5M7.5 10c2 0 2.6.8 3.6 2.6L12 14h5",
       "M14.6 3.6 17 6l-2.4 2.4M14.6 11.6 17 14l-2.4 2.4",
@@ -130,8 +130,8 @@ const HomeStakes = () => {
         </h2>
         <p className={styles.subtitle}>
           A confident wrong answer in a contract, a quote or a support reply costs real money. ButteryAI scores every
-          answer. With the source check on, it compares an AI’s answers with your files and flags the claims they
-          don’t back up.
+          answer. With the source check on, it compares an answer with the sources it used and marks or fixes what they
+          don’t back.
         </p>
       </header>
 
@@ -213,7 +213,7 @@ const HomeStakes = () => {
                           <span className={styles.mark} data-on={on(4)}>
                             30 days’ notice
                           </span>
-                          .
+                          . It must be in writing.
                         </span>
                         <span className={styles.scan} data-on={beat === 3 ? "1" : "0"} />
                       </p>
@@ -230,21 +230,21 @@ const HomeStakes = () => {
 
                   <div className={styles.status} data-row="retry">
                     <Chip tone="retry" on={beat >= 5}>
-                      Retried
+                      Rewritten
                     </Chip>
                     <span className={styles.note} data-on={on(5)}>
-                      New guidance: quote the termination clause.
+                      Fixed to match the source.
                     </span>
                   </div>
 
                   <div className={styles.final} data-on={on(6)} data-trusted={on(7)}>
                     <p className={styles.finalText}>
-                      You need to give <b>60 days’ notice</b>.
+                      You need to give <b>60 days’ notice</b>. It must be in writing.
                     </p>
                     <div className={styles.sources}>
-                      <Chip tone="source">Supply Agreement §9.2</Chip>
+                      <Chip tone="source">Supply Agreement.pdf</Chip>
                       <Chip tone="trusted" on={beat >= 7}>
-                        Trusted
+                        Excellent
                       </Chip>
                     </div>
                   </div>
@@ -264,9 +264,10 @@ const HomeStakes = () => {
         </p>
 
         <p className={styles.srOnly}>
-          Example: asked how much notice ends the supply agreement, Contracts AI’s first draft said 30
-          days’ notice. ButteryAI flagged it because no source backs it up, sent it back with new guidance to quote the
-          termination clause, and returned 60 days’ notice, sourced to Supply Agreement §9.2 and marked trusted.
+          Example: with the source check on, asked how much notice ends the supply agreement, Contracts AI’s first
+          draft said “You need to give 30 days’ notice. It must be in writing.” ButteryAI flagged the 30 days because no
+          source backs it up, and rewrote it to match Supply Agreement.pdf: “You need to give 60 days’ notice. It must be
+          in writing.” The answer scored Excellent.
         </p>
       </div>
 
