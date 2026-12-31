@@ -53,7 +53,7 @@ const SHIELD = ["M10 2.4l6 2.3v4.7c0 3.9-2.6 6.7-6 8.2-3.4-1.5-6-4.3-6-8.2V4.7z"
 const POINTS = [
   { title: "Publish", text: "Share a whole AI system or one part with everyone.", icon: UPLOAD },
   { title: "Use", text: "See how others built theirs, talk it through, and put it to work right away.", icon: PLUS_GRID },
-  { title: "Stay secure", text: "Each one runs under your rules, and your data stays yours.", icon: SHIELD },
+  { title: "Stay secure", text: "Add your own checks to anything you install, and pick where its model runs.", icon: SHIELD },
 ];
 
 const SUMMARY =
@@ -177,8 +177,8 @@ const HomeShared = () => {
         </h2>
         <p className={styles.subtitle}>
           Companies publish the AI they build, whole systems or single parts. Others can see how each one works,
-          discuss it and add it to their ButteryAI workspace for free. Each one runs inside ButteryAI, so your data
-          stays protected and each answer is still scored.
+          discuss it and add it to their ButteryAI workspace for free. Each one runs inside ButteryAI, where each
+          answer is still scored and recorded.
         </p>
       </header>
 

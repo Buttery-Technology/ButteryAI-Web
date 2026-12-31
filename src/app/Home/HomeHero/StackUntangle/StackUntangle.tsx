@@ -754,8 +754,8 @@ const StackUntangle = ({ outro }: { outro?: ReactNode }) => {
           {!narrow && (
             <div className={styles.caption} data-caption>
               <span className={styles.captionName}>ButteryAI</span>
-              <span className={styles.captionList}>Routing · Evals</span>
-              <span className={styles.captionList}>Guardrails · Monitoring</span>
+              <span className={styles.captionList}>Routing · Scores</span>
+              <span className={styles.captionList}>Checks · Records</span>
             </div>
           )}
           <div className={styles.layer}>
@@ -831,7 +831,7 @@ const StackUntangle = ({ outro }: { outro?: ReactNode }) => {
       <p className={styles.srOnly}>
         Illustration: separate AI tools wired together in a tangle, with open issues like timeouts, retry loops and cost
         spikes, become one ButteryAI system, with AI you build for research, contracts, support, sales and finance, and
-        answers routed, scored and trusted.
+        answers routed, scored and recorded.
       </p>
     </div>
   );

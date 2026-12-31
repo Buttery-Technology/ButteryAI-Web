@@ -30,7 +30,7 @@ const PLANS: Plan[] = [
     highlights: [
       "Local models and your own keys: always free",
       "1,000 credits / month",
-      "Local file knowledge base",
+      "Scores and a record for each answer",
       "Community support",
     ],
   },
@@ -90,11 +90,10 @@ const COMPARISON: Group[] = [
   {
     category: "Intelligence",
     rows: [
-      { label: "Routing engine", cells: ["Local-only", "Hybrid", "Hybrid", "Hybrid"] },
-      { label: "Management engine", cells: ["Basic — single tool", "Multi-step + verification", "Parallel multi-node + allowlists", "BYO orchestration LLM, on-prem"] },
-      { label: "KnowledgeIntelligence", cells: ["—", "Auto-extract + scoring", "+ custom criteria, multi-source", "+ domain scoring models"] },
-      { label: "TrustIntelligence", cells: ["Self-monitoring only", "Full per-entity scoring", "Full per-entity scoring", "Full per-entity scoring"] },
-      { label: "Knowledge & RAG", cells: ["Local files + BM25", "+ remote embeddings, vector search", "+ remote embeddings, vector search", "+ remote embeddings, vector search"] },
+      { label: "Where clusters run", cells: ["Your Mac", "Your Mac or hosted", "Your Mac or hosted", "Your Mac or hosted"] },
+      { label: "Knowledge summaries", cells: ["Local clusters", "Automatic", "Automatic", "Automatic"] },
+      { label: "Answer scores", cells: ["Value and trust", "Value and trust", "Value and trust", "Value and trust"] },
+      { label: "Knowledge search", cells: ["Included", "Included", "Included", "Included"] },
     ],
   },
   {
@@ -103,7 +102,7 @@ const COMPARISON: Group[] = [
       { label: "Encryption — transport", cells: ["TLS to server", "TLS to server", "TLS to server", "TLS to server"] },
       { label: "Permissions & RBAC", cells: ["—", "—", "Owner, admin, member, viewer", "+ custom roles"] },
       { label: "Access per resource", cells: ["—", "—", "Per AI system, knowledge set, skill or workflow", "Per AI system, knowledge set, skill or workflow"] },
-      { label: "Governance", cells: ["—", "Basic policy gates", "Per-org custom policies", "+ compliance reporting + export"] },
+      { label: "Governance", cells: ["—", "Basic policy gates", "Organization policies", "Organization policies"] },
       { label: "Organization audit history", cells: ["—", "—", "Included", "Included"] },
     ],
   },
@@ -111,7 +110,7 @@ const COMPARISON: Group[] = [
     category: "Operations",
     rows: [
       { label: "Sign-in", cells: ["Email + Google", "Email + Google", "Email + Google", "Email + Google"] },
-      { label: "Snapshots", cells: ["Manual", "Manual + 7 retained", "Auto-daily + 30 retained", "Custom + cross-region"] },
+      { label: "Snapshots", cells: ["Manual export and import", "Manual export and import", "Manual export and import", "Manual export and import"] },
       { label: "Support", cells: ["Community", "Email (48h)", "Email (8h business)", "Dedicated CSM + SLA"] },
     ],
   },
@@ -230,10 +229,11 @@ const Pricing = () => {
         </section>
 
         <p className={styles.footnote}>
-          Every plan includes local-first inference and a step-by-step record of every answer. Prices in USD.
+          Every plan includes local-first inference and a step-by-step record of each completed answer. Prices in USD.
           Team requires a 3-seat minimum and shares its credits across the organization. Top-up packs of 4,000, 10,000
           or 40,000 credits are $10, $25 and $100 on Pro and Team. There are no overage charges: when credits run
-          out, ButteryAI stops using them until you top up, upgrade or add your own keys.
+          out, the models Buttery runs for you pause until you top up or upgrade. Local models and your own keys keep
+          working.
         </p>
       </main>
 

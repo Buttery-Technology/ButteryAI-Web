@@ -30,7 +30,7 @@ const About = () => {
           metrics={[
             { label: "ai", value: "Support AI", tone: "blue" },
             { label: "route", value: "Routed", tone: "muted" },
-            { label: "trust", value: "Trusted", tone: "good" },
+            { label: "trust", value: "Scored", tone: "good" },
           ]}
         >
           Not for a refund. Refunds close at <b>30 days</b>, but your <b>Returns Policy</b> allows store credit up to{" "}
@@ -48,12 +48,12 @@ const About = () => {
           <p>
             Building AI usually means stitching together a pile of tools: vector databases, orchestration frameworks,
             model routers, eval tools, guardrails, monitoring and the glue code between them. ButteryAI replaces the
-            pile. Bring almost any model. We handle the orchestration, routing, trust and knowledge.
+            pile. Bring almost any model. We handle the routing, scoring and knowledge.
           </p>
           <p>
-            Inside, our real-time metric system tracks and scores every answer. Each request goes to the AI that
-            scores best at that kind of work. With output checks on, a weak answer is flagged or revised. The more
-            your AI works, the smarter it gets. And you can publish and share it securely.
+            Inside, our real-time metric system scores every answer. Each request goes to the AI set up for that kind
+            of work. With your own checks on in a local cluster, a failing answer is flagged or revised. The more you
+            use it, the more your AI has to draw on. And you can publish and share it securely.
           </p>
         </div>
       </section>

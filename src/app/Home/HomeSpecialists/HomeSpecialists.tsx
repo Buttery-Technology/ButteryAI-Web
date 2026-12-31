@@ -31,7 +31,7 @@ const GENERAL = [
 ];
 
 const SPECIALISTS = [
-  "Its own knowledge, tools and rules.",
+  "Its own knowledge and checks.",
   "A model that fits the job, big or small.",
   "Easy to check. Change one job without touching the rest.",
 ];
@@ -371,7 +371,7 @@ const HomeSpecialists = () => {
         </h2>
         <p className={styles.subtitle}>
           Most companies send every request to one general model. With ButteryAI, you set up an AI for each job, and
-          each request goes to the one that scores best at that kind of work.
+          each request goes to the AI set up for that kind of work, following your routing preferences.
         </p>
       </div>
 
@@ -399,7 +399,7 @@ const HomeSpecialists = () => {
           <h3 className={styles.sideTitle}>One AI per job</h3>
           <Flow kind="specialists" revealed={revealed || reduced} active={active} />
           <p className={styles.srOnly}>
-            Example: each request goes to the AI that scores best at its kind of work, Contracts, Finance, Support or
+            Example: each request goes to the AI set up for its kind of work, Contracts, Finance, Support or
             HR, and every answer comes back scored.
           </p>
           <ul className={styles.list}>

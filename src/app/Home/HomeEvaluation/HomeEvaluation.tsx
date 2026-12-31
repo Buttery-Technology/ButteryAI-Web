@@ -37,46 +37,49 @@ const STATUS: Record<Exclude<Status, "hidden">, { label: string; d: string[] }> 
 };
 const ORDER: Exclude<Status, "hidden">[] = ["checking", "caught", "retry", "passed"];
 
-const CHECKS: { name: string; yours?: boolean; must?: boolean }[] = [
-  { name: "Stays on topic" },
-  { name: "Clear, friendly tone" },
-  { name: "Quotes the current price list", yours: true },
-  { name: "Discounts over 15% need a sales lead", yours: true, must: true },
+type Severity = "advisory" | "revise" | "blocking";
+
+const SEVERITY: Record<Severity, string> = { advisory: "Advisory", revise: "Revise", blocking: "Blocking" };
+
+const CHECKS: { name: string; severity: Severity; added?: boolean }[] = [
+  { name: "Stays on topic", severity: "advisory" },
+  { name: "Clear, friendly tone", severity: "advisory" },
+  { name: "Says who approves bigger discounts", severity: "revise", added: true },
+  { name: "Discounts over 15% need a sales lead", severity: "blocking", added: true },
 ];
 
 const PLUS = ["M6 2.5v7M2.5 6h7"];
-const PRICE = ["M3.3 1.8h3.5l2 2v6.4H3.3z", "M4.9 6.3h2.3M4.9 8.1h2.3"];
 const ALERT = ["M8 1.6a6.4 6.4 0 1 0 0 12.8A6.4 6.4 0 0 0 8 1.6z", "M8 4.9v3.5M8 11v.1"];
 const TARGET = ["M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "M10 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z", "M10 9.6v.8"];
 const SHIELD = ["M10 2.4l6 2.3v4.7c0 3.9-2.6 6.7-6 8.2-3.4-1.5-6-4.3-6-8.2V4.7z", "M7.4 10l1.8 1.8 3.4-3.6"];
-const GROW = ["M3 15.5l4.2-4.4 3 3 6-6.4", "M12.4 7.7h3.8v3.8"];
+const LIST = ["M4.5 5.5h11M4.5 10h11M4.5 14.5h6.5"];
 const SLIDERS = ["M3.5 6h13M3.5 14h13", "M7.5 3.8v4.4M12.5 11.8v4.4"];
 
 const POINTS = [
   {
-    title: "Held to your standard",
-    text: "Answers are scored on your rules, prices and policies, not just a generic checklist.",
+    title: "Held to your rules",
+    text: "Write the rules each AI’s answers are checked against, in your own words.",
     icon: TARGET,
   },
   {
-    title: "Caught by your checks",
-    text: "Set a bar for an AI, and answers that fall under it are reported or revised before they go out.",
+    title: "Caught by your rules",
+    text: "Choose what happens when an answer fails one: note it, send it back to revise, or hold it back.",
     icon: SHIELD,
   },
   {
-    title: "Better at your work",
-    text: "Every score feeds our real-time metric system, so your AI improves at what matters to you.",
-    icon: GROW,
+    title: "Start from an example",
+    text: "Pick an example rule, like “Separate facts from assumptions,” and edit it to fit. Rules run in local clusters.",
+    icon: LIST,
   },
   {
     title: "Change it anytime",
-    text: "When a policy changes, update the check. The next answer is scored the new way.",
+    text: "When a policy changes, edit the rule. The next answer is checked against it.",
     icon: SLIDERS,
   },
 ];
 
 const SUMMARY =
-  "Example: Sales AI’s evaluation settings. Two built-in checks, stays on topic and clear, friendly tone, are joined by two of your own: quotes the current price list, and discounts over 15% need a sales lead, which must pass. The bar is raised to strict. A customer asks for 20% off a two-year plan. The draft says yes. The built-in checks pass it, but your checks catch it, and the AI retries. The new answer offers 15% off and says the sales lead has been asked about going further, quoting Price list 2026, and passes your checks.";
+  "Example: Sales AI’s rules in ButteryAI. Two rules, stays on topic and clear, friendly tone, are advisory. Two more are added: says who approves bigger discounts, set to revise, and discounts over 15% need a sales lead, set to blocking. The revision limit is set to revise once. A customer asks for 20% off a two-year plan. The draft says yes. The topic and tone rules pass it, but the discount rule catches it, and the answer is sent back with the rule. The new answer offers 15% off, says going further needs the sales lead’s approval, and passes.";
 
 const builtInFor = (s: number): Status => (s < 4 ? "hidden" : s === 4 ? "checking" : "passed");
 const yoursFor = (s: number): Status =>
@@ -95,25 +98,20 @@ const Chips = ({ status }: { status: Status }) => (
 
 const Settings = ({ s }: { s: number }) => (
   <div className={styles.settings}>
-    <span className={styles.paneLabel}>Scored on</span>
+    <span className={styles.paneLabel}>Your rules</span>
     <ul className={styles.checks}>
       {CHECKS.map((c, i) => {
-        const shown = !c.yours || s >= i - 1;
-        const tone = c.must && s >= 6 ? (s >= 8 ? "good" : "bad") : "none";
+        const shown = !c.added || s >= i - 1;
+        const tone = c.severity === "blocking" && s >= 6 ? (s >= 8 ? "good" : "bad") : "none";
         return (
           <li key={c.name} className={styles.check} data-shown={on(shown)} data-tone={tone}>
             <span className={styles.toggle} data-on={on(shown)} />
             <span className={styles.checkText}>
               <span className={styles.checkName}>{c.name}</span>
               <span className={styles.tags}>
-                <span className={styles.tag} data-tone={c.yours ? "yours" : "builtin"}>
-                  {c.yours ? "Yours" : "Built in"}
+                <span className={styles.tag} data-tone={c.severity}>
+                  {SEVERITY[c.severity]}
                 </span>
-                {c.must && (
-                  <span className={styles.tag} data-tone="must">
-                    Must pass
-                  </span>
-                )}
               </span>
             </span>
           </li>
@@ -122,20 +120,17 @@ const Settings = ({ s }: { s: number }) => (
     </ul>
     <span className={styles.add} data-pressed={on(s === 1)}>
       <Icon d={PLUS} viewBox="0 0 12 12" />
-      Add a check
+      Add a rule
     </span>
-    <div className={styles.bar2} data-strict={on(s >= 2)}>
+    <div className={styles.bar2} data-set={on(s >= 2)}>
       <span className={styles.barHead}>
-        <span className={styles.barLabel}>The bar</span>
+        <span className={styles.barLabel}>Revision limit</span>
         <span className={styles.barValue}>
-          <span>Balanced</span>
-          <span>Strict</span>
+          <span>No revisions</span>
+          <span>Revise once</span>
         </span>
       </span>
-      <span className={styles.track}>
-        <i />
-        <b />
-      </span>
+      <span className={styles.barHint}>All rules share this limit.</span>
     </div>
   </div>
 );
@@ -159,18 +154,18 @@ const Answer = ({ s, answerRef }: { s: number; answerRef: RefObject<HTMLDivEleme
               Yes, we can do <span className={styles.flagged}>20% off</span> on a two-year plan.
             </span>
             <span className={styles.final} data-on={on(s >= 8)}>
-              We can do <b>15% off</b> on a two-year plan. I’ve asked our sales lead about going further.
+              We can do <b>15% off</b> on a two-year plan. Going further needs our sales lead’s approval.
             </span>
           </span>
         </span>
       </div>
       <div className={styles.scores} data-on={on(s >= 4)}>
         <span className={styles.score}>
-          <span className={styles.scoreName}>Built-in checks</span>
+          <span className={styles.scoreName}>Topic and tone</span>
           <Chips status={builtIn} />
         </span>
         <span className={styles.score} data-yours="1">
-          <span className={styles.scoreName}>Your checks</span>
+          <span className={styles.scoreName}>Discount rules</span>
           <Chips status={yours} />
         </span>
         <span className={styles.swap}>
@@ -179,10 +174,6 @@ const Answer = ({ s, answerRef }: { s: number; answerRef: RefObject<HTMLDivEleme
           </span>
           <span className={styles.note} data-tone="retry" data-on={on(s === 7)}>
             Sent back with your rule.
-          </span>
-          <span className={styles.source} data-on={on(s >= 8)}>
-            <Icon d={PRICE} viewBox="0 0 12 12" />
-            Price list 2026
           </span>
         </span>
       </div>
@@ -205,8 +196,9 @@ const HomeEvaluation = () => {
           You decide <span>what good looks like</span>.
         </h2>
         <p className={styles.subtitle}>
-          Generic checks only catch generic mistakes. Your business has its own rules: the discounts you can offer, the
-          price list to quote, the tone to use. Choose what each AI is scored on and how high the bar is.
+          Generic checks only catch generic mistakes. Your business has its own rules: the discounts you can offer, who
+          approves bigger ones, the tone to use. Write up to eight rules for each AI, and choose what happens when an
+          answer misses one.
         </p>
       </div>
 
@@ -236,7 +228,7 @@ const HomeEvaluation = () => {
 
         <p className={styles.tension} data-on={on(s >= 6)}>
           <Icon className={styles.tensionIcon} d={ALERT} viewBox="0 0 16 16" />
-          Built-in checks alone would have sent the 20% offer.
+          Without your discount rule, the 20% offer goes out.
         </p>
 
         <ul className={styles.points}>

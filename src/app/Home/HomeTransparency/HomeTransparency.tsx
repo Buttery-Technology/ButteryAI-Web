@@ -28,33 +28,33 @@ const EYE = [
 ];
 const LAYERS = ["M10 2.8 17.2 6.4 10 10 2.8 6.4z", "M2.8 10 10 13.6 17.2 10", "M2.8 13.6 10 17.2l7.2-3.6"];
 const RETRY = ["M16.2 8A6.6 6.6 0 0 0 4.4 6.2", "M4 3.2v3.3h3.3", "M3.8 12a6.6 6.6 0 0 0 11.8 1.8", "M16 16.8v-3.3h-3.3"];
-const TREND = ["M2.8 14.6 7.6 9.8l3 3 6.6-6.6", "M12.8 6.2h4.4v4.4"];
+const EDIT = ["M13.4 3.8l2.8 2.8-8.6 8.6H4.8v-2.8z", "M11.6 5.6l2.8 2.8"];
 
 const POINTS = [
   {
     title: "Open any answer",
-    text: "See who asked, which AI took the request and why ButteryAI routed it there.",
+    text: "See when it was asked, which AI took the request and why ButteryAI chose it.",
     icon: EYE,
   },
   {
     title: "Sources and scores",
-    text: "Each record shows any sources an answer drew on, how it scored and what it changed or is still waiting on.",
+    text: "Each record shows the sources an answer drew on, its scores and the actions it took.",
     icon: LAYERS,
   },
   {
-    title: "Scored, and revised on request",
-    text: "Our real-time metric system scores every answer, action and route. With output checks on, a weak answer is reported or revised, up to three times, and the record shows what was caught and why.",
+    title: "Scored, and checked by your rules",
+    text: "Our real-time metric system scores every answer. With your own rules on in a local cluster, a failing answer is noted or revised, up to three times, and the record shows what was caught.",
     icon: RETRY,
   },
   {
-    title: "Better over time",
-    text: "Each request goes to the AI that scores best at that kind of work, and the knowledge behind weak answers gets used less. Every answer helps the next one.",
-    icon: TREND,
+    title: "Know what to fix",
+    text: "Each request goes to the AI that fits that kind of work, and past scores help choose between AIs that fit. Each record shows which knowledge an answer used, so you can fix or remove it.",
+    icon: EDIT,
   },
 ];
 
 const SUMMARY =
-  "Example: an answer record in ButteryAI. The operations lead asked, “Are we over budget on software this quarter?” The answer: yes, once pending invoices are counted. ButteryAI routed the question to Finance AI because its budget answers score best. The answer drew on the software budget spreadsheet, vendor invoices and card transactions, and earned a strong score. That score helps route the next budget question. The answer was retried once because the first draft left out pending invoices, and it was not re-routed. An updated software forecast is waiting for approval. Answers like this keep scoring stronger over time.";
+  "Example: an answer record in ButteryAI. The request, today at 9:41 AM: “Are we over budget on software this quarter? Update the forecast.” The answer: yes, once pending invoices are counted. Finance AI handled it because its specialties match the request. The answer drew on the software budget spreadsheet, vendor invoices and card transactions, and scored Good, with value 84% and trust 86%. It was retried once because a rule you added caught missing pending invoices. It updated the software forecast.";
 
 const HomeTransparency = () => {
   const [reduced] = useState(prefersReducedMotion);
@@ -74,8 +74,8 @@ const HomeTransparency = () => {
           Built-in transparency, <span>answers you can trust</span>.
         </h2>
         <p className={styles.subtitle}>
-          Every answer from your AI leaves a record you can open. You see how
-          each one came together, and every score feeds back in, so routing and sources keep improving.
+          Every completed answer keeps a record you can open. You see how each one came together: which AI
+          took it, what it drew on and how it scored.
         </p>
       </div>
 

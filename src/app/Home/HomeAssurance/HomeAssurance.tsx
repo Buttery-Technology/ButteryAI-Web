@@ -32,10 +32,10 @@ const CONTRACTS = SPECIALISTS[0];
 const PERMISSIONS = [
   { action: "Read contracts", icon: DOC, allowed: true },
   { action: "Draft replies", icon: PEN, allowed: true },
-  { action: "Send email", icon: SEND, allowed: false },
+  { action: "Hand off to Finance AI", icon: SEND, allowed: false },
 ];
 
-const SAFEGUARDS = ["Encryption", "Access roles", "Policies", "Audit record"];
+const SAFEGUARDS = ["Encryption", "Audit record", "Policies · Paid", "Roles · Team"];
 
 const ContractsMark = () => (
   <svg className={styles.mark} viewBox={HEX_VIEWBOX} aria-hidden="true">
@@ -118,16 +118,16 @@ const COLUMNS: { eyebrow: string; title: string; text: string; summary: string; 
   {
     eyebrow: "Control",
     title: "You set the rules.",
-    text: "Choose the models, the knowledge and what each AI can do. Your policies apply to every request.",
+    text: "Choose each AI’s model and knowledge, and which actions need your OK. Your policies apply to the actions your AI takes.",
     summary:
-      "Example: Contracts AI is allowed to read contracts and draft replies, and sending email needs approval.",
+      "Example: Contracts AI is allowed to read contracts and draft replies, and handing work to Finance AI needs approval.",
     visual: (base) => <ControlVisual base={base} />,
   },
   {
     eyebrow: "Security",
     title: "Secure by default.",
-    text: "Encryption, access roles, policies and a record of every step, built in.",
-    summary: "Built in: encryption, access roles, policies and an audit record.",
+    text: "Encryption on your Mac, TLS to our server and a record of each completed answer. Paid plans add policies, and team plans add access roles.",
+    summary: "Every plan: encryption on your Mac, TLS to our server and a step-by-step record of each completed answer. Paid plans add policies, and team plans add access roles.",
     visual: (base) => <SecurityVisual base={base} />,
   },
 ];
@@ -143,8 +143,8 @@ const HomeAssurance = () => {
           Your rules. Your record. <span>Your call.</span>
         </h2>
         <p className={styles.subtitle}>
-          Security and governance come standard, so you can put your AI in front of your team and your customers
-          with confidence.
+          Encryption and answer records come with every plan. Paid plans add policies and team plans add roles, so you
+          can put your AI in front of your team and your customers with confidence.
         </p>
       </div>
 
