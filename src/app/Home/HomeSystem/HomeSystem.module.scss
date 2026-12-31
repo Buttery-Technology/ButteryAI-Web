@@ -2,6 +2,11 @@
 
 $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 $card-shadow: 0 1px 2px rgba(5, 17, 34, 0.04), 0 6px 16px rgba(5, 17, 34, 0.06);
+$rail: 32px;
+$rail-sm: 18px;
+$row-gap: 12px;
+$row-gap-sm: 8px;
+$rail-color: rgba(40, 142, 210, 0.45);
 
 .root {
   @include sectionShell;
@@ -115,6 +120,112 @@ $card-shadow: 0 1px 2px rgba(5, 17, 34, 0.04), 0 6px 16px rgba(5, 17, 34, 0.06);
   aspect-ratio: 4 / 3;
   font-family: var(--sf-pro-text);
   color: var(--buttery-black);
+
+  &[data-kind="system"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding: 12px 0;
+  }
+}
+
+.hub {
+  position: relative;
+  z-index: 1;
+  padding-right: $rail;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: $rail;
+    border-top: 2px solid $rail-color;
+  }
+
+  @include mq(480) {
+    padding-right: $rail-sm;
+
+    &::after {
+      width: $rail-sm;
+    }
+  }
+}
+
+.rows {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: $row-gap;
+  margin: 0;
+  padding: 0 0 0 $rail;
+  list-style: none;
+
+  @include mq(480) {
+    gap: $row-gap-sm;
+    padding-left: $rail-sm;
+  }
+}
+
+.row {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc($row-gap / -2);
+    bottom: calc($row-gap / -2);
+    left: -$rail;
+    border-left: 2px solid $rail-color;
+  }
+
+  &:first-child::before {
+    top: 50%;
+  }
+
+  &:last-child::before {
+    bottom: 50%;
+  }
+
+  @include mq(480) {
+    &::before {
+      top: calc($row-gap-sm / -2);
+      bottom: calc($row-gap-sm / -2);
+      left: -$rail-sm;
+    }
+
+    &:first-child::before {
+      top: 50%;
+    }
+
+    &:last-child::before {
+      bottom: 50%;
+    }
+  }
+}
+
+.tick {
+  position: absolute;
+  top: 50%;
+  left: -$rail;
+  width: $rail;
+  color: var(--c);
+  --travel: #{$rail - 6px};
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    border-top: 2px solid currentColor;
+    opacity: 0.6;
+  }
+
+  @include mq(480) {
+    left: -$rail-sm;
+    width: $rail-sm;
+    --travel: #{$rail-sm - 6px};
+  }
 }
 
 .lines {
@@ -135,15 +246,14 @@ $card-shadow: 0 1px 2px rgba(5, 17, 34, 0.04), 0 6px 16px rgba(5, 17, 34, 0.06);
   animation: drift 6s linear infinite;
 }
 
-.spoke {
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-opacity: 0.55;
-  vector-effect: non-scaling-stroke;
-}
-
 .packet {
-  fill: currentColor;
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
   opacity: 0;
 
   .figure[data-in="1"] & {
@@ -153,8 +263,7 @@ $card-shadow: 0 1px 2px rgba(5, 17, 34, 0.04), 0 6px 16px rgba(5, 17, 34, 0.06);
 }
 
 .center,
-.ask,
-.part {
+.ask {
   position: absolute;
   transform: translate(-50%, -50%);
 }
@@ -216,17 +325,16 @@ $card-shadow: 0 1px 2px rgba(5, 17, 34, 0.04), 0 6px 16px rgba(5, 17, 34, 0.06);
   align-items: center;
   gap: 6px;
   width: max-content;
-  max-width: 46%;
+  max-width: 49%;
   padding: 6px 11px 6px 6px;
   background: #fff;
   border: 1px dashed #c3cdd4;
   border-radius: 999px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   text-wrap-style: balance;
   line-height: 1.25;
   color: #5f6b74;
-  white-space: nowrap;
   animation: bob 5s ease-in-out infinite;
   animation-delay: calc(var(--k) * -1.3s);
 
@@ -260,35 +368,32 @@ $card-shadow: 0 1px 2px rgba(5, 17, 34, 0.04), 0 6px 16px rgba(5, 17, 34, 0.06);
 }
 
 .part {
-  z-index: 1;
+  position: relative;
   display: flex;
   align-items: center;
+  height: 100%;
   gap: 10px;
-  padding: 9px 14px 9px 10px;
+  padding: 10px 14px 10px 12px;
   background: #fff;
   border: 1px solid var(--surface-line);
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: $card-shadow;
-  white-space: nowrap;
   opacity: 0;
-  scale: 0.92;
+  translate: -8px 0;
   transition:
     opacity 0.45s ease,
-    scale 0.5s $ease;
+    translate 0.5s $ease;
   transition-delay: calc(0.35s + var(--k) * 0.12s);
 
   .figure[data-in="1"] & {
     opacity: 1;
-    scale: 1;
+    translate: none;
   }
 
   @include mq(480) {
     gap: 7px;
-    width: max-content;
-    max-width: 49%;
-    padding: 7px 9px 7px 7px;
-    border-radius: 10px;
-    white-space: normal;
+    padding: 7px 9px 7px 8px;
+    border-radius: 8px;
   }
 }
 
@@ -395,7 +500,7 @@ $card-shadow: 0 1px 2px rgba(5, 17, 34, 0.04), 0 6px 16px rgba(5, 17, 34, 0.06);
 
   100% {
     opacity: 0;
-    transform: translate(var(--dx), var(--dy));
+    transform: translateX(var(--travel));
   }
 }
 
@@ -435,7 +540,7 @@ $card-shadow: 0 1px 2px rgba(5, 17, 34, 0.04), 0 6px 16px rgba(5, 17, 34, 0.06);
   .chip {
     opacity: 1;
     transform: none;
-    scale: 1;
+    translate: none;
     transition: none;
   }
 

@@ -5,15 +5,15 @@ import styles from "./HomeSystem.module.scss";
 const SPOTS = [
   { x: 98, y: 62 },
   { x: 302, y: 62 },
-  { x: 98, y: 238 },
-  { x: 302, y: 238 },
+  { x: 94, y: 238 },
+  { x: 294, y: 238 },
 ] as const;
 
 const LOOSE = [
   "M200 150 C 160 170, 190 70, 98 62",
   "M200 150 C 250 120, 230 40, 302 62",
-  "M200 150 C 150 120, 170 250, 98 238",
-  "M200 150 C 240 190, 250 230, 302 238",
+  "M200 150 C 150 120, 170 250, 94 238",
+  "M200 150 C 240 190, 250 230, 294 238",
 ] as const;
 
 const PARTS = [
@@ -133,35 +133,28 @@ const HomeSystem = () => {
             </svg>
             The same model in ButteryAI
           </span>
-          <div className={styles.stage}>
-            <svg className={styles.lines} viewBox="0 0 400 300">
-              {SPOTS.map((s, k) => (
-                <g key={k} style={{ "--k": k, color: PARTS[k].color } as CSSProperties}>
-                  <line className={styles.spoke} x1="200" y1="150" x2={s.x} y2={s.y} />
-                  <circle
-                    className={styles.packet}
-                    cx="200"
-                    cy="150"
-                    r="3.2"
-                    style={{ "--dx": `${s.x - 200}px`, "--dy": `${s.y - 150}px` } as CSSProperties}
-                  />
-                </g>
-              ))}
-            </svg>
-            {PARTS.map((p, k) => (
-              <span key={p.name} className={styles.part} style={place(SPOTS[k].x, SPOTS[k].y, k)}>
-                <Hex k={k} />
-                <span className={styles.partText}>
-                  <span className={styles.partName}>{p.name}</span>
-                  <span className={styles.chip} data-tone={p.tone}>
-                    {p.status}
-                  </span>
-                </span>
-              </span>
-            ))}
-            <span className={styles.center}>
+          <div className={styles.stage} data-kind="system">
+            <span className={styles.hub}>
               <Model lit />
             </span>
+            <ul className={styles.rows}>
+              {PARTS.map((p, k) => (
+                <li key={p.name} className={styles.row} style={{ "--k": k, "--c": p.color } as CSSProperties}>
+                  <span className={styles.tick}>
+                    <span className={styles.packet} />
+                  </span>
+                  <span className={styles.part}>
+                    <Hex k={k} />
+                    <span className={styles.partText}>
+                      <span className={styles.partName}>{p.name}</span>
+                      <span className={styles.chip} data-tone={p.tone}>
+                        {p.status}
+                      </span>
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
