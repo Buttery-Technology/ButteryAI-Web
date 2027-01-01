@@ -276,7 +276,7 @@ export const CONFIG: Record<Variant, Config> = {
     pad: 12,
     bend: 0.5,
     pills: [
-      { text: "tried them all", at: "routing", dx: 0, dy: 31 },
+      { text: "tried them all", at: "routing", dx: -24, dy: 31 },
       { text: "which version?", at: "vector", dx: 20, dy: -31 },
       { text: "over budget", at: "models", dx: 6, dy: -31, tone: "warn" },
       { text: "who owns this?", at: "glue", dx: 44, dy: -31, tone: "warn" },
