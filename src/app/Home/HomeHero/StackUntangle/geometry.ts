@@ -79,14 +79,14 @@ export const HUB_GLYPH =
 export const HUB_SLOT = "M91 42 69 80.1H25L3 42 25 3.9h44z";
 
 export const TOOLS: { id: ToolId; label: string; hex: HexKey | null }[] = [
-  { id: "routing", label: "Routing", hex: "tl" },
-  { id: "orch", label: "Orchestration", hex: "c" },
-  { id: "models", label: "Model APIs", hex: "tr" },
-  { id: "vector", label: "Vector database", hex: "l" },
-  { id: "glue", label: "Glue code", hex: null },
-  { id: "evals", label: "Evals", hex: "r" },
-  { id: "guard", label: "Guardrails", hex: "bl" },
-  { id: "monitor", label: "Monitoring", hex: "br" },
+  { id: "routing", label: "Which AI is best?", hex: "tl" },
+  { id: "orch", label: "Answers don’t match", hex: "c" },
+  { id: "models", label: "Surprise bills", hex: "tr" },
+  { id: "vector", label: "Out-of-date files", hex: "l" },
+  { id: "glue", label: "Copy-paste between tabs", hex: null },
+  { id: "evals", label: "Who checked this?", hex: "r" },
+  { id: "guard", label: "Rules get skipped", hex: "bl" },
+  { id: "monitor", label: "No record of what it did", hex: "br" },
 ];
 
 export const TOOL_BY = Object.fromEntries(TOOLS.map((t) => [t.id, t])) as Record<ToolId, (typeof TOOLS)[number]>;
@@ -213,14 +213,14 @@ export const CONFIG: Record<Variant, Config> = {
     pad: 28,
     bend: 1,
     pills: [
-      { text: "rate limited", at: "routing", dx: -30, dy: -38 },
-      { text: "retry loop", at: "orch", dx: 60, dy: -38 },
-      { text: "cost spike", at: "models", dx: 30, dy: -38, tone: "warn" },
-      { text: "timeout", at: "vector", dx: 34, dy: -38 },
+      { text: "tried them all", at: "routing", dx: -30, dy: -38 },
+      { text: "which one’s right?", at: "orch", dx: 60, dy: -38 },
+      { text: "over budget", at: "models", dx: 30, dy: -38, tone: "warn" },
+      { text: "which version?", at: "vector", dx: 34, dy: -38 },
       { text: "who owns this?", at: "glue", dx: 54, dy: -38, tone: "warn" },
-      { text: "version mismatch", at: "evals", dx: -24, dy: -38 },
-      { text: "false positive", at: "guard", dx: 30, dy: -38 },
-      { text: "no audit trail", at: "monitor", dx: 30, dy: -38, tone: "warn" },
+      { text: "looked fine…", at: "evals", dx: -24, dy: -38 },
+      { text: "was that allowed?", at: "guard", dx: 30, dy: -38 },
+      { text: "why did it say that?", at: "monitor", dx: 30, dy: -38, tone: "warn" },
     ],
   },
   compact: {
@@ -242,14 +242,14 @@ export const CONFIG: Record<Variant, Config> = {
     pad: 20,
     bend: 0.75,
     pills: [
-      { text: "rate limited", at: "routing", dx: -24, dy: 34 },
-      { text: "retry loop", at: "orch", dx: 34, dy: -34 },
-      { text: "cost spike", at: "models", dx: 16, dy: -34, tone: "warn" },
-      { text: "timeout", at: "vector", dx: 28, dy: -34 },
+      { text: "tried them all", at: "routing", dx: -24, dy: 34 },
+      { text: "which one’s right?", at: "orch", dx: 34, dy: -34 },
+      { text: "over budget", at: "models", dx: 16, dy: -34, tone: "warn" },
+      { text: "which version?", at: "vector", dx: 28, dy: -34 },
       { text: "who owns this?", at: "glue", dx: 44, dy: -34, tone: "warn" },
-      { text: "version mismatch", at: "evals", dx: -30, dy: -34 },
-      { text: "false positive", at: "guard", dx: 28, dy: -34 },
-      { text: "no audit trail", at: "monitor", dx: 28, dy: -34, tone: "warn" },
+      { text: "looked fine…", at: "evals", dx: -30, dy: -34 },
+      { text: "was that allowed?", at: "guard", dx: 28, dy: -34 },
+      { text: "why did it say that?", at: "monitor", dx: 28, dy: -34, tone: "warn" },
     ],
   },
   narrow: {
@@ -276,11 +276,11 @@ export const CONFIG: Record<Variant, Config> = {
     pad: 12,
     bend: 0.5,
     pills: [
-      { text: "rate limited", at: "routing", dx: 0, dy: 31 },
-      { text: "timeout", at: "vector", dx: 20, dy: -31 },
-      { text: "cost spike", at: "models", dx: 6, dy: -31, tone: "warn" },
+      { text: "tried them all", at: "routing", dx: 0, dy: 31 },
+      { text: "which version?", at: "vector", dx: 20, dy: -31 },
+      { text: "over budget", at: "models", dx: 6, dy: -31, tone: "warn" },
       { text: "who owns this?", at: "glue", dx: 44, dy: -31, tone: "warn" },
-      { text: "version mismatch", at: "evals", dx: -28, dy: -31 },
+      { text: "looked fine…", at: "evals", dx: -28, dy: -31 },
     ],
   },
 };
