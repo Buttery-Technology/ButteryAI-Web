@@ -1,6 +1,6 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Xmark from "@assets/icons/xmark.svg?react";
-import { NODE_KNOWLEDGE_MAX_BYTES } from "../../../lib/nodeKnowledge";
+import { NODE_KNOWLEDGE_MAX_BYTES, uploadRetryMessage } from "../../../lib/nodeKnowledge";
 import styles from "./KnowledgeWizard.module.scss";
 
 const DATA_TYPE_LABELS: Record<string, string> = {
@@ -22,7 +22,7 @@ interface Props {
   onClose: () => void;
   onSubmit: (
     files: { file: File; name: string; description: string; dataType: string }[],
-  ) => Promise<boolean>;
+  ) => Promise<number>;
   errorDetail?: string | null;
 }
 
@@ -98,9 +98,9 @@ const KnowledgeWizard = ({ onClose, onSubmit, errorDetail }: Props) => {
     if (step === "confirm") {
       setIsSubmitting(true);
       setSubmitError(null);
-      let success = false;
+      let added = 0;
       try {
-        success = await onSubmit(
+        added = await onSubmit(
           files.map((f) => ({
             file: f.file,
             name: f.name,
@@ -109,11 +109,16 @@ const KnowledgeWizard = ({ onClose, onSubmit, errorDetail }: Props) => {
           })),
         );
       } catch {
-        success = false;
+        added = 0;
       }
       setIsSubmitting(false);
-      if (success) onClose();
-      else setSubmitError("Couldn't add all of your files. Check your knowledge list before trying again.");
+      if (added >= files.length) {
+        onClose();
+        return;
+      }
+      const done = new Set(files.slice(0, added));
+      setFiles((prev) => prev.filter((f) => !done.has(f)));
+      setSubmitError(uploadRetryMessage(added, files.length));
     } else if (idx < STEPS.length - 1) {
       setStep(STEPS[idx + 1]);
     }

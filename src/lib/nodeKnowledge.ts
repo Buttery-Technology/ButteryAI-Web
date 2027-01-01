@@ -25,3 +25,22 @@ export const nodeKnowledgeBody = (entry: NodeKnowledgeEntry, base64: string): No
 });
 
 export const knowledgeItems = (data: { items?: NodeKnowledge[] }): NodeKnowledge[] => data.items ?? [];
+
+export const uploadInOrder = async <T>(entries: T[], upload: (entry: T) => Promise<boolean>): Promise<number> => {
+  for (let i = 0; i < entries.length; i++) {
+    let ok = false;
+    try {
+      ok = await upload(entries[i]);
+    } catch {
+      ok = false;
+    }
+    if (!ok) return i;
+  }
+  return entries.length;
+};
+
+export const uploadRetryMessage = (added: number, total: number): string => {
+  if (added === 0) return `Couldn’t add your ${total === 1 ? "file" : "files"}. Try again.`;
+  const left = total - added;
+  return `Added ${added} of ${total} files. Try again to add ${left === 1 ? "the last one" : `the other ${left}`}.`;
+};

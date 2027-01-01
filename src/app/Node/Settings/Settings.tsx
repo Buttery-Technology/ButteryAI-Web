@@ -8,7 +8,7 @@ import { usePlanGate } from "../../../hooks/usePlanGate";
 import { orgCan } from "../../../lib/dashboardAccess";
 import { DELETE_NODE_MESSAGE, deleteNodeError, deleteNodeTitle } from "../../../lib/nodeDelete";
 import { visibleNodeActions } from "../../../lib/nodeActions";
-import { nodeKnowledgeBody } from "../../../lib/nodeKnowledge";
+import { nodeKnowledgeBody, uploadInOrder } from "../../../lib/nodeKnowledge";
 import { requestOrg } from "../../../lib/orgRequest";
 import type { NetworkInfo, APIKeyRole, SummaryCard, NodeAction, NodeResponse, NodeAIModel, NodeExtension } from "../../../types/api";
 import ModelDetailSheet from "./ModelDetailSheet";
@@ -198,13 +198,9 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
 
   const handleKnowledgeSubmit = useCallback(async (
     files: { file: File; name: string; description: string; dataType: string }[],
-  ): Promise<boolean> => {
-    for (const entry of files) {
-      const base64 = await fileToBase64(entry.file);
-      if (!(await addKnowledge(nodeKnowledgeBody(entry, base64)))) return false;
-    }
-    return true;
-  }, [addKnowledge]);
+  ): Promise<number> =>
+    uploadInOrder(files, async (entry) => addKnowledge(nodeKnowledgeBody(entry, await fileToBase64(entry.file)))),
+  [addKnowledge]);
 
   return (
     <section className={styles.root}>
