@@ -1,12 +1,14 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAPIKeys, useUserContext } from "@hooks";
-import { SummaryCards } from "@common";
+import { SummaryCards, UpgradeNote } from "@common";
 import { BUTTERY_API_URL, DELETE_NODE } from "../../../api";
 import { useNodeKnowledge } from "../../../hooks/useNodeKnowledge";
+import { usePlanGate } from "../../../hooks/usePlanGate";
 import { orgCan } from "../../../lib/dashboardAccess";
 import { DELETE_NODE_MESSAGE, deleteNodeError, deleteNodeTitle } from "../../../lib/nodeDelete";
 import { visibleNodeActions } from "../../../lib/nodeActions";
+import { nodeKnowledgeBody } from "../../../lib/nodeKnowledge";
 import { requestOrg } from "../../../lib/orgRequest";
 import type { NetworkInfo, APIKeyRole, SummaryCard, NodeAction, NodeResponse, NodeAIModel, NodeExtension } from "../../../types/api";
 import ModelDetailSheet from "./ModelDetailSheet";
@@ -169,7 +171,9 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
 
   // Knowledge
   const nodeId = node?.id;
-  const { items: knowledge, isLoading: knowledgeLoading, error: knowledgeError, fetchKnowledge, addKnowledge, removeKnowledge } = useNodeKnowledge(nodeId);
+  const { items: knowledge, isLoading: knowledgeLoading, error: knowledgeError, planBlocked, fetchKnowledge, addKnowledge, removeKnowledge } = useNodeKnowledge(nodeId);
+  const planAccess = usePlanGate("knowledge.create");
+  const knowledgeGate = planBlocked ? "upgrade" : planAccess;
 
   const [showKnowledgeWizard, setShowKnowledgeWizard] = useState(false);
 
@@ -195,18 +199,11 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
   const handleKnowledgeSubmit = useCallback(async (
     files: { file: File; name: string; description: string; dataType: string }[],
   ): Promise<boolean> => {
-    let allSucceeded = true;
     for (const entry of files) {
       const base64 = await fileToBase64(entry.file);
-      const success = await addKnowledge({
-        name: entry.name,
-        description: entry.description,
-        underlyingDataType: entry.dataType,
-        underlyingData: base64,
-      });
-      if (!success) allSucceeded = false;
+      if (!(await addKnowledge(nodeKnowledgeBody(entry, base64)))) return false;
     }
-    return allSucceeded;
+    return true;
   }, [addKnowledge]);
 
   return (
@@ -249,13 +246,21 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
             <strong>Knowledge engine</strong>
             <p>Manage this node's knowledge base and see how it delivers value.</p>
           </div>
-          <button
-            className={styles.plusButton}
-            type="button"
-            aria-label="Add knowledge"
-            onClick={() => setShowKnowledgeWizard(true)}
-          />
+          {knowledgeGate === "allowed" && (
+            <button
+              className={styles.plusButton}
+              type="button"
+              aria-label="Add knowledge"
+              onClick={() => setShowKnowledgeWizard(true)}
+            />
+          )}
         </div>
+
+        {knowledgeGate === "upgrade" && (
+          <UpgradeNote>
+            Adding knowledge on the web is part of Pro and up. On Free, add it in the Mac app, where it’s stored on your Mac.
+          </UpgradeNote>
+        )}
 
         {valueCards.length > 0 && <SummaryCards cards={valueCards} isLoading={isLoadingDetail} />}
 
@@ -461,10 +466,11 @@ const Settings = ({ node, clusterConnectionInfo, clusterID, valueCards = [], tru
       )}
 
       {/* Knowledge wizard */}
-      {showKnowledgeWizard && (
+      {showKnowledgeWizard && knowledgeGate === "allowed" && (
         <KnowledgeWizard
           onClose={() => setShowKnowledgeWizard(false)}
           onSubmit={handleKnowledgeSubmit}
+          errorDetail={knowledgeError}
         />
       )}
     </section>

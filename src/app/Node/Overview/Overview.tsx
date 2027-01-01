@@ -4,10 +4,12 @@ import { STREAM_CLOSED_EARLY } from "../../../services/clusterClient";
 import { foldOutput, newTurn, overviewText } from "../../../services/queryStream";
 import { Messages } from "../../Dashboard/Chat/Messages";
 import { type Message } from "../../Dashboard/Chat/Chat";
-import { SummaryCards } from "@common";
+import { SummaryCards, UpgradeNote } from "@common";
 import Send from "@assets/icons/send.svg?react";
 import type { NodeResponse, SummaryCard } from "../../../types/api";
 import { FinishSetup } from "../FinishSetup";
+import { usePlanGate } from "../../../hooks/usePlanGate";
+import { requestOrg } from "../../../lib/orgRequest";
 import styles from "./Overview.module.scss";
 
 interface Props {
@@ -53,24 +55,22 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const syncAccess = usePlanGate("conversation.sync");
 
   /** Ensure a conversation exists for this node, creating one if needed. */
-  const ensureConversation = useCallback(async (): Promise<string | null> => {
-    if (conversationId) return conversationId;
-    if (!node) return null;
+  const ensureConversation = useCallback(async (): Promise<{ id: string } | { error: string }> => {
+    if (conversationId) return { id: conversationId };
+    if (!node) return { error: ERROR_MESSAGE };
 
-    try {
-      const createReq = CREATE_CONVERSATION(`Node: ${node.name}`, { nodeID: node.id, type: "node" });
-      const createRes = await fetch(createReq.url, createReq.options);
-      if (createRes.ok) {
-        const conv = await createRes.json();
-        setConversationId(conv.id);
-        return conv.id;
-      }
-    } catch {
-      // Non-blocking
+    const result = await requestOrg<{ id: string }>(
+      CREATE_CONVERSATION(`Node: ${node.name}`, { nodeID: node.id, type: "node" }),
+      { fallback: ERROR_MESSAGE },
+    );
+    if (result.ok && result.data) {
+      setConversationId(result.data.id);
+      return { id: result.data.id };
     }
-    return null;
+    return { error: !result.ok && result.status === 403 ? result.message : ERROR_MESSAGE };
   }, [conversationId, node]);
 
   // Load existing conversation for this node on mount
@@ -121,9 +121,14 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
     setIsThinking(true);
 
     let turn = newTurn();
+    let failureText = ERROR_MESSAGE;
     try {
-      const convId = await ensureConversation();
-      if (!convId) throw new Error("Failed to create conversation");
+      const conversation = await ensureConversation();
+      if ("error" in conversation) {
+        failureText = conversation.error;
+        throw new Error("Failed to create conversation");
+      }
+      const convId = conversation.id;
 
       // Add empty AI message and capture its index for streaming updates
       let aiMessageIndex = -1;
@@ -231,10 +236,10 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
           const lastMsg = prev[prev.length - 1];
           if (lastMsg?.sender === "ai" && lastMsg.text === "") {
             const updated = [...prev];
-            updated[updated.length - 1] = { sender: "ai", text: ERROR_MESSAGE };
+            updated[updated.length - 1] = { sender: "ai", text: failureText };
             return updated;
           }
-          return [...prev, { sender: "ai", text: ERROR_MESSAGE }];
+          return [...prev, { sender: "ai", text: failureText }];
         });
       }
     }
@@ -261,23 +266,27 @@ const Overview = ({ node, overviewCards = [], isLoadingDetail }: Props) => {
       <div className={styles.chat}>
         <Messages messages={messages} isThinking={isThinking} />
 
-        <div className={styles.formWrapper}>
-          <form className={styles.form} onSubmit={handleSubmit}>
-            <input
-              ref={inputRef}
-              type="text"
-              placeholder={node ? `Query ${node.name}...` : "Select a node..."}
-              value={inputValue}
-              onChange={handleChange}
-              required
-              disabled={!node?.isOnline || isSending}
-              className={styles.input}
-            />
-            <button type="submit" className={styles.submitButton} disabled={!inputValue || !node?.isOnline || isSending}>
-              <Send />
-            </button>
-          </form>
-        </div>
+        {syncAccess === "upgrade" ? (
+          <UpgradeNote>Chatting with a node on the web is part of Pro and up. On Free, your chats are stored on your Mac.</UpgradeNote>
+        ) : (
+          <div className={styles.formWrapper}>
+            <form className={styles.form} onSubmit={handleSubmit}>
+              <input
+                ref={inputRef}
+                type="text"
+                placeholder={node ? `Query ${node.name}...` : "Select a node..."}
+                value={inputValue}
+                onChange={handleChange}
+                required
+                disabled={!node?.isOnline || isSending}
+                className={styles.input}
+              />
+              <button type="submit" className={styles.submitButton} disabled={!inputValue || !node?.isOnline || isSending}>
+                <Send />
+              </button>
+            </form>
+          </div>
+        )}
       </div>
     </section>
   );
