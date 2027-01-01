@@ -735,7 +735,12 @@ export const UPDATE_KNOWLEDGE = (id: string, changes: KnowledgeUpdateBody) => ({
 export const DELETE_KNOWLEDGE = (id: string) => ({ url: api(`/knowledge/${seg(id)}`), options: softDelete() });
 
 export const LIST_KNOWLEDGE_REVIEWS = (state: "open" | "approved" | "rejected" = "open", cursor?: string, limit = 50) => ({
-  url: api(`/knowledge-reviews${queryString({ state, limit, cursor })}`),
+  url: api(`/knowledge-reviews${queryString({ state, limit, cursor, includeShares: "true" })}`),
+  options: getOptions,
+});
+
+export const GET_KNOWLEDGE_REVIEW_SHARE = (reviewID: string) => ({
+  url: api(`/knowledge-reviews/${seg(reviewID)}/share`),
   options: getOptions,
 });
 
