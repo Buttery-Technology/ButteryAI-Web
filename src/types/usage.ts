@@ -29,7 +29,7 @@ export interface UsageSummary {
   credits?: CreditsSummary | null;
 }
 
-export type TopUpPack = "usd10" | "usd25" | "usd100";
+export type TopUpPack = "usd12" | "usd30" | "usd120";
 
 export interface TopUpCheckout {
   url?: string;

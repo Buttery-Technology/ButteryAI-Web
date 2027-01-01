@@ -72,8 +72,7 @@ const PLANS: Plan[] = [
     tier: "enterprise",
     name: "Enterprise",
     tagline: "For regulated production",
-    price: "From $3,000",
-    unit: "/ mo",
+    price: "Custom",
     meta: "Contact sales",
     cta: "Talk to sales",
     highlights: [
@@ -122,7 +121,7 @@ const COMPARISON: Group[] = [
     category: "Usage",
     rows: [
       { label: "Included credits / mo", cells: ["1,000", "15,000", "25,000 / seat, shared", "500,000+, shared"] },
-      { label: "Top-up packs", cells: ["—", "$10 · $25 · $100", "$10 · $25 · $100", "—"] },
+      { label: "Top-up packs", cells: ["—", "$12 · $30 · $120", "$12 · $30 · $120", "—"] },
       { label: "Local models and your own keys", cells: ["No credits used", "No credits used", "No credits used", "No credits used"] },
     ],
   },
@@ -236,7 +235,7 @@ const Pricing = () => {
           Every plan includes local-first inference and a step-by-step record of each completed answer. When a model in
           the cloud answers, it receives the parts of your knowledge that match your question. Prices in USD. Team
           requires a 3-seat minimum and shares its credits across the organization. Top-up packs of 4,000, 10,000 or
-          40,000 credits are $10, $25 and $100 on Pro and Team. There are no overage charges: when credits run out, the
+          40,000 credits are $12, $30 and $120 on Pro and Team. There are no overage charges: when credits run out, the
           models Buttery runs for you pause until you top up or upgrade. Local models and your own keys keep working.
         </p>
       </main>
