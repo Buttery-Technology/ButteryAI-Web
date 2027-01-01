@@ -18,6 +18,7 @@ const {
   outdatedShareKey,
   shareDecisionBody,
   shareKindLabel,
+  shareNotice,
   sizeLabel,
 } = await load("../src/lib/shareReview.ts");
 
@@ -64,6 +65,14 @@ test("a revision mismatch is reloaded once per revision pair, then decidable whe
   assert.equal(outdatedShareKey(row(4), { status: "failed", message: "x" }), null);
   assert.equal(outdatedShareKey(row(4, "withdrawn"), ready(3)), null);
   assert.equal(canDecideShare(row(4), ready(4)), true);
+});
+
+test("the stale notice wins over an older save error", () => {
+  const saveError = "Couldn't save your decision. Try again.";
+  assert.equal(shareNotice(true, saveError), SHARE_STALE_TEXT);
+  assert.equal(shareNotice(true), SHARE_STALE_TEXT);
+  assert.equal(shareNotice(false, saveError), saveError);
+  assert.equal(shareNotice(false), undefined);
 });
 
 test("sizeLabel", () => {

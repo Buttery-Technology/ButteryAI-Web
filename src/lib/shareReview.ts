@@ -16,6 +16,10 @@ export function shareDecisionBody(decision: "approve" | "reject", revision: numb
   return { decision, revision };
 }
 
+export function shareNotice(stale: boolean, saveError?: string): string | undefined {
+  return stale ? SHARE_STALE_TEXT : saveError;
+}
+
 export function shareKindLabel(kind: KnowledgeReviewKind): "New share" | "Share update" {
   return kind === "update" ? "Share update" : "New share";
 }

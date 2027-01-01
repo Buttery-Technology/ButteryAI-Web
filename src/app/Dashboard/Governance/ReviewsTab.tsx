@@ -9,7 +9,6 @@ import {
   reviewEditorSeed,
 } from "../../../lib/governanceView";
 import {
-  SHARE_STALE_TEXT,
   SHARE_WITHDRAWN_TEXT,
   canDecideShare,
   isShareReview,
@@ -17,6 +16,7 @@ import {
   outdatedShareKey,
   shareDecisionBody,
   shareKindLabel,
+  shareNotice,
   sizeLabel,
   type ContentState,
 } from "../../../lib/shareReview";
@@ -173,13 +173,12 @@ const ReviewsTab = () => {
         <div>
           {reviews.items.map((review) => {
             if (isShareReview(review)) {
-              const stale = reviews.isShareStale(review.id) ? SHARE_STALE_TEXT : undefined;
               return (
                 <ShareReviewCard
                   key={review.id}
                   review={review}
                   content={reviews.shareContent(review.id)}
-                  notice={error?.reviewID === review.id ? error.text : stale}
+                  notice={shareNotice(reviews.isShareStale(review.id), error?.reviewID === review.id ? error.text : undefined)}
                   pending={pending}
                   onLoad={() => void reviews.loadShare(review.id)}
                   onReload={() => void reviews.reloadShare(review.id)}
