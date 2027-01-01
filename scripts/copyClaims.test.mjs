@@ -69,3 +69,10 @@ test("Pricing keeps chat sync off Free and names no phone feature", async () => 
   assert.match(text, /stored on your Mac/);
   assert.doesNotMatch(text, /iphone|phone access/i);
 });
+
+test("node key fields claim no secure enclave", async () => {
+  const text = await readFile(new URL("../src/app/Dashboard/Cluster/CreateNodePopup.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(text, /secure enclave/i);
+  assert.match(text, /This key is stored encrypted\./);
+  assert.match(text, /This value is stored encrypted\./);
+});

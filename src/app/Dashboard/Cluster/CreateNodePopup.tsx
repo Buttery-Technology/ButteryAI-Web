@@ -395,7 +395,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
                   API key <span className={styles.required}>*</span>
                 </label>
                 <p className={styles.extensionHint}>
-                  This key will be used for API calls. This will use whatever permissions you have correlated with this API key. <em>This key is stored with encryption in a secure enclave.</em>
+                  This key will be used for API calls. This will use whatever permissions you have correlated with this API key. <em>This key is stored encrypted.</em>
                 </p>
                 <input
                   id="node-ext-api-key"
@@ -411,7 +411,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
               <div className={styles.extensionField}>
                 <label htmlFor="node-ext-org-id" className={styles.extensionLabel}>Organization ID</label>
                 <p className={styles.extensionHint}>
-                  If this API key is correlated with an organization, type the organization ID and we'll use in API calls. <em>This value is stored with encryption in a secure enclave.</em>
+                  If this API key is correlated with an organization, type the organization ID and we'll use in API calls. <em>This value is stored encrypted.</em>
                 </p>
                 <input
                   id="node-ext-org-id"
@@ -427,7 +427,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
               <div className={styles.extensionField}>
                 <label htmlFor="node-ext-project-id" className={styles.extensionLabel}>Project ID</label>
                 <p className={styles.extensionHint}>
-                  If this API key is correlated with a specific project, type the project ID and we'll use in API calls. <em>This value is stored with encryption in a secure enclave.</em>
+                  If this API key is correlated with a specific project, type the project ID and we'll use in API calls. <em>This value is stored encrypted.</em>
                 </p>
                 <input
                   id="node-ext-project-id"
@@ -443,7 +443,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
               <div className={styles.extensionField}>
                 <label htmlFor="node-ext-admin-key" className={styles.extensionLabel}>Admin key</label>
                 <p className={styles.extensionHint}>
-                  This key will be used for programmatic administration of your account. An example of this usage would be to update projects, billing, or other general administration. <em>This key is stored with encryption in a secure enclave.</em>
+                  This key will be used for programmatic administration of your account. An example of this usage would be to update projects, billing, or other general administration. <em>This key is stored encrypted.</em>
                 </p>
                 <input
                   id="node-ext-admin-key"
