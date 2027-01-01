@@ -51,6 +51,10 @@
     font-size: 40px;
     letter-spacing: -1px;
   }
+
+  @include mq(359) {
+    font-size: 34px;
+  }
 }
 
 .subtitle {
