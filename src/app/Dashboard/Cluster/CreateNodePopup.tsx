@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUserContext } from "@hooks";
+import { usePlanGate } from "../../../hooks/usePlanGate";
 import { CREATE_NODE, GET_CLUSTER, GET_USER_EXTENSION_CONFIG, SAVE_USER_EXTENSION_CONFIG } from "../../../api";
 import { orgCan } from "../../../lib/dashboardAccess";
 import { providerKey, type CatalogModel } from "../../../lib/modelPicker";
@@ -35,7 +36,8 @@ const EMPTY_CONFIG: ExtensionConfig = { apiKey: "", organizationID: "", projectI
 const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => {
   const navigate = useNavigate();
   const { user } = useUserContext();
-  const canLinkKnowledge = orgCan(user?.orgPermissions, "knowledge.view");
+  const linkAccess = usePlanGate("knowledge.link");
+  const canLinkKnowledge = orgCan(user?.orgPermissions, "knowledge.view") && linkAccess === "allowed";
   const [step, setStep] = useState<WizardStep>("compact");
   const [name, setName] = useState("");
   const [functionality, setFunctionality] = useState("");
@@ -393,7 +395,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
                   API key <span className={styles.required}>*</span>
                 </label>
                 <p className={styles.extensionHint}>
-                  This key will be used for API calls. This will use whatever permissions you have correlated with this API key. <em>This key is stored with encryption in a secure enclave.</em>
+                  This key will be used for API calls. This will use whatever permissions you have correlated with this API key. <em>This key is stored encrypted.</em>
                 </p>
                 <input
                   id="node-ext-api-key"
@@ -409,7 +411,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
               <div className={styles.extensionField}>
                 <label htmlFor="node-ext-org-id" className={styles.extensionLabel}>Organization ID</label>
                 <p className={styles.extensionHint}>
-                  If this API key is correlated with an organization, type the organization ID and we'll use in API calls. <em>This value is stored with encryption in a secure enclave.</em>
+                  If this API key is correlated with an organization, type the organization ID and we'll use in API calls. <em>This value is stored encrypted.</em>
                 </p>
                 <input
                   id="node-ext-org-id"
@@ -425,7 +427,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
               <div className={styles.extensionField}>
                 <label htmlFor="node-ext-project-id" className={styles.extensionLabel}>Project ID</label>
                 <p className={styles.extensionHint}>
-                  If this API key is correlated with a specific project, type the project ID and we'll use in API calls. <em>This value is stored with encryption in a secure enclave.</em>
+                  If this API key is correlated with a specific project, type the project ID and we'll use in API calls. <em>This value is stored encrypted.</em>
                 </p>
                 <input
                   id="node-ext-project-id"
@@ -441,7 +443,7 @@ const CreateNodePopup = ({ isOpen, onClose, clusterID: workspaceID }: Props) => 
               <div className={styles.extensionField}>
                 <label htmlFor="node-ext-admin-key" className={styles.extensionLabel}>Admin key</label>
                 <p className={styles.extensionHint}>
-                  This key will be used for programmatic administration of your account. An example of this usage would be to update projects, billing, or other general administration. <em>This key is stored with encryption in a secure enclave.</em>
+                  This key will be used for programmatic administration of your account. An example of this usage would be to update projects, billing, or other general administration. <em>This key is stored encrypted.</em>
                 </p>
                 <input
                   id="node-ext-admin-key"

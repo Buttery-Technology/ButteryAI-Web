@@ -1,5 +1,6 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Xmark from "@assets/icons/xmark.svg?react";
+import { NODE_KNOWLEDGE_MAX_BYTES, uploadRetryMessage } from "../../../lib/nodeKnowledge";
 import styles from "./KnowledgeWizard.module.scss";
 
 const DATA_TYPE_LABELS: Record<string, string> = {
@@ -21,7 +22,8 @@ interface Props {
   onClose: () => void;
   onSubmit: (
     files: { file: File; name: string; description: string; dataType: string }[],
-  ) => Promise<boolean>;
+  ) => Promise<number>;
+  errorDetail?: string | null;
 }
 
 type Step = "intro" | "upload" | "use-case" | "confirm";
@@ -37,9 +39,10 @@ const inferDataType = (file: File): string => {
   return "file";
 };
 
-const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
+const KnowledgeWizard = ({ onClose, onSubmit, errorDetail }: Props) => {
   const [step, setStep] = useState<Step>("intro");
   const [files, setFiles] = useState<FileEntry[]>([]);
+  const [tooLarge, setTooLarge] = useState<string[]>([]);
   const [useCase, setUseCase] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -56,9 +59,12 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
   }, [onClose]);
 
   const handleFilesSelected = (e: ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files;
-    if (!selected) return;
-    const entries: FileEntry[] = Array.from(selected).map((f) => ({
+    if (!e.target.files) return;
+    const selected = Array.from(e.target.files);
+    // Lets a removed or refused file be chosen again.
+    e.target.value = "";
+    setTooLarge(selected.filter((f) => f.size > NODE_KNOWLEDGE_MAX_BYTES).map((f) => f.name));
+    const entries: FileEntry[] = selected.filter((f) => f.size <= NODE_KNOWLEDGE_MAX_BYTES).map((f) => ({
       file: f,
       name: f.name.replace(/\.[^.]+$/, ""),
       dataType: inferDataType(f),
@@ -92,9 +98,9 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
     if (step === "confirm") {
       setIsSubmitting(true);
       setSubmitError(null);
-      let success = false;
+      let added = 0;
       try {
-        success = await onSubmit(
+        added = await onSubmit(
           files.map((f) => ({
             file: f.file,
             name: f.name,
@@ -103,11 +109,16 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
           })),
         );
       } catch {
-        success = false;
+        added = 0;
       }
       setIsSubmitting(false);
-      if (success) onClose();
-      else setSubmitError("Couldn't add all of your files. Check your knowledge list before trying again.");
+      if (added >= files.length) {
+        onClose();
+        return;
+      }
+      const done = new Set(files.slice(0, added));
+      setFiles((prev) => prev.filter((f) => !done.has(f)));
+      setSubmitError(uploadRetryMessage(added, files.length));
     } else if (idx < STEPS.length - 1) {
       setStep(STEPS[idx + 1]);
     }
@@ -152,8 +163,7 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
               <h3>Enhance your node with knowledge</h3>
               <p>
                 Knowledge files give your node context about your domain, products, processes, or any
-                information you want it to understand. This helps your node provide more accurate and
-                relevant responses.
+                information you want it to understand. This helps your node provide more relevant answers.
               </p>
               <p>
                 You can upload documents, images, audio, and other files. Choose files to add to your
@@ -165,7 +175,7 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
           {step === "upload" && (
             <div className={styles.uploadStep}>
               <h3>Upload your files</h3>
-              <p>Select one or more files to add to this node's knowledge base.</p>
+              <p>Select one or more files, up to 1.5 MB each.</p>
 
               <button
                 type="button"
@@ -181,6 +191,12 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
                 onChange={handleFilesSelected}
                 className={styles.hiddenInput}
               />
+
+              {tooLarge.map((name, i) => (
+                <p key={i} className={styles.submitError} role="alert">
+                  “{name}” is larger than 1.5 MB. Add larger files in the Mac app.
+                </p>
+              ))}
 
               {files.length > 0 && (
                 <ul className={styles.fileList}>
@@ -241,7 +257,17 @@ const KnowledgeWizard = ({ onClose, onSubmit }: Props) => {
           )}
         </div>
 
-        {submitError && <p className={styles.submitError} role="alert">{submitError}</p>}
+        {submitError && (
+          <p className={styles.submitError} role="alert">
+            {errorDetail && (
+              <>
+                {errorDetail}
+                <br />
+              </>
+            )}
+            {submitError}
+          </p>
+        )}
 
         {/* Footer */}
         <div className={styles.footer}>

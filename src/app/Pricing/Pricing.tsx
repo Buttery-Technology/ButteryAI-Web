@@ -29,6 +29,7 @@ const PLANS: Plan[] = [
     cta: "Start free",
     highlights: [
       "Local models and your own keys: always free",
+      "Your knowledge and chats, stored on your Mac",
       "1,000 credits / month",
       "Scores and a record for each answer",
       "Community support",
@@ -44,7 +45,8 @@ const PLANS: Plan[] = [
     popular: true,
     highlights: [
       "Everything in Free, plus:",
-      "Knowledge you create, linked to your AI systems",
+      "Knowledge linked to your AI systems, on your Mac or hosted",
+      "Chat sync across your devices",
       "15,000 credits / month",
       "Top-up packs",
       "Email support (48h)",
@@ -70,8 +72,7 @@ const PLANS: Plan[] = [
     tier: "enterprise",
     name: "Enterprise",
     tagline: "For regulated production",
-    price: "From $3,000",
-    unit: "/ mo",
+    price: "Custom",
     meta: "Contact sales",
     cta: "Talk to sales",
     highlights: [
@@ -91,6 +92,8 @@ const COMPARISON: Group[] = [
     category: "Intelligence",
     rows: [
       { label: "Where clusters run", cells: ["Your Mac", "Your Mac or hosted", "Your Mac or hosted", "Your Mac or hosted"] },
+      { label: "Where your knowledge lives", cells: ["Your Mac only", "Your Mac or hosted", "Your Mac or hosted", "Your Mac or hosted"] },
+      { label: "Chat sync", cells: ["—", "Included", "Included", "Included"] },
       { label: "Knowledge summaries", cells: ["Local clusters", "Automatic", "Automatic", "Automatic"] },
       { label: "Answer scores", cells: ["Value and trust", "Value and trust", "Value and trust", "Value and trust"] },
       { label: "Knowledge search", cells: ["Included", "Included", "Included", "Included"] },
@@ -118,7 +121,7 @@ const COMPARISON: Group[] = [
     category: "Usage",
     rows: [
       { label: "Included credits / mo", cells: ["1,000", "15,000", "25,000 / seat, shared", "500,000+, shared"] },
-      { label: "Top-up packs", cells: ["—", "$10 · $25 · $100", "$10 · $25 · $100", "—"] },
+      { label: "Top-up packs", cells: ["—", "$12 · $30 · $120", "$12 · $30 · $120", "—"] },
       { label: "Local models and your own keys", cells: ["No credits used", "No credits used", "No credits used", "No credits used"] },
     ],
   },
@@ -229,11 +232,11 @@ const Pricing = () => {
         </section>
 
         <p className={styles.footnote}>
-          Every plan includes local-first inference and a step-by-step record of each completed answer. Prices in USD.
-          Team requires a 3-seat minimum and shares its credits across the organization. Top-up packs of 4,000, 10,000
-          or 40,000 credits are $10, $25 and $100 on Pro and Team. There are no overage charges: when credits run
-          out, the models Buttery runs for you pause until you top up or upgrade. Local models and your own keys keep
-          working.
+          Every plan includes local-first inference and a step-by-step record of each completed answer. When a model in
+          the cloud answers, it receives the parts of your knowledge that match your question. Prices in USD. Team
+          requires a 3-seat minimum and shares its credits across the organization. Top-up packs of 4,000, 10,000 or
+          40,000 credits are $12, $30 and $120 on Pro and Team. There are no overage charges: when credits run out, the
+          models Buttery runs for you pause until you top up or upgrade. Local models and your own keys keep working.
         </p>
       </main>
 

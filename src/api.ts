@@ -161,22 +161,14 @@ export const UPDATE_NODE_EXTENSION = (nodeId: string, data: Record<string, unkno
 
 // Node Knowledge
 export const GET_NODE_KNOWLEDGE = (nodeId: string) => ({
-  url: BUTTERY_API_URL + `/nodes/${nodeId}/knowledge`,
+  url: BUTTERY_API_URL + `/nodes/${nodeId}/knowledge?limit=200`,
   options: {
     method: "GET",
     ...cookieOptions,
   },
 });
 
-export const CREATE_NODE_KNOWLEDGE = (nodeId: string, data: {
-  name: string;
-  description: string;
-  underlyingDataType: string;
-  underlyingData?: string;
-  underlyingDataURL?: string;
-  categories?: string[];
-  tags?: string[];
-}) => ({
+export const CREATE_NODE_KNOWLEDGE = (nodeId: string, data: KnowledgeCreateBody & { underlyingData: string }) => ({
   url: BUTTERY_API_URL + `/nodes/${nodeId}/knowledge`,
   options: {
     method: "POST",

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useUserContext } from "@hooks";
+import { UpgradeNote } from "@common";
 import { DELETE_KNOWLEDGE, CREATE_KNOWLEDGE, GET_KNOWLEDGE_ITEM, UPDATE_KNOWLEDGE } from "../../../api";
 import { useKnowledgeList } from "../../../hooks/useKnowledgeList";
+import { usePlanGate } from "../../../hooks/usePlanGate";
 import { orgCan } from "../../../lib/dashboardAccess";
 import { KNOWLEDGE_ACCESS_OPTIONS, draftFromItem, noteCreateBody, noteUpdateBody, type NoteDraft } from "../../../lib/knowledge";
 import { requestOrg } from "../../../lib/orgRequest";
@@ -30,6 +32,8 @@ const Knowledge = (_props: { clusterID?: string }) => {
   const canCreate = orgCan(permissions, "knowledge.create");
   const canEdit = orgCan(permissions, "knowledge.edit");
   const canDelete = orgCan(permissions, "knowledge.delete");
+  const planAccess = usePlanGate("knowledge.create");
+  const showAdd = canCreate && planAccess === "allowed";
 
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
@@ -113,7 +117,7 @@ const Knowledge = (_props: { clusterID?: string }) => {
     <section className={styles.root} aria-labelledby="knowledge-heading">
       <header className={styles.header}>
         <h2 id="knowledge-heading">Knowledge</h2>
-        {canCreate && (
+        {showAdd && (
           <div className={styles.headerActions}>
             <button type="button" className={styles.primaryButton} disabled={adding} onClick={openAdd}>
               Add Knowledge
@@ -121,6 +125,12 @@ const Knowledge = (_props: { clusterID?: string }) => {
           </div>
         )}
       </header>
+
+      {canCreate && planAccess === "upgrade" && (
+        <UpgradeNote>
+          Adding knowledge on the web is part of Pro and up. On Free, add it in the Mac app, where it’s stored on your Mac.
+        </UpgradeNote>
+      )}
 
       {notice && (
         <p className={notice.tone === "ok" ? styles.success : styles.error} role={notice.tone === "ok" ? "status" : "alert"}>
@@ -161,8 +171,8 @@ const Knowledge = (_props: { clusterID?: string }) => {
       ) : isEmpty ? (
         <div className={styles.emptyState}>
           <p><strong>No knowledge yet</strong></p>
-          <p>Ingest a file or add notes so this cluster has something to work with.</p>
-          {canCreate && !adding && (
+          {showAdd && <p>Ingest a file or add notes so this cluster has something to work with.</p>}
+          {showAdd && !adding && (
             <div className={local.emptyAction}>
               <button type="button" className={styles.primaryButton} onClick={openAdd}>Add Knowledge</button>
             </div>

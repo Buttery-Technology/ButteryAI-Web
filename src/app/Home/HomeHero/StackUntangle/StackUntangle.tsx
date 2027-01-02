@@ -829,8 +829,8 @@ const StackUntangle = ({ outro }: { outro?: ReactNode }) => {
         )}
       </div>
       <p className={styles.srOnly}>
-        Illustration: separate AI tools wired together in a tangle, with open issues like timeouts, retry loops and cost
-        spikes, become one ButteryAI system, with AI you build for research, contracts, support, sales and finance, and
+        Illustration: a tangle of everyday AI problems, like answers that don’t match, surprise bills and out-of-date
+        files, becomes one ButteryAI system, with AI you build for research, contracts, support, sales and finance, and
         answers routed, scored and recorded.
       </p>
     </div>
