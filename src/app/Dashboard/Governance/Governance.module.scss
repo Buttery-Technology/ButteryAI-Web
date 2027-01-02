@@ -53,6 +53,21 @@
   white-space: pre-wrap;
 }
 
+.shareCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.scrollText {
+  max-height: 360px;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid #e2e5e9;
+  border-radius: 10px;
+}
+
 .list {
   margin: 0;
   padding-left: 18px;

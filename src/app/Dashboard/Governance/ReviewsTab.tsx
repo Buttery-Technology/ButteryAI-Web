@@ -8,7 +8,24 @@ import {
   reviewDecisionBody,
   reviewEditorSeed,
 } from "../../../lib/governanceView";
-import type { KnowledgeReview, KnowledgeReviewDecision } from "../../../types/knowledge";
+import {
+  SHARE_WITHDRAWN_TEXT,
+  canDecideShare,
+  isShareReview,
+  isStaleRevision,
+  outdatedShareKey,
+  shareDecisionBody,
+  shareKindLabel,
+  shareNotice,
+  sizeLabel,
+  type ContentState,
+} from "../../../lib/shareReview";
+import type {
+  KnowledgeReview,
+  KnowledgeReviewDecision,
+  KnowledgeReviewDecisionBody,
+  KnowledgeShareCopy,
+} from "../../../types/knowledge";
 import styles from "../Team/Team.module.scss";
 import local from "./Governance.module.scss";
 
@@ -25,6 +42,77 @@ interface Pending {
 
 const GENERIC_KINDS = new Set(["network", "server", "unknown", "bad-response"]);
 
+const ShareCopy = ({ label, copy }: { label: string; copy: KnowledgeShareCopy }) => (
+  <div className={local.shareCopy}>
+    <p className={local.label}>{label}</p>
+    <p className={local.claim}>{copy.name}</p>
+    {copy.description && <p className={local.body}>{copy.description}</p>}
+    <div className={`${local.body} ${local.scrollText}`} role="region" aria-label={`${label} text`} tabIndex={0}>
+      {copy.text}
+    </div>
+  </div>
+);
+
+interface ShareCardProps {
+  review: KnowledgeReview;
+  content: ContentState;
+  notice?: string;
+  pending: Pending | null;
+  onLoad: () => void;
+  onReload: () => void;
+  onDecide: (body: KnowledgeReviewDecisionBody) => void;
+}
+
+const ShareReviewCard = ({ review, content, notice, pending, onLoad, onReload, onDecide }: ShareCardProps) => {
+  const requestedBy = requestedByText(review.requesterNames, review.requesterCount);
+  const saving = pending?.reviewID === review.id ? pending.decision : null;
+  const disabled = pending !== null || !canDecideShare(review, content);
+  const decide = (decision: "approve" | "reject") => {
+    if (content.status === "ready") onDecide(shareDecisionBody(decision, content.content.revision));
+  };
+
+  return (
+    <article className={local.reviewCard} aria-label={`Review: ${review.claim.slice(0, 60)}`}>
+      <p className={local.label}>{shareKindLabel(review.kind)}</p>
+      {requestedBy && <p className={styles.rowMeta}>{requestedBy}</p>}
+      <p className={local.claim}>{review.claim}</p>
+      {review.textLength !== undefined && <p className={styles.rowMeta}>{sizeLabel(review.textLength)}</p>}
+      {review.state === "withdrawn" ? (
+        <p className={styles.rowMeta}>{SHARE_WITHDRAWN_TEXT}</p>
+      ) : (
+        <>
+          {content.status === "loading" && <p className={styles.rowMeta}>Loading…</p>}
+          {content.status === "failed" && <p className={styles.errorInline} role="alert">{content.message}</p>}
+          {content.status === "ready" && (
+            <div className={content.content.current ? local.columns : undefined}>
+              {content.content.current && <ShareCopy label="Current" copy={content.content.current} />}
+              <ShareCopy label="Proposed" copy={content.content.proposed} />
+            </div>
+          )}
+          <div className={local.actions}>
+            {content.status === "idle" && (
+              <button type="button" className={styles.ghostButton} onClick={onLoad}>Review</button>
+            )}
+            {content.status === "failed" && (
+              <button type="button" className={styles.ghostButton} onClick={onLoad}>Retry</button>
+            )}
+            {outdatedShareKey(review, content) !== null && (
+              <button type="button" className={styles.ghostButton} onClick={onReload}>Retry</button>
+            )}
+            <button type="button" className={styles.smallButton} disabled={disabled} onClick={() => decide("approve")}>
+              {saving === "approve" ? "Saving…" : "Approve"}
+            </button>
+            <button type="button" className={styles.dangerButton} disabled={disabled} onClick={() => decide("reject")}>
+              {saving === "reject" ? "Saving…" : "Reject"}
+            </button>
+          </div>
+          {notice && <p className={styles.errorInline} role="alert">{notice}</p>}
+        </>
+      )}
+    </article>
+  );
+};
+
 const ReviewsTab = () => {
   const reviews = useKnowledgeReviews();
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -32,22 +120,26 @@ const ReviewsTab = () => {
   const [error, setError] = useState<{ reviewID: string; text: string } | null>(null);
   const uid = useId();
 
-  const decide = async (review: KnowledgeReview, decision: KnowledgeReviewDecision, text?: string) => {
+  const submit = async (review: KnowledgeReview, body: KnowledgeReviewDecisionBody) => {
     if (pending) return;
     setError(null);
-    setPending({ reviewID: review.id, decision });
-    const result = await reviews.decide(review.id, reviewDecisionBody(decision, text));
+    setPending({ reviewID: review.id, decision: body.decision });
+    const result = await reviews.decide(review.id, body);
     setPending(null);
     if (result.ok) {
       setEditor(null);
       return;
     }
+    if (isStaleRevision(result)) return;
     if (result.status === 409 && result.message === REVIEW_ALREADY_DECIDED) {
       setEditor(null);
       return;
     }
     setError({ reviewID: review.id, text: GENERIC_KINDS.has(result.kind) ? REVIEW_SAVE_ERROR : result.message });
   };
+
+  const decide = (review: KnowledgeReview, decision: KnowledgeReviewDecision, text?: string) =>
+    submit(review, reviewDecisionBody(decision, text));
 
   const openEditor = (review: KnowledgeReview, decision: "approveEdited" | "replace") => {
     setError(null);
@@ -62,7 +154,7 @@ const ReviewsTab = () => {
       <div className={styles.sectionHead}>
         <div>
           <h3 id="reviews-heading">Knowledge reviews</h3>
-          <p className={styles.intro}>Corrections and disputes waiting for your approval.</p>
+          <p className={styles.intro}>Corrections, disputes and shares waiting for your approval.</p>
         </div>
       </div>
 
@@ -80,6 +172,20 @@ const ReviewsTab = () => {
       ) : (
         <div>
           {reviews.items.map((review) => {
+            if (isShareReview(review)) {
+              return (
+                <ShareReviewCard
+                  key={review.id}
+                  review={review}
+                  content={reviews.shareContent(review.id)}
+                  notice={shareNotice(reviews.isShareStale(review.id), error?.reviewID === review.id ? error.text : undefined)}
+                  pending={pending}
+                  onLoad={() => void reviews.loadShare(review.id)}
+                  onReload={() => void reviews.reloadShare(review.id)}
+                  onDecide={(body) => void submit(review, body)}
+                />
+              );
+            }
             const isDispute = review.kind === "dispute";
             const busy = pending?.reviewID === review.id;
             const editing = editor?.reviewID === review.id ? editor : null;

@@ -48,7 +48,7 @@ export interface KnowledgeCreateBody {
 
 export type KnowledgeUpdateBody = Partial<Pick<KnowledgeCreateBody, "name" | "description" | "categories" | "tags" | "domain" | "access">>;
 
-export type KnowledgeReviewKind = "newFact" | "dispute";
+export type KnowledgeReviewKind = "newFact" | "dispute" | "share" | "update";
 export type KnowledgeReviewDecision = "approve" | "approveEdited" | "reject" | "keep" | "replace";
 
 export interface KnowledgeReview {
@@ -64,6 +64,8 @@ export interface KnowledgeReview {
   confirmationCount: number;
   firstRequestedAt: string;
   lastRequestedAt: string;
+  revision?: number;
+  textLength?: number;
 }
 
 export interface KnowledgeReviewListResponse {
@@ -75,4 +77,18 @@ export interface KnowledgeReviewDecisionBody {
   decision: KnowledgeReviewDecision;
   editedText?: string;
   reason?: string;
+  revision?: number;
+}
+
+export interface KnowledgeShareCopy {
+  name: string;
+  description: string;
+  text: string;
+}
+
+export interface KnowledgeShareReviewContent {
+  reviewID: string;
+  revision: number;
+  proposed: KnowledgeShareCopy;
+  current?: KnowledgeShareCopy;
 }
